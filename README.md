@@ -22,6 +22,17 @@
 
 LexiContext lets you capture English words, phrases, or full sentences right as you read in any macOS app, match them instantly against offline lexicons, and review them later with FSRS spaced repetition. Whenever the source app exposes surrounding text, LexiContext preserves the original sentence and source app alongside your entry.
 
+## Using LexiContext and Maccy together
+
+This repository contains two independent macOS menu bar apps. You can launch either app on its own or run both at the same time.
+
+| App | What it handles | Default shortcuts |
+| --- | --- | --- |
+| **LexiContext** | Captures English vocabulary in context, looks up definitions in local lexicons, and schedules reviews. | `⌘⇧L` captures selected text. `⌘⇧E` opens the learning window. |
+| **Original Maccy 2.8.0** | Manages clipboard history, including search, pinning, and Paste Stack. | `⌘⇧C` opens clipboard history. |
+
+Both apps can read the macOS clipboard. When you copy an English phrase, Maccy can add it to clipboard history, and LexiContext can save it to your vocabulary library if it matches your capture rules. They store their records and settings separately. To temporarily stop LexiContext from capturing, Option-click its menu bar icon. Maccy can continue recording clipboard history.
+
 ---
 
 ## Quick start
@@ -109,12 +120,19 @@ Switch seamlessly at the bottom of the sidebar between **Aurora Pink Glass** (`�
 
 LexiContext targets **macOS 14 (Sonoma)** and later. Building requires **Xcode and the macOS 26 SDK or newer**.
 
-Open `Maccy.xcodeproj`, select the **Maccy** scheme and **My Mac**, then press `⌘R`. Xcode builds `LexiContext.app`. To run the original clipboard manager alongside it, open [OriginalMaccy/Maccy.xcodeproj](OriginalMaccy/Maccy.xcodeproj), select its **Maccy** scheme and run it too. The two apps have separate bundle identifiers and data stores.
+Open the project for the app you want to build. In either project, select the **Maccy** scheme and **My Mac**, then press `⌘R`.
 
-> **Code Signing & Keychain (Debug builds):** In **Signing & Capabilities** for the `Maccy` target, set your own Apple Development **Team** (`DEVELOPMENT_TEAM`) so that Debug rebuilds keep a consistent code signature and do not repeatedly trigger macOS Keychain authorization prompts.
+| Xcode project | Built app | Bundle ID |
+| --- | --- | --- |
+| [Maccy.xcodeproj](Maccy.xcodeproj) at the repository root | `LexiContext.app` | `com.lexicontext.app` |
+| [OriginalMaccy/Maccy.xcodeproj](OriginalMaccy/Maccy.xcodeproj) | `Maccy.app` | `org.p0deje.Maccy` |
+
+See the [OriginalMaccy README](OriginalMaccy/README.md) for the upstream source revision and command-line build instructions for Maccy.
+
+> For LexiContext Debug builds, set your own Apple Development **Team** (`DEVELOPMENT_TEAM`) under **Signing & Capabilities** for the root project's `Maccy` target. A consistent signature across rebuilds prevents repeated macOS Keychain authorization prompts.
 
 <details>
-<summary>Command-line build and tests</summary>
+<summary>LexiContext command-line build and tests</summary>
 
 Run from the repository root.
 

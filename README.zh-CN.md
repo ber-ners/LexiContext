@@ -22,6 +22,17 @@
 
 LexiContext 是一款本地优先的 macOS 菜单栏英语学习工具。阅读时遇到想记的单词、短语或句子，可以直接划词或复制收录、即时匹配本地词库释义，再按 FSRS 间隔重复计划复习。当来源应用提供上下文时，LexiContext 会连同原句和来源应用一并保存。
 
+## 同时使用 LexiContext 和 Maccy
+
+这个仓库包含两个独立的 macOS 菜单栏应用。可以单独启动任意一个，也可以同时运行。
+
+| 应用 | 用途 | 默认快捷键 |
+| --- | --- | --- |
+| **LexiContext** | 收录带语境的英文词句，匹配本地词库，安排间隔复习。 | `⌘⇧L` 收录选中的文本，`⌘⇧E` 打开学习窗口。 |
+| **原版 Maccy 2.8.0** | 管理剪贴板历史，支持搜索、置顶和 Paste Stack。 | `⌘⇧C` 打开剪贴板历史。 |
+
+两个应用都可以读取 macOS 系统剪贴板。复制一段英文时，Maccy 可以把它加入剪贴板历史。如果文本符合收录规则，LexiContext 也可以把它存入词汇库。两个应用各自保存记录和设置。按住 `⌥` 点击 LexiContext 的菜单栏图标，可以暂停词句收录，Maccy 仍可继续记录剪贴板历史。
+
 ---
 
 ## 快速开始
@@ -109,12 +120,19 @@ LexiContext 是一款本地优先的 macOS 菜单栏英语学习工具。阅读�
 
 LexiContext 支持 **macOS 14（Sonoma）**及以上版本。构建需要 **Xcode 和 macOS 26 或更新版本的 SDK**。
 
-打开 `Maccy.xcodeproj`，选择 **Maccy** 方案和 **My Mac**，按 `⌘R`。Xcode 生成 `LexiContext.app`。如果要同时使用原版剪贴板管理器，打开 [OriginalMaccy/Maccy.xcodeproj](OriginalMaccy/Maccy.xcodeproj)，选择其中的 **Maccy** 方案并启动。两个应用各有独立的 Bundle ID 和数据存储。
+打开要构建的应用对应的工程。两个工程都使用 **Maccy** 方案，选择 **My Mac** 后按 `⌘R` 即可启动。
 
-> **签名与钥匙串提示（Debug 构建）：** 请在 Xcode 中打开 `Maccy` target 的 **Signing & Capabilities**，填入你自己的 Apple Development **Team ID**（`DEVELOPMENT_TEAM`），这样 Debug 重新编译后签名保持一致，避免反复弹出 macOS 钥匙串授权提示。
+| Xcode 工程 | 构建产物 | Bundle ID |
+| --- | --- | --- |
+| 仓库根目录的 [Maccy.xcodeproj](Maccy.xcodeproj) | `LexiContext.app` | `com.lexicontext.app` |
+| [OriginalMaccy/Maccy.xcodeproj](OriginalMaccy/Maccy.xcodeproj) | `Maccy.app` | `org.p0deje.Maccy` |
+
+原版的上游源码版本及命令行构建方式见 [OriginalMaccy README](OriginalMaccy/README.md)。
+
+> 构建 LexiContext 的 Debug 版本时，可在根目录工程的 `Maccy` target 的 **Signing & Capabilities** 中设置自己的 Apple Development **Team**（`DEVELOPMENT_TEAM`）。重新构建时保持签名一致，可以避免反复弹出 macOS 钥匙串授权提示。
 
 <details>
-<summary>命令行构建与测试</summary>
+<summary>LexiContext 命令行构建与测试</summary>
 
 在仓库根目录运行。
 
