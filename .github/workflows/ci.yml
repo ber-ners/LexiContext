@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test:
+    name: Build & Test (macOS)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run LexiContextCore SwiftPM tests
+        run: swift test
+
+      - name: Build Maccy (LexiContext) Debug
+        run: xcodebuild -project Maccy.xcodeproj -scheme Maccy -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
+
+      - name: Run MaccyTests (Xcode)
+        run: xcodebuild -project Maccy.xcodeproj -scheme Maccy -destination 'platform=macOS' -only-testing:MaccyTests CODE_SIGNING_ALLOWED=NO test

@@ -1,0 +1,101 @@
+import AppKit
+import CoreServices.DictionaryServices
+import Defaults
+import SwiftUI
+#if canImport(Translation)
+import Translation
+#endif
+
+// MARK: - Draggable Split Column Container & Divider
+
+struct VocabularySplitContainer<Left: View, Right: View>: View {
+  @ViewBuilder let left: () -> Left
+  @ViewBuilder let right: () -> Right
+
+  @State var listColumnWidth: CGFloat = 330
+
+  var body: some View {
+    GeometryReader { proxy in
+      let maxAllowedListWidth = max(265, min(440, proxy.size.width * 0.44))
+      let clampedListWidth = min(max(listColumnWidth, 265), maxAllowedListWidth)
+
+      HStack(spacing: 0) {
+        left()
+          .frame(width: clampedListWidth)
+          .frame(maxHeight: .infinity)
+
+        SplitColumnDivider(
+          width: $listColumnWidth,
+          minWidth: 265,
+          maxWidth: maxAllowedListWidth,
+          defaultWidth: 330
+        )
+
+        right()
+          .frame(minWidth: 420, maxWidth: .infinity, maxHeight: .infinity)
+      }
+    }
+  }
+}
+
+struct SplitColumnDivider: View {
+  @Binding var width: CGFloat
+  let minWidth: CGFloat
+  let maxWidth: CGFloat
+  let defaultWidth: CGFloat
+
+  @Environment(\.learningVisualStyle) var visualStyle
+  @Environment(\.colorScheme) var colorScheme
+  @Environment(\.accessibilityReduceMotion) var reduceMotion
+  @State var dragStartWidth: CGFloat?
+  @State var isHovering: Bool = false
+
+  var body: some View {
+    ZStack {
+      Rectangle()
+        .fill(
+          isHovering || dragStartWidth != nil
+            ? LearningTheme.sectionAccent(for: visualStyle).opacity(0.65)
+            : LearningTheme.columnSeparatorColor(for: visualStyle)
+        )
+        .frame(width: 1)
+    }
+    .frame(width: 7)
+    .contentShape(Rectangle())
+    .onHover { hovering in
+      guard hovering != isHovering else { return }
+      isHovering = hovering
+      if hovering {
+        NSCursor.resizeLeftRight.push()
+      } else {
+        NSCursor.pop()
+      }
+    }
+    .onDisappear {
+      if isHovering {
+        isHovering = false
+        NSCursor.pop()
+      }
+    }
+    .gesture(
+      DragGesture(minimumDistance: 1, coordinateSpace: .global)
+        .onChanged { value in
+          let base = dragStartWidth ?? width
+          if dragStartWidth == nil {
+            dragStartWidth = base
+          }
+          let proposed = base + value.translation.width
+          width = min(max(proposed, minWidth), maxWidth)
+        }
+        .onEnded { _ in
+          dragStartWidth = nil
+        }
+    )
+    .onTapGesture(count: 2) {
+      withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
+        width = min(max(defaultWidth, minWidth), maxWidth)
+      }
+    }
+  }
+}
+

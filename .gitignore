@@ -1,0 +1,15 @@
+xcuserdata/
+Maccy.xcodeproj/project.xcworkspace/xcshareddata
+.idea
+.DS_Store
+Maccy/.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad
+*.moved-aside
+*.hmap
+*.dSYM.zip
+*.dSYM
+*.profraw

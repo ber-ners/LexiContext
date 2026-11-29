@@ -1,0 +1,145 @@
+<div align="center">
+
+# LexiContext
+
+**本地优先的 macOS 菜单栏情境英语学习工具，在阅读中收录词句并结合原句上下文记忆。**
+
+[English](README.md) · **简体中文**
+
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-111827?style=flat-square&logo=apple&logoColor=white)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white)
+![FSRS](https://img.shields.io/badge/间隔重复-FSRS-EC4899?style=flat-square)
+![Local SQLite](https://img.shields.io/badge/本地存储-SQLite-10B981?style=flat-square)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)](LICENSE)
+
+<br/>
+
+<img src="docs/images/vocabulary-workbench.png" alt="LexiContext 词汇库界面（粉雾玻璃主题）" width="880"/>
+
+</div>
+
+<br/>
+
+LexiContext 是一款本地优先的 macOS 菜单栏英语学习工具。阅读时遇到想记的单词、短语或句子，可以直接划词或复制收录、即时匹配本地词库释义，再按 FSRS 间隔重复计划复习。当来源应用提供上下文时，LexiContext 会连同原句和来源应用一并保存。
+
+---
+
+## 快速开始
+
+<table>
+<tr>
+<td width="58%" valign="top">
+
+1. **构建并启动**：在 Xcode 中构建并运行 LexiContext（参见[从源码构建](#从源码构建)）。
+2. **安装词库**：点击菜单栏图标或按 `⌘⇧E` 打开学习窗口，进入「词库管理」启用内置 ECDICT 词库或导入自定义词库。
+3. **阅读中捕获**：在其他应用中选中英文并按 `⌘⇧L` 划词收录（需在「系统设置 → 隐私与安全性 → 辅助功能」中授权 LexiContext）；也可直接按 `⌘C` 复制，符合过滤规则的文本会自动收录。
+4. **查词与复习**：从菜单栏弹窗随时快速查词，在「词汇库」查看释义与原句，或进入「原句复习」练习到期词条。按住 `⌥` 点击菜单栏图标可一键暂停或恢复捕获。
+
+收录短语和句子时默认保留整段文本。可在「偏好设置 → 通用与捕获」开启自动拆词、修改快捷键或调整收录规则；在「应用与正则过滤」配置应用黑白名单、排除正则表达式以及要忽略的剪贴板类型。
+
+</td>
+<td width="42%" align="center" valign="middle">
+<img src="docs/images/menubar-popover.png" alt="LexiContext 菜单栏弹窗" width="330"/>
+<br/><sub><i>菜单栏弹窗：即时查词录入、捕获状态开关、今日概览与最近收录</i></sub>
+</td>
+</tr>
+</table>
+
+---
+
+## 主要功能
+
+### 词汇库与原句语境
+- 支持按日期或全局搜索已收录的单词、释义与原句上下文，按来源应用与时间归档整理。
+- 详情页集成美式/英式发音朗读、助记笔记、情境例句、高频搭配与 macOS 系统词典详释。
+- 可从菜单栏快速查词并手动收录，也可对已保存的短语或长句按需提取单词。
+
+### FSRS 间隔重复与原句复习
+- 基于 FSRS 算法按「忘记 / 困难 / 记得 / 简单」四档评分动态安排复习间隔，提供键盘快捷键（`Space`、`1`–`4`、`Tab`、`M`）高效刷卡。
+- 卡片直接呈现词条所在原句、来源应用标签与发音控制；可将任意已安装词库设为「每日词书」，与阅读时收录的生词合并练习。
+
+<p align="center">
+  <img src="docs/images/review-session.png" alt="LexiContext FSRS 原句复习界面" width="840"/>
+</p>
+
+### 13 套内置本地词库与自定义导入
+- 应用内置 **13 套 ECDICT 词库**，覆盖中考、高考、四级（CET-4）、六级（CET-6）、考研、雅思（IELTS）、托福（TOEFL）、GRE、牛津 3000、柯林斯高频词、BNC/COCA 万词高频、医学英语与计算机英语。
+- 支持导入 ECDICT CSV、自定义 CSV/TSV（交互式列映射）、JSON 与纯文本词表，支持拖拽文件导入、重新匹配已有未匹配词条，以及将旧版内置词库无损更新为 ECDICT（保留全部词汇与复习历史）。
+- 支持将任意词库设为「每日词书」并自定义每日新学词数上限。
+
+<p align="center">
+  <img src="docs/images/lexicon-management.png" alt="LexiContext 本地词库管理界面" width="840"/>
+</p>
+
+### 学习统计与活动热力图
+- 实时追踪今日新词、今日复习、今日与本月有效学习时长，以及待复习队列余量。
+- 提供近 5 天学习趋势折线图、按来源应用（含真实应用图标）与词库标签分布洞察，以及 GitHub 风格学习活动热力图。
+
+<p align="center">
+  <img src="docs/images/statistics-dashboard.png" alt="LexiContext 学习统计中心界面" width="840"/>
+</p>
+
+### 三套工作台视觉主题
+可在左侧导航栏底部随时切换：**粉雾玻璃**（顶部主图）、**黑粉工作台**与浅色的**精读一体工作台**。
+
+<table>
+<tr>
+<td align="center" width="50%">
+  <img src="docs/images/theme-dark-pink.png" alt="黑粉工作台主题"/>
+  <br/><sub><b>黑粉工作台（深色高对比）</b></sub>
+</td>
+<td align="center" width="50%">
+  <img src="docs/images/theme-light-reading.png" alt="精读一体工作台浅色主题"/>
+  <br/><sub><b>精读一体工作台（浅色专注阅读）</b></sub>
+</td>
+</tr>
+</table>
+
+---
+
+## 数据与隐私
+
+- **默认本地运行。** 收录、词库匹配与 FSRS 复习无需账号或 API 密钥。学习记录与词库索引分别保存在 `~/Library/Application Support/LexiContext/` 下的 `Learning.sqlite` 和 `Lexicon.sqlite` 中。
+- **可选接入 DeepSeek。** 自动补充释义默认关闭。仅当你主动触发 AI 释义或拆词时，待处理文本及可用上下文才会发送到你配置的接口。API 密钥存储在 **macOS 钥匙串**中（`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`），旧版本用户升级后首次启动会自动无损迁移。
+- **剪贴板处理。** 无法通过辅助功能直接读取选中文本时，应用可通过模拟复制取词再还原剪贴板；若剪贴板内容无法完整保存或超过 64 MiB，则跳过模拟复制，且还原前会检查剪贴板是否发生了新的变化。
+
+---
+
+## 从源码构建
+
+LexiContext 支持 **macOS 14（Sonoma）**及以上版本。构建需要 **Xcode 和 macOS 26 或更新版本的 SDK**。
+
+打开 `Maccy.xcodeproj`，选择 **Maccy** 方案和 **My Mac**，按 `⌘R`。Xcode 生成 `LexiContext.app`。如果要同时使用原版剪贴板管理器，打开 [OriginalMaccy/Maccy.xcodeproj](OriginalMaccy/Maccy.xcodeproj)，选择其中的 **Maccy** 方案并启动。两个应用各有独立的 Bundle ID 和数据存储。
+
+> **签名与钥匙串提示（Debug 构建）：** 请在 Xcode 中打开 `Maccy` target 的 **Signing & Capabilities**，填入你自己的 Apple Development **Team ID**（`DEVELOPMENT_TEAM`），这样 Debug 重新编译后签名保持一致，避免反复弹出 macOS 钥匙串授权提示。
+
+<details>
+<summary>命令行构建与测试</summary>
+
+在仓库根目录运行。
+
+```sh
+# 构建 macOS 应用
+xcodebuild -project Maccy.xcodeproj -scheme Maccy -configuration Debug -destination 'platform=macOS' build
+
+# 运行 Xcode 单元测试
+xcodebuild -project Maccy.xcodeproj -scheme Maccy -destination 'platform=macOS' -only-testing:MaccyTests test
+
+# 运行 SwiftPM 核心测试（swift-testing）
+swift test
+
+# 在已登录的 macOS 桌面会话中运行菜单栏 UI 测试
+xcodebuild -project Maccy.xcodeproj -scheme Maccy -destination 'platform=macOS' -only-testing:MaccyUITests -parallel-testing-enabled NO test
+```
+
+</details>
+
+---
+
+## 许可证与致谢
+
+LexiContext 基于 Alexey Rodionov 和贡献者开发的 Maccy，按 MIT 许可证发布。
+[MIT 许可证](LICENSE) · [第三方组件声明](THIRD_PARTY_NOTICES.txt) · [Maccy 上游](https://github.com/p0deje/Maccy) · [上游英文 README](README.upstream.md) · [上游中文 README](README.upstream.zh-CN.md)
+
+内置词库选自 ECDICT，每套词库按词头去重，并保留可用的原始释义、音标和词性。
+[ECDICT 仓库](https://github.com/skywind3000/ECDICT) · [ECDICT 许可证](Maccy/Resources/Lexicons/ECDICT-LICENSE.txt)

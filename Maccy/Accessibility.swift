@@ -1,0 +1,202 @@
+import AppKit
+import ApplicationServices
+import Foundation
+
+/// 通过 Accessibility API 读取到的前台应用选区与原句快照。
+struct AXSelectionSnapshot: Sendable {
+  let selectedText: String
+  let fullText: String?
+  let selectedRange: NSRange?
+  let contextSentence: String?
+  let sourceAppBundleId: String?
+  let sourceAppName: String?
+  let windowTitle: String?
+}
+
+/// 辅助功能权限检测/引导模块与 `AXUIElement` 选区及原句只读读取器。
+@MainActor
+enum Accessibility {
+  /// 当前进程是否已获得系统辅助功能权限。
+  static var isTrusted: Bool {
+    AXIsProcessTrustedWithOptions(nil)
+  }
+
+  /// 兼容旧调用点。
+  static func check() {
+    _ = isTrusted
+  }
+
+  /// 打开系统设置 → 隐私与安全性 → 辅助功能。
+  static func openSystemSettings() {
+    let urls = [
+      "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
+      "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+    ]
+    for address in urls {
+      if let url = URL(string: address), NSWorkspace.shared.open(url) {
+        return
+      }
+    }
+  }
+
+  /// 读取当前前台聚焦 UI 元素的选区、全文与完整原句（绝不抢占前台焦点）。
+  static func captureFocusedSelection(sourcePID: pid_t) -> AXSelectionSnapshot? {
+    guard isTrusted, let frontmost = NSWorkspace.shared.frontmostApplication,
+          frontmost.processIdentifier == sourcePID else { return nil }
+
+    let bundleId = frontmost.bundleIdentifier
+    let appName = frontmost.localizedName
+
+    let systemWide = AXUIElementCreateSystemWide()
+    var focusedObject: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focusedObject) == .success,
+          let focusedObject else {
+      return nil
+    }
+    let element = focusedObject as! AXUIElement
+    var focusedPID: pid_t = 0
+    guard AXUIElementGetPid(element, &focusedPID) == .success, focusedPID == sourcePID else { return nil }
+
+    let windowTitle = readFocusedWindowTitle(for: frontmost)
+
+    // 读取选区文本
+    guard let selectedText = readStringAttribute(element, attribute: kAXSelectedTextAttribute as CFString),
+          !selectedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      return nil
+    }
+
+    // 读取选区范围
+    let selectedRange = readRangeAttribute(element, attribute: kAXSelectedTextRangeAttribute as CFString)
+
+    // 尝试读取完整文本（kAXValueAttribute 返回 offset=0；参数化窗口截取返回 offset=windowStart）
+    let contextWindow = readContextText(from: element, around: selectedRange)
+
+    let contextSentence: String? = contextWindow.flatMap { window in
+      CaptureFilterPipeline.extractSentence(
+        inWindow: window.text,
+        windowOffset: window.windowOffset,
+        globalSelectionRange: selectedRange,
+        selectedTextFallback: selectedText,
+        maxLength: 400
+      )
+    }
+
+    return AXSelectionSnapshot(
+      selectedText: selectedText,
+      fullText: contextWindow?.text,
+      selectedRange: selectedRange,
+      contextSentence: contextSentence,
+      sourceAppBundleId: bundleId,
+      sourceAppName: appName,
+      windowTitle: windowTitle
+    )
+  }
+
+  /// 被动剪贴板捕获时，只读探测当前聚焦元素的文本上下文以尝试顺带定位该词所在原句。
+  static func probeContextSentence(forWord word: String, sourcePID: pid_t?) -> (sentence: String?, windowTitle: String?) {
+    guard isTrusted, let sourcePID,
+          let frontmost = NSWorkspace.shared.frontmostApplication,
+          frontmost.processIdentifier == sourcePID else { return (nil, nil) }
+
+    let windowTitle = readFocusedWindowTitle(for: frontmost)
+    let systemWide = AXUIElementCreateSystemWide()
+
+    var focusedObject: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focusedObject) == .success,
+          let focusedObject else {
+      return (nil, windowTitle)
+    }
+    let element = focusedObject as! AXUIElement
+    var focusedPID: pid_t = 0
+    guard AXUIElementGetPid(element, &focusedPID) == .success, focusedPID == sourcePID else {
+      return (nil, nil)
+    }
+    let selectedRange = readRangeAttribute(element, attribute: kAXSelectedTextRangeAttribute as CFString)
+    let selectedText = readStringAttribute(element, attribute: kAXSelectedTextAttribute as CFString)
+    let selectionMatches = selectedText.map {
+      CaptureFilterPipeline.collapseWhitespace($0)
+        .caseInsensitiveCompare(CaptureFilterPipeline.collapseWhitespace(word)) == .orderedSame
+    } ?? false
+
+    if let window = readContextText(from: element, around: selectedRange) {
+      let sentence = CaptureFilterPipeline.extractSentence(
+        inWindow: window.text,
+        windowOffset: window.windowOffset,
+        globalSelectionRange: selectedRange,
+        selectedTextFallback: word,
+        maxLength: 400,
+        allowTextSearch: selectionMatches
+      )
+      if let sentence {
+        return (sentence, windowTitle)
+      }
+    }
+
+    return (nil, windowTitle)
+  }
+
+  // MARK: - Private AX Helpers
+
+  private static func readStringAttribute(_ element: AXUIElement, attribute: CFString) -> String? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
+          let str = value as? String else {
+      return nil
+    }
+    return str
+  }
+
+  private static func readRangeAttribute(_ element: AXUIElement, attribute: CFString) -> NSRange? {
+    var value: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, attribute, &value) == .success,
+          let value else {
+      return nil
+    }
+    let axValue = value as! AXValue
+    guard AXValueGetType(axValue) == .cfRange else { return nil }
+    var cfRange = CFRange()
+    guard AXValueGetValue(axValue, .cfRange, &cfRange), cfRange.location >= 0, cfRange.length >= 0 else {
+      return nil
+    }
+    return NSRange(location: cfRange.location, length: cfRange.length)
+  }
+
+  private static func readContextText(from element: AXUIElement, around selectedRange: NSRange?) -> (text: String, windowOffset: Int)? {
+    // 1. 优先尝试直接读取 kAXValueAttribute（大文本限制 12000 字符以内，offset 为 0）
+    if let value = readStringAttribute(element, attribute: kAXValueAttribute as CFString),
+       !value.isEmpty, value.count <= 12_000 {
+      return (value, 0)
+    }
+
+    // 2. 使用参数化属性 kAXStringForRangeParameterizedAttribute 仅读取选区前后各 350 字符窗口（记录 windowStart 偏移）
+    if let range = selectedRange {
+      let windowStart = max(0, range.location - 350)
+      let windowLength = (range.location - windowStart) + range.length + 350
+      var cfRange = CFRange(location: windowStart, length: windowLength)
+      if let axRange = AXValueCreate(.cfRange, &cfRange) {
+        var result: CFTypeRef?
+        if AXUIElementCopyParameterizedAttributeValue(
+          element,
+          kAXStringForRangeParameterizedAttribute as CFString,
+          axRange,
+          &result
+        ) == .success, let snippet = result as? String, !snippet.isEmpty {
+          return (snippet, windowStart)
+        }
+      }
+    }
+
+    return nil
+  }
+
+  private static func readFocusedWindowTitle(for app: NSRunningApplication?) -> String? {
+    guard let pid = app?.processIdentifier else { return nil }
+    let appElement = AXUIElementCreateApplication(pid)
+    var focusedWindow: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &focusedWindow) == .success,
+          let focusedWindow else {
+      return nil
+    }
+    return readStringAttribute(focusedWindow as! AXUIElement, attribute: kAXTitleAttribute as CFString)
+  }
+}
