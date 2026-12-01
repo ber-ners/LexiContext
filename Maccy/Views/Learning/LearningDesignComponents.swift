@@ -96,7 +96,7 @@ private struct LearningPrimaryCTAButtonBody: View {
       )
       .overlay(
         shape.strokeBorder(
-          Color.white.opacity(colorScheme == .dark ? 0.28 : 0.16),
+          LearningTheme.brandWhite.opacity(colorScheme == .dark ? 0.28 : 0.16),
           lineWidth: LearningTheme.thinBorderWidth
         )
       )
@@ -156,11 +156,11 @@ struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
             .background {
               if isSelected {
                 thumbShape
-                  .fill(visualStyle.isDarkCanvas ? LearningTheme.controlSurfaceFill(for: visualStyle, isHovered: true) : Color.white)
+                  .fill(visualStyle.isDarkCanvas ? LearningTheme.controlSurfaceFill(for: visualStyle, isHovered: true) : LearningTheme.brandWhite)
                   .overlay(
                     thumbShape
                       .strokeBorder(
-                        visualStyle.isDarkCanvas ? Color.white.opacity(0.10) : Color.black.opacity(0.06),
+                        visualStyle.isDarkCanvas ? LearningTheme.brandWhite.opacity(0.10) : LearningTheme.brandCharcoal.opacity(0.06),
                         lineWidth: 0.5
                       )
                   )
@@ -224,7 +224,7 @@ struct LearningSearchField: View {
         } label: {
           Image(systemName: "xmark.circle.fill")
             .font(.caption)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("清空搜索")
@@ -257,10 +257,10 @@ struct LearningBanner: View {
 
     var tint: Color {
       switch self {
-      case .info: return LearningTheme.softBlue
-      case .success: return LearningTheme.accent
-      case .warning: return LearningTheme.amber
-      case .error: return LearningTheme.coral
+      case .info: return LearningTheme.brandPink
+      case .success: return LearningTheme.brandPink
+      case .warning: return LearningTheme.brandPink
+      case .error: return LearningTheme.brandPink
       }
     }
 
@@ -287,13 +287,13 @@ struct LearningBanner: View {
         .foregroundStyle(kind.tint)
       Text(message)
         .font(.callout)
-        .foregroundStyle(.primary)
+        .foregroundStyle(LearningTheme.primaryText)
       Spacer(minLength: 4)
       if let onDismiss {
         Button(action: onDismiss) {
           Image(systemName: "xmark")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("关闭提示")
@@ -324,15 +324,15 @@ struct KeycapBadge: View {
     let shape = RoundedRectangle(cornerRadius: LearningTheme.microCornerRadius, style: .continuous)
     Text(label)
       .font(.system(size: 10, weight: .medium, design: .monospaced))
-      .foregroundStyle(.secondary)
+      .foregroundStyle(LearningTheme.secondaryText)
       .padding(.horizontal, 5)
       .padding(.vertical, 2)
       .background(
-        shape.fill(colorScheme == .dark ? Color.white.opacity(0.08) : Color.primary.opacity(0.055))
+        shape.fill(colorScheme == .dark ? LearningTheme.brandWhite.opacity(0.08) : LearningTheme.primaryText.opacity(0.055))
       )
       .overlay(
         shape.strokeBorder(
-          colorScheme == .dark ? Color.white.opacity(0.16) : Color.primary.opacity(0.14),
+          colorScheme == .dark ? LearningTheme.brandWhite.opacity(0.16) : LearningTheme.primaryText.opacity(0.14),
           lineWidth: LearningTheme.thinBorderWidth
         )
       )
@@ -485,7 +485,7 @@ struct HairlineProgressBar: View {
     GeometryReader { geo in
       ZStack(alignment: .leading) {
         Capsule()
-          .fill(Color.primary.opacity(0.07))
+          .fill(LearningTheme.primaryText.opacity(0.07))
         Capsule()
           .fill(tint.opacity(0.88))
           .frame(width: clampedProgress > 0 ? max(height, geo.size.width * clampedProgress) : 0)
@@ -674,7 +674,7 @@ struct FormattedMeaningText: View {
             Text(parsed.body)
               .font(font)
               .lineSpacing(lineSpacing)
-              .foregroundStyle(.primary)
+              .foregroundStyle(LearningTheme.primaryText)
               .textSelection(.enabled)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -682,7 +682,7 @@ struct FormattedMeaningText: View {
           Text(line)
             .font(font)
             .lineSpacing(lineSpacing)
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
         }
