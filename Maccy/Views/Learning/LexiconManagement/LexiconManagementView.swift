@@ -244,7 +244,7 @@ struct LexiconManagementView: View {
           ? "已安装总计 \(totalEntriesCount.formatted()) 条"
           : "离线即时检索",
         icon: "text.magnifyingglass",
-        tint: activeEntriesCount > 0 ? LearningTheme.indigo : .secondary
+        tint: activeEntriesCount > 0 ? LearningThemeLearningTheme.brandPink : .secondary
       )
 
       HStack(alignment: .center, spacing: 10) {
@@ -255,7 +255,7 @@ struct LexiconManagementView: View {
               .foregroundStyle(unmatchedVocabularyCount > 0 ? LearningTheme.amber : LearningTheme.accent)
             Text("未匹配生词")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           Text("\(unmatchedVocabularyCount)")
             .font(LearningFont.metricLarge)
@@ -263,7 +263,7 @@ struct LexiconManagementView: View {
             .foregroundStyle(unmatchedVocabularyCount > 0 ? LearningTheme.amber : .primary)
           Text(unmatchedVocabularyCount > 0 ? "启用词库后可一键补全" : "全部生词已匹配释义")
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .lineLimit(1)
         }
 
@@ -303,7 +303,7 @@ struct LexiconManagementView: View {
           .foregroundStyle(tint)
         Text(title)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .lineLimit(1)
       }
       Text(value)
@@ -311,7 +311,7 @@ struct LexiconManagementView: View {
         .monospacedDigit()
       Text(subtitle)
         .font(.caption2)
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(LearningTheme.tertiaryText)
         .lineLimit(1)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -340,7 +340,7 @@ struct LexiconManagementView: View {
           Spacer(minLength: 8)
           Text("已学 \(learned.formatted()) / \(total.formatted())")
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
         HairlineProgressBar(progress: fraction, tint: LearningTheme.accent, height: 4)
       }
@@ -349,7 +349,7 @@ struct LexiconManagementView: View {
       HStack(spacing: 8) {
         Text("每日")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         Stepper(
           value: Binding(
             get: { dailyWordbookWordLimit },
@@ -397,7 +397,7 @@ struct LexiconManagementView: View {
               Spacer()
               Text("已导入 \((importProgress?.importedEntries ?? 0).formatted()) 词条")
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LearningTheme.secondaryText)
             }
             if let fraction = importProgress?.estimatedFraction {
               HairlineProgressBar(progress: fraction, tint: LearningTheme.accent, height: 4)
