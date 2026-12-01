@@ -48,7 +48,7 @@ extension VocabularyDetailPane {
           }
           .buttonStyle(.plain)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         } else if vocabulary.resolvedMatchStatus != .unmatched {
           Button("切换匹配") {
             flushDraftsImmediately()
@@ -56,7 +56,7 @@ extension VocabularyDetailPane {
           }
           .buttonStyle(.plain)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         }
 
         Button(isEditingMeaning ? "完成" : "编辑") {
@@ -106,7 +106,7 @@ extension VocabularyDetailPane {
               Text("✦ \(isSentence ? "句型解析" : "词构解析")：\(breakdown)")
                 .font(.callout)
                 .lineSpacing(4)
-                .foregroundStyle(Color.white.opacity(0.76))
+                .foregroundStyle(LearningTheme.brandWhite.opacity(0.76))
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -124,7 +124,7 @@ extension VocabularyDetailPane {
             Text("\(isSentence ? "句型" : "词构")：\(breakdown)")
               .font(.callout)
               .lineSpacing(4.5)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .textSelection(.enabled)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -138,7 +138,7 @@ extension VocabularyDetailPane {
       } else if vocabulary.resolvedMatchStatus != .unmatched {
         Text("暂无释义，点击右上角「编辑」补充。")
           .font(.callout)
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
       }
 
       if vocabulary.resolvedMatchStatus == .unmatched && !hasMeaning {
@@ -159,7 +159,7 @@ extension VocabularyDetailPane {
       WrappingFlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
         Text(isSentence ? "暂无整句释义，可获取离线翻译或 AI 解析" : (phraseBreakdowns.isEmpty ? "暂无本地词典释义" : "短语拆解与释义补全"))
           .font(.caption.weight(.medium))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .padding(.trailing, 4)
 
         Button {
@@ -176,7 +176,7 @@ extension VocabularyDetailPane {
             Label("AI 释义", systemImage: "sparkles")
           }
         }
-        .buttonStyle(LearningGlassPillButtonStyle(tint: hasConfiguredAI ? LearningTheme.indigo : nil))
+        .buttonStyle(LearningGlassPillButtonStyle(tint: hasConfiguredAI ? LearningThemeLearningTheme.brandPink : nil))
         .disabled(isEnrichingWithAI)
 
         #if canImport(Translation)
@@ -217,7 +217,7 @@ extension VocabularyDetailPane {
             .controlSize(.small)
           Text("正在请求 DeepSeek 解析「\(vocabulary.displayWord)」…")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
       } else if let err = aiEnrichError {
         Label(err, systemImage: err.contains("API Key") ? "info.circle" : "exclamationmark.triangle.fill")
@@ -232,7 +232,7 @@ extension VocabularyDetailPane {
             SubtleTagPill("系统离线翻译", tint: LearningTheme.softBlue, systemImage: "translate")
             Text(translated)
               .font(.callout)
-              .foregroundStyle(.primary)
+              .foregroundStyle(LearningTheme.primaryText)
               .textSelection(.enabled)
           }
           Spacer(minLength: 6)
@@ -246,7 +246,7 @@ extension VocabularyDetailPane {
       } else if let transErr = offlineTranslationError {
         Text(transErr)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       }
 
       // 兜底 2：macOS 系统词典速览提权
@@ -278,7 +278,7 @@ extension VocabularyDetailPane {
             .controlSize(.small)
           Text("正在检索本地词库候选与离线拆解…")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
         .padding(.vertical, 2)
       } else if !matchCandidates.isEmpty {
@@ -294,14 +294,14 @@ extension VocabularyDetailPane {
                   if let p = item.entry.phonetic, !p.isEmpty {
                     Text("/\(Self.compactPhonetic(p))/")
                       .font(.caption2)
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(LearningTheme.secondaryText)
                   }
                   SubtleTagPill(item.sourceName, tint: LearningTheme.softBlue)
                 }
                 if let m = item.entry.meaning, !m.isEmpty {
                   Text(m.replacingOccurrences(of: "\n", with: " "))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .lineLimit(2)
                 }
               }
