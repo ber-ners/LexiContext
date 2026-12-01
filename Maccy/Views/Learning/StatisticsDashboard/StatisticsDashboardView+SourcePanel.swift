@@ -16,7 +16,7 @@ extension StatisticsDashboardView {
               .lineLimit(1)
             Text("匹配 \(formatPercent(insights.matchRate)) · 原句 \(formatPercent(insights.fullSentenceCaptureRate))")
               .font(.caption2.monospacedDigit())
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .contentTransition(.numericText())
           }
           Spacer(minLength: 4)
@@ -69,7 +69,7 @@ extension StatisticsDashboardView {
       if insights.topSourceApps.isEmpty {
         Text("\(dashboardDayLabel(for: date))暂无捕获来源")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .frame(maxWidth: .infinity, minHeight: 110, alignment: .center)
       } else {
         let maxCount = max(1, insights.topSourceApps.map(\.count).max() ?? 1)
@@ -86,13 +86,13 @@ extension StatisticsDashboardView {
                 )
                 Text(app.name)
                   .font(.caption.weight(.medium))
-                  .foregroundStyle(.primary)
+                  .foregroundStyle(LearningTheme.primaryText)
                   .lineLimit(1)
                   .truncationMode(.tail)
                 Spacer(minLength: 8)
                 Text("\(app.count) (\(formatPercent(app.ratio)))")
                   .font(.caption2.monospacedDigit())
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(LearningTheme.secondaryText)
                   .contentTransition(.numericText())
                   .lineLimit(1)
               }
@@ -101,7 +101,7 @@ extension StatisticsDashboardView {
                 let ratio = CGFloat(app.count) / CGFloat(maxCount)
                 ZStack(alignment: .leading) {
                   RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                    .fill(Color.primary.opacity(visualStyle.isDarkCanvas ? 0.08 : 0.055))
+                    .fill(LearningTheme.primaryText.opacity(visualStyle.isDarkCanvas ? 0.08 : 0.055))
                   RoundedRectangle(cornerRadius: 3.5, style: .continuous)
                     .fill(
                       LinearGradient(
@@ -129,7 +129,7 @@ extension StatisticsDashboardView {
         VStack(alignment: .leading, spacing: 8) {
           Text("词库标签")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
 
           WrappingFlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
             ForEach(Array(insights.topLexiconTags.enumerated()), id: \.element.id) { index, tag in
@@ -153,12 +153,12 @@ extension StatisticsDashboardView {
       : LearningTheme.controlSurfaceBorder(for: visualStyle)
     let countFill = isLeading
       ? accentForeground.opacity(visualStyle.isDarkCanvas ? 0.18 : 0.12)
-      : Color.primary.opacity(visualStyle.isDarkCanvas ? 0.08 : 0.055)
+      : LearningTheme.primaryText.opacity(visualStyle.isDarkCanvas ? 0.08 : 0.055)
 
     return HStack(spacing: 5) {
       Text(tag.name)
         .font(.caption2.weight(isLeading ? .semibold : .medium))
-        .foregroundStyle(isLeading ? accentForeground : Color.primary.opacity(0.86))
+        .foregroundStyle(isLeading ? accentForeground : LearningTheme.primaryText.opacity(0.86))
 
       Text("\(tag.count)")
         .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
@@ -199,7 +199,7 @@ extension StatisticsDashboardView {
         ZStack {
           Text(dashboardDayLabel(for: sourceInsightsDate))
             .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
             .lineLimit(1)
             .id(sourceInsightsDate)
             .transition(
@@ -214,7 +214,7 @@ extension StatisticsDashboardView {
         .frame(height: 22)
         .padding(.horizontal, 4)
         .background(
-          Color.primary.opacity(showSourceDatePopover ? 0.08 : 0.0),
+          LearningTheme.primaryText.opacity(showSourceDatePopover ? 0.08 : 0.0),
           in: RoundedRectangle(cornerRadius: 5, style: .continuous)
         )
         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
