@@ -126,7 +126,7 @@ extension StatisticsDashboardView {
         .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
     }
     .buttonStyle(.plain)
-    .foregroundStyle(enabled ? .secondary : .quaternary)
+    .foregroundStyle(enabled ? LearningTheme.secondaryText : LearningTheme.quaternaryText)
     .disabled(!enabled)
     .accessibilityLabel(label)
     .help(label)
