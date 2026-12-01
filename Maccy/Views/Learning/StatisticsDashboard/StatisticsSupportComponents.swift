@@ -76,10 +76,10 @@ struct StudyDurationCell: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(label)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       Text(StatisticsDashboardView.formatDurationText(seconds: total))
         .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
-        .foregroundStyle(.primary)
+        .foregroundStyle(LearningTheme.primaryText)
         .contentTransition(.numericText())
         .animation(LearningMotion.resolve(LearningMotion.hover, reduceMotion: reduceMotion), value: total)
         .lineLimit(1)
@@ -136,7 +136,7 @@ struct DayChevronButton: View {
         .font(.system(size: 10, weight: .semibold))
         .frame(width: 22, height: 22)
         .background(
-          Color.primary.opacity(isEnabled && isHovered ? 0.10 : 0.05),
+          LearningTheme.primaryText.opacity(isEnabled && isHovered ? 0.10 : 0.05),
           in: RoundedRectangle(cornerRadius: 5, style: .continuous)
         )
         .contentShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
