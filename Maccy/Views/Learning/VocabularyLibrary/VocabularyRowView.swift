@@ -38,7 +38,7 @@ struct VocabularyRowView: View {
       HStack(alignment: .top, spacing: 6) {
         Text(vocabulary.displayWord)
           .font(.system(size: 13.5, weight: .semibold))
-          .foregroundStyle(isSelected ? Color.white : Color.primary.opacity(0.95))
+          .foregroundStyle(isSelected ? LearningTheme.brandWhite : LearningTheme.primaryText.opacity(0.95))
           .lineLimit(2)
           .fixedSize(horizontal: false, vertical: true)
 
@@ -51,7 +51,7 @@ struct VocabularyRowView: View {
         } else if vocabulary.aiEnrichedAt != nil && trimmedMeaning != nil {
           Image(systemName: "sparkles")
             .font(.system(size: 9.5, weight: .medium))
-            .foregroundStyle(isSelected ? Color.white.opacity(0.88) : LearningTheme.sectionAccent(for: visualStyle))
+            .foregroundStyle(isSelected ? LearningTheme.brandWhite.opacity(0.88) : LearningTheme.sectionAccent(for: visualStyle))
             .padding(.top, 2)
             .accessibilityLabel("DeepSeek AI 释义")
         }
@@ -61,14 +61,14 @@ struct VocabularyRowView: View {
         HStack(spacing: 4) {
           if trimmedMeaning == nil {
             Circle()
-              .fill(isSelected ? Color.white.opacity(0.75) : LearningTheme.amber.opacity(0.85))
+              .fill(isSelected ? LearningTheme.brandWhite.opacity(0.75) : LearningTheme.amber.opacity(0.85))
               .frame(width: 5, height: 5)
               .accessibilityLabel("待补充释义")
           }
 
           Text(trailingMeta)
             .font(.caption2.monospacedDigit())
-            .foregroundStyle(isSelected ? Color.white.opacity(0.72) : Color.primary.opacity(0.46))
+            .foregroundStyle(isSelected ? LearningTheme.brandCharcoal.opacity(0.66) : LearningTheme.secondaryText)
             .lineLimit(1)
             .fixedSize()
         }
@@ -78,13 +78,13 @@ struct VocabularyRowView: View {
       if let meaning = trimmedMeaning {
         Text(meaning.replacingOccurrences(of: "\n", with: " "))
           .font(.caption)
-          .foregroundStyle(isSelected ? Color.white.opacity(0.84) : Color.primary.opacity(0.65))
+          .foregroundStyle(isSelected ? LearningTheme.brandCharcoal.opacity(0.76) : LearningTheme.secondaryText)
           .lineLimit(2)
           .fixedSize(horizontal: false, vertical: true)
       } else {
         Text(missingMeaningPlaceholder)
           .font(.caption)
-          .foregroundStyle(isSelected ? Color.white.opacity(0.68) : Color.primary.opacity(0.42))
+          .foregroundStyle(isSelected ? LearningTheme.brandCharcoal.opacity(0.62) : LearningTheme.tertiaryText)
           .lineLimit(1)
       }
     }
@@ -95,8 +95,8 @@ struct VocabularyRowView: View {
       ZStack {
         rowShape.fill(
           visualStyle.isDarkCanvas
-            ? Color.white.opacity(0.05)
-            : Color(red: 0.945, green: 0.957, blue: 0.976)
+            ? LearningTheme.brandWhite.opacity(0.05)
+            : LearningTheme.brandPink
         )
         .opacity(isHovered && !isSelected ? 1 : 0)
 
