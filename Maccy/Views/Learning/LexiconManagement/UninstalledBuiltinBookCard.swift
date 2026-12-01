@@ -95,12 +95,7 @@ struct UninstalledBuiltinBookCard: View {
       .padding(.vertical, 12)
       .frame(height: 98, alignment: .leading)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background {
-        ZStack {
-          Rectangle().fill(.ultraThinMaterial)
-          Rectangle().fill(LearningTheme.glassCardFill(for: colorScheme).opacity(0.75))
-        }
-      }
+      .background(LearningTheme.glassCardFill(for: colorScheme))
     }
     .clipShape(splitBookCardShape)
     .overlay(
