@@ -1,19 +1,5 @@
 {
-  "fill" : {
-    "linear-gradient" : [
-      "display-p3:1.00000,0.57647,0.97647,1.00000",
-      "srgb:1.00000,0.61176,0.35294,1.00000"
-    ],
-    "orientation" : {
-      "start" : {
-        "x" : 0.5,
-        "y" : 0
-      },
-      "stop" : {
-        "x" : 0.5,
-        "y" : 0.7
-      }
-    }
+  "fill" : { "solid-color" : "srgb:0.20000,0.20000,0.20000,1.00000" }
   },
   "groups" : [
     {
@@ -41,11 +27,6 @@
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
-      },
-      "specular" : true,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
       }
     },
     {
@@ -58,10 +39,6 @@
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
       }
     },
     {
@@ -74,10 +51,6 @@
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
-      },
-      "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
       }
     },
     {
@@ -92,11 +65,7 @@
         "kind" : "neutral",
         "opacity" : 1
       },
-      "specular" : false,
-      "translucency" : {
-        "enabled" : true,
-        "value" : 1
-      }
+      "specular" : false
     }
   ],
   "supported-platforms" : {
