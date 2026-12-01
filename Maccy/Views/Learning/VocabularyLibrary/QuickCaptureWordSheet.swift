@@ -162,7 +162,7 @@ struct QuickCaptureWordSheet: View {
                       .foregroundStyle(LearningTheme.secondaryText)
                   }
                   if let pos = item.entry.pos, !pos.isEmpty {
-                    SubtleTagPill(pos, tint: .secondary)
+                    SubtleTagPill(pos, tint: LearningTheme.secondaryText)
                   }
                   SubtleTagPill(item.sourceName, tint: LearningTheme.accent)
                 }
@@ -188,7 +188,7 @@ struct QuickCaptureWordSheet: View {
                 } label: {
                   Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
                     .font(.caption)
-                    .foregroundStyle(isPlaying ? LearningTheme.brandPink : .secondary)
+                    .foregroundStyle(isPlaying ? LearningTheme.brandPink : LearningTheme.secondaryText)
                     .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.bordered)
