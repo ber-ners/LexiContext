@@ -227,9 +227,8 @@ enum LearningTheme {
   }
 
   /// 兼容旧接口；两端同色，不产生渐变效果。
-  static func cardRimGradient(for style: LearningVisualStyle, isHovered: Bool = false) -> LinearGradient {
-    let border = surfaceCardBorder(for: style, isHovered: isHovered)
-    return LinearGradient(colors: [border, border], startPoint: .topLeading, endPoint: .bottomTrailing)
+  static func cardRimGradient(for style: LearningVisualStyle, isHovered: Bool = false) -> Color {
+    surfaceCardBorder(for: style, isHovered: isHovered)
   }
 
   static func nestedSurfaceFill(for style: LearningVisualStyle, isHovered: Bool = false) -> Color {
@@ -286,9 +285,8 @@ enum LearningTheme {
 
   // MARK: Compatibility Surface Helpers
 
-  static func outerAmbientGradient(for colorScheme: ColorScheme) -> LinearGradient {
-    let fill = colorScheme == .dark ? brandCharcoal : brandWhite
-    return LinearGradient(colors: [fill, fill], startPoint: .topLeading, endPoint: .bottomTrailing)
+  static func outerAmbientGradient(for colorScheme: ColorScheme) -> Color {
+    colorScheme == .dark ? brandCharcoal : brandWhite
   }
 
   static func insetCanvasFill(for colorScheme: ColorScheme) -> Color {
@@ -303,9 +301,8 @@ enum LearningTheme {
     primaryText.opacity(isHovered ? 0.075 : 0.04)
   }
 
-  static func specularRimGradient(for colorScheme: ColorScheme, isHovered: Bool = false) -> LinearGradient {
-    let border = primaryText.opacity(isHovered ? 0.18 : 0.11)
-    return LinearGradient(colors: [border, border], startPoint: .topLeading, endPoint: .bottomTrailing)
+  static func specularRimGradient(for colorScheme: ColorScheme, isHovered: Bool = false) -> Color {
+    primaryText.opacity(isHovered ? 0.18 : 0.11)
   }
 
   static func cardShadowColor(for colorScheme: ColorScheme, isHovered: Bool = false) -> Color {
