@@ -28,96 +28,8 @@ struct SplitBookTheme {
   }
 
   static func theme(for sourceId: UUID, builtinSlug: String?, colorScheme: ColorScheme) -> SplitBookTheme {
-    switch builtinSlug {
-    case "cet4":
-      return SplitBookTheme(
-        top: Color(red: 0.28, green: 0.64, blue: 0.82).opacity(0.86),
-        bottom: Color(red: 0.14, green: 0.34, blue: 0.54).opacity(0.92)
-      )
-    case "cet6":
-      return SplitBookTheme(
-        top: LearningTheme.softBlue.opacity(0.88),
-        bottom: LearningTheme.brandCharcoal.opacity(0.88)
-      )
-    case "ky":
-      return SplitBookTheme(
-        top: LearningTheme.amber.opacity(0.86),
-        bottom: Color(red: 0.68, green: 0.34, blue: 0.22).opacity(0.92)
-      )
-    case "ielts":
-      return SplitBookTheme(
-        top: LearningTheme.accent.opacity(0.82),
-        bottom: colorScheme == .dark
-          ? LearningTheme.darkAccent.opacity(0.55)
-          : Color(red: 0.16, green: 0.50, blue: 0.42).opacity(0.92)
-      )
-    case "toefl":
-      return SplitBookTheme(
-        top: LearningThemeLearningTheme.brandPink.opacity(0.86),
-        bottom: Color(red: 0.28, green: 0.24, blue: 0.58).opacity(0.94)
-      )
-    case "gre":
-      return SplitBookTheme(
-        top: LearningTheme.coral.opacity(0.84),
-        bottom: Color(red: 0.48, green: 0.18, blue: 0.28).opacity(0.94)
-      )
-    case "oxford3000":
-      return SplitBookTheme(
-        top: Color(red: 0.18, green: 0.62, blue: 0.58).opacity(0.86),
-        bottom: Color(red: 0.10, green: 0.34, blue: 0.36).opacity(0.94)
-      )
-    case "collins":
-      return SplitBookTheme(
-        top: Color(red: 0.86, green: 0.66, blue: 0.24).opacity(0.86),
-        bottom: Color(red: 0.54, green: 0.36, blue: 0.14).opacity(0.94)
-      )
-    case "freq10k":
-      return SplitBookTheme(
-        top: Color(red: 0.20, green: 0.50, blue: 0.84).opacity(0.86),
-        bottom: Color(red: 0.10, green: 0.24, blue: 0.50).opacity(0.94)
-      )
-    case "medical":
-      return SplitBookTheme(
-        top: Color(red: 0.82, green: 0.32, blue: 0.42).opacity(0.86),
-        bottom: Color(red: 0.46, green: 0.16, blue: 0.26).opacity(0.94)
-      )
-    case "cs":
-      return SplitBookTheme(
-        top: Color(red: 0.32, green: 0.44, blue: 0.72).opacity(0.86),
-        bottom: Color(red: 0.14, green: 0.20, blue: 0.36).opacity(0.94)
-      )
-    case "gk":
-      return SplitBookTheme(
-        top: Color(red: 0.66, green: 0.44, blue: 0.78).opacity(0.84),
-        bottom: Color(red: 0.38, green: 0.22, blue: 0.52).opacity(0.92)
-      )
-    case "zk":
-      return SplitBookTheme(
-        top: Color(red: 0.34, green: 0.68, blue: 0.52).opacity(0.84),
-        bottom: Color(red: 0.16, green: 0.40, blue: 0.32).opacity(0.92)
-      )
-    default:
-      let presets: [SplitBookTheme] = [
-        SplitBookTheme(
-          top: LearningThemeLearningTheme.brandPink.opacity(0.82),
-          bottom: LearningThemeLearningTheme.brandPink.opacity(0.96)
-        ),
-        SplitBookTheme(
-          top: LearningTheme.amber.opacity(0.82),
-          bottom: LearningTheme.coral.opacity(0.85)
-        ),
-        SplitBookTheme(
-          top: LearningTheme.brandPink,
-          bottom: LearningTheme.brandPink
-        ),
-        SplitBookTheme(
-          top: LearningTheme.softBlue.opacity(0.78),
-          bottom: LearningTheme.accent.opacity(0.82)
-        )
-      ]
-      let idx = abs(sourceId.uuidString.hashValue) % presets.count
-      return presets[idx]
-    }
+    let tint = LearningTheme.brandPink
+    return SplitBookTheme(top: tint, bottom: tint)
   }
 }
 
@@ -173,19 +85,11 @@ struct LexiconBookCard: View {
     VStack(spacing: 0) {
       // 上半部分：半透明柔和渐变玻璃书封 + 隐约书脊高光 + 裁切大字水印
       ZStack {
-        LinearGradient(
-          colors: [theme.top, theme.bottom],
-          startPoint: .topLeading,
-          endPoint: .bottomTrailing
-        )
+        LearningTheme.brandPink
 
         // 左侧轻微书脊折光
         HStack {
-          LinearGradient(
-            colors: [LearningTheme.brandWhite.opacity(0.24), Color.clear],
-            startPoint: .leading,
-            endPoint: .trailing
-          )
+          LearningTheme.brandPink.opacity(0.0)
           .frame(width: 14)
           Spacer()
         }
@@ -194,7 +98,7 @@ struct LexiconBookCard: View {
         // 裁切大字水印
         Text(headerWatermark)
           .font(.system(size: 76, weight: .bold, design: .rounded))
-          .foregroundStyle(.white.opacity(0.22))
+          .foregroundStyle(LearningTheme.brandCharcoal.opacity(0.22))
           .lineLimit(1)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
           .offset(x: 6, y: 18)
@@ -334,7 +238,7 @@ struct LexiconBookCard: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
         ZStack {
-          Rectangle().fill(.ultraThinMaterial)
+          Rectangle().fill(.regularMaterial)
           Rectangle().fill(LearningTheme.glassCardFill(for: colorScheme))
         }
       }
