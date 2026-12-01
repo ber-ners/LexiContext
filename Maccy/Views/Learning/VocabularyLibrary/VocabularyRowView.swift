@@ -38,7 +38,7 @@ struct VocabularyRowView: View {
       HStack(alignment: .top, spacing: 6) {
         Text(vocabulary.displayWord)
           .font(.system(size: 13.5, weight: .semibold))
-          .foregroundStyle(isSelected ? LearningTheme.brandWhite : LearningTheme.primaryText.opacity(0.95))
+          .foregroundStyle(isSelected ? LearningTheme.brandCharcoal : LearningTheme.primaryText)
           .lineLimit(2)
           .fixedSize(horizontal: false, vertical: true)
 
@@ -51,7 +51,7 @@ struct VocabularyRowView: View {
         } else if vocabulary.aiEnrichedAt != nil && trimmedMeaning != nil {
           Image(systemName: "sparkles")
             .font(.system(size: 9.5, weight: .medium))
-            .foregroundStyle(isSelected ? LearningTheme.brandWhite.opacity(0.88) : LearningTheme.sectionAccent(for: visualStyle))
+            .foregroundStyle(isSelected ? LearningTheme.brandCharcoal : LearningTheme.sectionAccent(for: visualStyle))
             .padding(.top, 2)
             .accessibilityLabel("DeepSeek AI 释义")
         }
@@ -61,7 +61,7 @@ struct VocabularyRowView: View {
         HStack(spacing: 4) {
           if trimmedMeaning == nil {
             Circle()
-              .fill(isSelected ? LearningTheme.brandWhite.opacity(0.75) : LearningTheme.amber.opacity(0.85))
+              .fill(isSelected ? LearningTheme.brandCharcoal.opacity(0.65) : LearningTheme.brandPink)
               .frame(width: 5, height: 5)
               .accessibilityLabel("待补充释义")
           }
