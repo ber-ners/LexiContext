@@ -193,7 +193,7 @@ enum LearningTheme {
   // MARK: Brand Emphasis & Selection
 
   static func sectionAccent(for style: LearningVisualStyle) -> Color {
-    style.isDarkCanvas ? brandPink : brandCharcoal
+    brandPink
   }
 
   static func accentBadgeFill(for style: LearningVisualStyle, isHovered: Bool = false) -> Color {
