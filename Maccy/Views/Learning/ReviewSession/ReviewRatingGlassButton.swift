@@ -21,7 +21,7 @@ struct ReviewRatingGlassButton: View {
           KeycapBadge("\(rating.rawValue)")
           Text(rating.title)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(colorScheme == .dark ? tint.opacity(0.95) : .primary)
+            .foregroundStyle(colorScheme == .dark ? tint.opacity(0.95) : LearningTheme.primaryText)
         }
         Text(intervalText)
           .font(.caption2.monospacedDigit())
