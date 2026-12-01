@@ -269,7 +269,7 @@ struct StatisticsRingSidebar: View {
           .frame(width: 6.5, height: 6.5)
         Text(slice.label)
           .font(.system(size: 10.5, weight: .medium))
-          .foregroundStyle(isSelected ? .primary : .secondary)
+          .foregroundStyle(isSelected ? LearningTheme.primaryText : LearningTheme.secondaryText)
           .lineLimit(1)
         Spacer(minLength: 2)
         Text(slice.count.formatted())
