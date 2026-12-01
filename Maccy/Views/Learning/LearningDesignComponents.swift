@@ -27,7 +27,7 @@ private struct LearningGlassPillButtonBody: View {
   var body: some View {
     configuration.label
       .font(.caption.weight(.medium))
-      .foregroundStyle(tint ?? .primary)
+      .foregroundStyle(tint ?? LearningTheme.primaryText)
       .padding(.horizontal, 11)
       .padding(.vertical, 5.5)
       .background {
@@ -150,7 +150,7 @@ struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
         } label: {
           Text(titleForOption(option))
             .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
-            .foregroundStyle(isSelected ? .primary : .secondary)
+            .foregroundStyle(isSelected ? LearningTheme.primaryText : LearningTheme.secondaryText)
             .padding(.horizontal, 10)
             .padding(.vertical, 4.5)
             .background {
@@ -207,7 +207,7 @@ struct LearningSearchField: View {
     HStack(spacing: 6) {
       Image(systemName: "magnifyingglass")
         .font(.caption)
-        .foregroundStyle(isFocused ? LearningTheme.sectionAccent(for: visualStyle) : .secondary)
+        .foregroundStyle(isFocused ? LearningTheme.sectionAccent(for: visualStyle) : LearningTheme.secondaryText)
 
       TextField(placeholder, text: $text)
         .textFieldStyle(.plain)
@@ -345,7 +345,7 @@ struct SourceAppIconView: View {
   let bundleId: String?
   let appName: String
   var size: CGFloat = 14
-  var fallbackTint: Color = .secondary
+  var fallbackTint: Color = LearningTheme.secondaryText
 
   private var resolvedAppImage: ApplicationImage? {
     guard let trimmed = bundleId?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -439,10 +439,10 @@ struct WrappingFlowLayout: Layout {
 /// 低饱和度语义胶囊标签。
 struct SubtleTagPill: View {
   let text: String
-  var tint: Color = .secondary
+  var tint: Color = LearningTheme.secondaryText
   var systemImage: String? = nil
 
-  init(_ text: String, tint: Color = .secondary, systemImage: String? = nil) {
+  init(_ text: String, tint: Color = LearningTheme.secondaryText, systemImage: String? = nil) {
     self.text = text
     self.tint = tint
     self.systemImage = systemImage
