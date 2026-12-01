@@ -189,7 +189,7 @@ struct StatisticsRingSidebar: View {
     }
     .padding(14)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(colorScheme == .dark ? Color.white.opacity(0.022) : Color.primary.opacity(0.018))
+    .background(colorScheme == .dark ? LearningTheme.brandWhite.opacity(0.022) : LearningTheme.primaryText.opacity(0.018))
     .onChange(of: period) { _, _ in
       chartHoverID = nil
       legendHoverID = nil
@@ -200,7 +200,7 @@ struct StatisticsRingSidebar: View {
   func ring(active: RingSlice?) -> some View {
     ZStack {
       Circle()
-        .strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.065), lineWidth: 16)
+        .strokeBorder(LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.08 : 0.065), lineWidth: 16)
         .padding(14)
         .opacity(data.totalCount == 0 ? 1 : 0)
 
@@ -221,7 +221,7 @@ struct StatisticsRingSidebar: View {
       VStack(spacing: 2) {
         Text((active?.count ?? data.totalCount).formatted())
           .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
           .contentTransition(.numericText(value: Double(active?.count ?? data.totalCount)))
         if let active {
           Text(active.label)
@@ -230,7 +230,7 @@ struct StatisticsRingSidebar: View {
           if data.totalCount > 0 {
             Text((Double(active.count) / Double(data.totalCount)).formatted(.percent.precision(.fractionLength(0))))
               .font(.system(size: 10, weight: .medium).monospacedDigit())
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
         }
       }
@@ -275,7 +275,7 @@ struct StatisticsRingSidebar: View {
         Text(slice.count.formatted())
           .contentTransition(.numericText(value: Double(slice.count)))
           .font(.system(size: 10.5, weight: .semibold, design: .rounded).monospacedDigit())
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
           .lineLimit(1)
       }
       .padding(.horizontal, 7.5)
@@ -283,12 +283,12 @@ struct StatisticsRingSidebar: View {
       .background(
         isSelected
           ? slice.color.opacity(colorScheme == .dark ? 0.16 : 0.12)
-          : Color.primary.opacity(colorScheme == .dark ? 0.035 : 0.03),
+          : LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.035 : 0.03),
         in: pillShape
       )
       .overlay {
         pillShape.strokeBorder(
-          isSelected ? slice.color.opacity(0.45) : Color.primary.opacity(colorScheme == .dark ? 0.06 : 0.055),
+          isSelected ? slice.color.opacity(0.45) : LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.06 : 0.055),
           lineWidth: isSelected ? 0.9 : 0.5
         )
       }
@@ -322,7 +322,7 @@ struct StatisticsRingStudyDuration: View {
 
     HStack(spacing: 4) {
       Text("学习时长")
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       Spacer(minLength: 0)
       Text(StatisticsDashboardView.formatDurationText(seconds: total))
         .contentTransition(.numericText(value: Double(total)))
@@ -334,7 +334,7 @@ struct StatisticsRingStudyDuration: View {
     .minimumScaleFactor(0.75)
     .padding(.horizontal, 7.5)
     .padding(.vertical, 5)
-    .background(Color.primary.opacity(colorScheme == .dark ? 0.035 : 0.03), in: .rect(cornerRadius: 7))
+    .background(LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.035 : 0.03), in: .rect(cornerRadius: 7))
     .accessibilityElement(children: .combine)
   }
 }
