@@ -60,7 +60,7 @@ struct DialogueWordExtractorSheet: View {
             .font(.headline)
           Text("自动提取英文对话或段落中的核心单词（过滤虚词与说话人标签），逐词给出释义与原句。")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
         Spacer()
         Button("从剪贴板粘贴") {
@@ -94,13 +94,13 @@ struct DialogueWordExtractorSheet: View {
           .background(LearningTheme.surfaceBackground, in: RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous))
           .overlay(
             RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous)
-              .strokeBorder(Color.accentColor.opacity(0.32), lineWidth: 1)
+              .strokeBorder(LearningTheme.brandPink.opacity(0.32), lineWidth: 1)
           )
           .overlay(alignment: .topLeading) {
             if dialogueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
               Text("粘贴一段英文对话、聊天记录、文章段落或字幕，例如：\nAlice: How did the negotiation go?\nBob: We reached a compromise after an intense discussion.")
                 .font(.callout)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(LearningTheme.tertiaryText)
                 .padding(.horizontal, 13)
                 .padding(.vertical, 10)
                 .allowsHitTesting(false)
@@ -109,11 +109,11 @@ struct DialogueWordExtractorSheet: View {
 
         HStack(spacing: 8) {
           if let summary = topicSummary, !summary.isEmpty {
-            SubtleTagPill("语境主题：\(summary)", tint: .indigo, systemImage: "sparkles")
+            SubtleTagPill("语境主题：\(summary)", tint: LearningTheme.brandPink, systemImage: "sparkles")
           } else {
             Text("已识别 \(items.count) 个可学习实词")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
 
           Spacer()
@@ -133,13 +133,13 @@ struct DialogueWordExtractorSheet: View {
               }
             }
             .buttonStyle(.borderedProminent)
-            .tint(.indigo)
+            .tint(LearningTheme.brandPink)
             .controlSize(.small)
             .disabled(isAnalyzingAI || dialogueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           } else {
             Text("配置 DeepSeek API Key 后可用 AI 逐词精讲")
               .font(.caption2)
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
           }
         }
 
@@ -165,7 +165,7 @@ struct DialogueWordExtractorSheet: View {
               .controlSize(.small)
             Text("正在识别实词并检索本地词库与系统词典…")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if items.isEmpty {
@@ -190,7 +190,7 @@ struct DialogueWordExtractorSheet: View {
               } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 16))
-                  .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.brandPink : .secondary)
                   .padding(.top, 2)
               }
               .buttonStyle(.plain)
@@ -202,18 +202,18 @@ struct DialogueWordExtractorSheet: View {
                   if item.surfaceForm.caseInsensitiveCompare(item.word) != .orderedSame {
                     Text("(\(item.surfaceForm))")
                       .font(.caption2)
-                      .foregroundStyle(.tertiary)
+                      .foregroundStyle(LearningTheme.tertiaryText)
                   }
                   if let p = item.phonetic, !p.isEmpty {
                     Text("/\(p)/")
                       .font(.caption2)
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(LearningTheme.secondaryText)
                   }
                   if let pos = item.partOfSpeech, !pos.isEmpty {
                     SubtleTagPill(pos, tint: .secondary)
                   }
                   if let source = item.sourceName, !source.isEmpty {
-                    SubtleTagPill(source, tint: item.isAIExplanation ? .indigo : LearningTheme.accent)
+                    SubtleTagPill(source, tint: item.isAIExplanation ? LearningTheme.brandPink : LearningTheme.accent)
                   }
                   if item.alreadyCollected {
                     SubtleTagPill("已收录", tint: LearningTheme.accent)
@@ -228,20 +228,20 @@ struct DialogueWordExtractorSheet: View {
                 } else {
                   Text("本地词库未收录，可点击上方「AI 逐词精讲」生成语境解释")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LearningTheme.tertiaryText)
                 }
 
                 if let note = item.usageNote, !note.isEmpty {
                   Text(note)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let sentence = item.contextSentence, !sentence.isEmpty {
                   Text("原句：\(sentence)")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 }
               }
@@ -265,7 +265,7 @@ struct DialogueWordExtractorSheet: View {
               } label: {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2")
                   .font(.caption)
-                  .foregroundStyle(isPlaying ? Color.accentColor : .secondary)
+                  .foregroundStyle(isPlaying ? LearningTheme.brandPink : .secondary)
                   .frame(width: 24, height: 24)
               }
               .buttonStyle(.plain)
