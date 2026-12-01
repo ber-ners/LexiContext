@@ -58,10 +58,10 @@ extension VocabularyLibraryView {
               .foregroundStyle(selectedFilter == .all ? .primary : accent)
             Text("\(cachedFilterCounts[selectedFilter] ?? 0)")
               .font(.caption2.monospacedDigit())
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
             Image(systemName: "chevron.down")
               .font(.system(size: 8.5, weight: .semibold))
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
           }
           .padding(.horizontal, 8)
           .padding(.vertical, 4)
@@ -102,14 +102,14 @@ extension VocabularyLibraryView {
           HStack(spacing: 4) {
             Image(systemName: "arrow.up.arrow.down")
               .font(.system(size: 10))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
             Text(sortOption.rawValue)
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .padding(.horizontal, 7)
           .padding(.vertical, 4)
-          .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+          .background(LearningTheme.primaryText.opacity(0.04), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .menuStyle(.borderlessButton)
         .fixedSize()
@@ -124,16 +124,16 @@ extension VocabularyLibraryView {
               .controlSize(.mini)
             Text(batchAIStatusMessage ?? "正在 AI 补全…")
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(1)
             Spacer(minLength: 4)
           } else if let statusMsg = batchAIStatusMessage {
             Image(systemName: "sparkles")
               .font(.system(size: 10, weight: .semibold))
-              .foregroundStyle(.indigo)
+              .foregroundStyle(LearningTheme.brandPink)
             Text(statusMsg)
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(1)
             Spacer(minLength: 4)
             Button {
@@ -141,13 +141,13 @@ extension VocabularyLibraryView {
             } label: {
               Image(systemName: "xmark")
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(LearningTheme.tertiaryText)
             }
             .buttonStyle(.plain)
           } else {
             Text(showBatchExtractBanner ? "\(scopedUnmatchedPhraseCount) 条短语可拆词" : "\(scopedMissingMeaningVocabs.count) 条待补充释义")
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(1)
             Spacer(minLength: 4)
             if hasConfiguredAI && !scopedMissingMeaningVocabs.isEmpty {
@@ -197,11 +197,11 @@ extension VocabularyLibraryView {
                 HStack {
                   Text(group.title)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.primary.opacity(0.68))
+                    .foregroundStyle(LearningTheme.primaryText.opacity(0.68))
                   Spacer()
                   Text("\(group.items.count) 词")
                     .font(.caption2.monospacedDigit())
-                    .foregroundStyle(Color.primary.opacity(0.45))
+                    .foregroundStyle(LearningTheme.primaryText.opacity(0.45))
                 }
                 .padding(.horizontal, 12)
                 .padding(.top, 8)
@@ -293,7 +293,7 @@ extension VocabularyLibraryView {
             Image(systemName: "chevron.left")
               .font(.system(size: 11, weight: .semibold))
               .frame(width: 26, height: 26)
-              .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+              .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
               .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
@@ -309,14 +309,14 @@ extension VocabularyLibraryView {
                 .foregroundStyle(LearningTheme.sectionAccent(for: visualStyle))
               Text(Self.shortDayTitle(for: selectedDay, calendar: calendar))
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(LearningTheme.primaryText)
                 .lineLimit(1)
               Text("(\(scopedCount)词)")
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LearningTheme.secondaryText)
               Image(systemName: "chevron.down")
                 .font(.system(size: 8.5, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(LearningTheme.tertiaryText)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4.5)
@@ -348,7 +348,7 @@ extension VocabularyLibraryView {
             Image(systemName: "chevron.right")
               .font(.system(size: 11, weight: .semibold))
               .frame(width: 26, height: 26)
-              .background(Color.primary.opacity(isToday ? 0.025 : 0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+              .background(LearningTheme.primaryText.opacity(isToday ? 0.025 : 0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
               .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
@@ -416,14 +416,14 @@ extension VocabularyLibraryView {
 
       Image(systemName: hasSearchOrFilter ? "magnifyingglass" : "calendar.badge.clock")
         .font(.system(size: 26))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(LearningTheme.tertiaryText)
 
       if hasSearchOrFilter {
         Text("没有匹配的词汇")
           .font(.subheadline.weight(.semibold))
         Text("尝试清空搜索关键词或切换状态筛选。")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .multilineTextAlignment(.center)
         Button("重置筛选") {
           searchText = ""
@@ -437,7 +437,7 @@ extension VocabularyLibraryView {
           .font(.subheadline.weight(.semibold))
         Text("在任意应用中划词按 ⌘⇧L 或复制英文即可自动收录。")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .multilineTextAlignment(.center)
           .padding(.horizontal, 12)
 
@@ -480,7 +480,7 @@ extension VocabularyLibraryView {
           .font(.subheadline.weight(.semibold))
         Text("划词按 ⌘⇧L 静默捕获，或点击右上角手动收录第一个单词。")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .multilineTextAlignment(.center)
           .padding(.horizontal, 12)
         Button("+ 收录单词") {
