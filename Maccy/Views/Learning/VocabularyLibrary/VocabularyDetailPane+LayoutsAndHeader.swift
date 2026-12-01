@@ -144,7 +144,7 @@ extension VocabularyDetailPane {
             VStack(spacing: 9) {
               Text(integratedTabTitle(for: tab))
                 .font(.system(size: 13.5, weight: isSelected ? .semibold : .medium))
-                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                .foregroundStyle(isSelected ? LearningTheme.primaryText : LearningTheme.secondaryText)
 
               ZStack {
                 Color.clear.frame(height: 2.5)
@@ -192,7 +192,7 @@ extension VocabularyDetailPane {
       HStack(alignment: .top, spacing: 12) {
         Text(vocabulary.displayWord)
           .font(.system(size: isSentence ? 20 : (isLongTitle ? 24 : 30), weight: .bold, design: .rounded))
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
           .lineLimit(isSentence ? nil : 3)
           .fixedSize(horizontal: false, vertical: true)
           .textSelection(.enabled)
@@ -231,7 +231,7 @@ extension VocabularyDetailPane {
             .foregroundStyle(
               visualStyle.isDarkCanvas
                 ? LearningTheme.primaryCTAForeground(for: .dark)
-                : Color.primary.opacity(0.86)
+                : LearningTheme.primaryText.opacity(0.86)
             )
             .padding(.horizontal, 13)
             .padding(.vertical, 6.5)
@@ -288,7 +288,7 @@ extension VocabularyDetailPane {
           } label: {
             Image(systemName: "ellipsis")
               .font(.system(size: 11.5, weight: .semibold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .frame(width: 28, height: 28)
               .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -315,7 +315,7 @@ extension VocabularyDetailPane {
         if let phonetic = vocabulary.phonetic, !phonetic.isEmpty {
           Text("/\(Self.compactPhonetic(phonetic))/")
             .font(.subheadline)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .textSelection(.enabled)
         }
 
@@ -323,7 +323,7 @@ extension VocabularyDetailPane {
         if !metaParts.isEmpty {
           Text(metaParts.joined(separator: " · "))
             .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .textSelection(.enabled)
         }
       }
