@@ -206,7 +206,7 @@ extension VocabularyDetailPane {
           } label: {
             Image(systemName: copiedFeedback ? "checkmark" : "doc.on.doc")
               .font(.system(size: 11.5, weight: .medium))
-              .foregroundStyle(copiedFeedback ? LearningTheme.sectionAccent(for: visualStyle) : .secondary)
+              .foregroundStyle(copiedFeedback ? LearningTheme.sectionAccent(for: visualStyle) : LearningTheme.secondaryText)
               .frame(width: 28, height: 28)
               .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
