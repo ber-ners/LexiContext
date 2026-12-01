@@ -110,14 +110,14 @@ struct LexiconBookCard: View {
             if isDailyWordbook {
               Text("每日在背")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(LearningTheme.brandCharcoal)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2.5)
                 .background(LearningTheme.accent.opacity(0.9), in: Capsule())
             } else {
               Text("#\(index + 1)")
                 .font(.caption2.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.white.opacity(0.95))
+                .foregroundStyle(LearningTheme.brandCharcoal.opacity(0.95))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2.5)
                 .background(LearningTheme.brandCharcoal.opacity(0.16), in: Capsule())
@@ -131,7 +131,7 @@ struct LexiconBookCard: View {
                   Button(action: onMovePrevious) {
                     Image(systemName: "chevron.left")
                       .font(.system(size: 10, weight: .semibold))
-                      .foregroundStyle(.white)
+                      .foregroundStyle(LearningTheme.brandCharcoal)
                       .frame(width: 20, height: 20)
                   }
                   .buttonStyle(.plain)
@@ -142,7 +142,7 @@ struct LexiconBookCard: View {
                   Button(action: onMoveNext) {
                     Image(systemName: "chevron.right")
                       .font(.system(size: 10, weight: .semibold))
-                      .foregroundStyle(.white)
+                      .foregroundStyle(LearningTheme.brandCharcoal)
                       .frame(width: 20, height: 20)
                   }
                   .buttonStyle(.plain)
@@ -154,7 +154,7 @@ struct LexiconBookCard: View {
                 Button(role: .destructive, action: onRequestDelete) {
                   Image(systemName: "trash")
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(LearningTheme.brandCharcoal)
                     .frame(width: 20, height: 20)
                 }
                 .buttonStyle(.plain)
@@ -236,12 +236,7 @@ struct LexiconBookCard: View {
       .padding(.vertical, 12)
       .frame(height: 98, alignment: .leading)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .background {
-        ZStack {
-          Rectangle().fill(.regularMaterial)
-          Rectangle().fill(LearningTheme.glassCardFill(for: colorScheme))
-        }
-      }
+      .background(LearningTheme.glassCardFill(for: colorScheme))
     }
     .clipShape(splitBookCardShape)
     .overlay(
