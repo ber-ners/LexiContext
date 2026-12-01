@@ -292,23 +292,14 @@ struct VocabularyLibraryView: View {
           scopedMissingMeaningVocabs: scopedMissingMeaningVocabs,
           hasConfiguredAI: hasConfiguredAI
         )
-        .background {
-          if visualStyle.isGlassAmbient {
-            ZStack {
-              Rectangle().fill(.ultraThinMaterial)
-              LearningTheme.listColumnBackground(for: visualStyle)
-            }
-          } else {
-            LearningTheme.listColumnBackground(for: visualStyle)
-          }
-        }
+        .background(LearningTheme.listColumnBackground(for: visualStyle))
       } right: {
         ZStack {
           rightDetailStage(selectedVocab: selectedVocab, collectedVocabMap: collectedVocabMap)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
-        .background(visualStyle.isGlassAmbient ? Color.clear : LearningTheme.detailCanvasBackground(for: visualStyle))
+        .background(LearningTheme.detailCanvasBackground(for: visualStyle))
         .animation(LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion), value: selectedVocab?.id)
       }
     }
