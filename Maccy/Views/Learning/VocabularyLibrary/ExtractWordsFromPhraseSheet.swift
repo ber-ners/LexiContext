@@ -45,7 +45,7 @@ struct ExtractWordsFromPhraseSheet: View {
             .font(.headline)
           Text(vocabulary.displayWord)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(2)
         }
         Spacer()
@@ -63,7 +63,7 @@ struct ExtractWordsFromPhraseSheet: View {
               .controlSize(.small)
             Text("正在拆分并匹配本地词库…")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if candidates.isEmpty {
@@ -85,7 +85,7 @@ struct ExtractWordsFromPhraseSheet: View {
               } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 16))
-                  .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.brandPink : .secondary)
               }
               .buttonStyle(.plain)
 
@@ -96,12 +96,12 @@ struct ExtractWordsFromPhraseSheet: View {
                   if item.displayWord.lowercased() != item.surfaceWord.lowercased() {
                     Text("(\(item.surfaceWord))")
                       .font(.caption2)
-                      .foregroundStyle(.tertiary)
+                      .foregroundStyle(LearningTheme.tertiaryText)
                   }
                   if let phonetic = item.matchResult?.entry.phonetic, !phonetic.isEmpty {
                     Text("/\(phonetic)/")
                       .font(.caption2)
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(LearningTheme.secondaryText)
                   }
                   if let sourceName = item.matchResult?.sourceName {
                     SubtleTagPill(sourceName, tint: LearningTheme.accent)
@@ -114,12 +114,12 @@ struct ExtractWordsFromPhraseSheet: View {
                 if let meaning = item.matchResult?.entry.meaning?.trimmingCharacters(in: .whitespacesAndNewlines), !meaning.isEmpty {
                   Text(meaning.replacingOccurrences(of: "\\n", with: " ").replacingOccurrences(of: "\n", with: " "))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .lineLimit(2)
                 } else {
                   Text("本地词库未命中")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LearningTheme.tertiaryText)
                 }
               }
               .contentShape(Rectangle())
@@ -143,7 +143,7 @@ struct ExtractWordsFromPhraseSheet: View {
               } label: {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.1")
                   .font(.caption)
-                  .foregroundStyle(isPlaying ? Color.accentColor : .secondary)
+                  .foregroundStyle(isPlaying ? LearningTheme.brandPink : .secondary)
               }
               .buttonStyle(.plain)
               .accessibilityLabel("试听发音")
@@ -165,7 +165,7 @@ struct ExtractWordsFromPhraseSheet: View {
         Toggle("收录后删除原短语", isOn: $deleteOriginalAfterExtract)
           .toggleStyle(.checkbox)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
 
         Spacer()
 
