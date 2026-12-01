@@ -85,7 +85,7 @@ struct VocabularyDatePickerPopover: View {
     let selectedBadgeForeground = LearningTheme.detailCanvasBackground(for: visualStyle)
     let unmatchedTint = visualStyle.isDarkCanvas
       ? LearningTheme.amber
-      : Color(red: 0.55, green: 0.32, blue: 0.10)
+      : LearningTheme.brandPink
     let dayMap = infoByDay
     let daysInMonth = monthDays
     let maxMonthCount = max(1, daysInMonth.map { dayMap[$0]?.count ?? 0 }.max() ?? 1)
@@ -108,7 +108,7 @@ struct VocabularyDatePickerPopover: View {
             HStack(spacing: 5) {
               Text(VocabularyLibraryView.shortDayTitle(for: focus, calendar: calendar))
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(LearningTheme.primaryText)
               Text("\(count) 词")
                 .font(.caption2.weight(.medium).monospacedDigit())
                 .foregroundStyle(count > 0 ? accent : .secondary)
@@ -121,7 +121,7 @@ struct VocabularyDatePickerPopover: View {
           } else {
             Text("共 \(monthTotalWords) 词 · \(monthActiveDaysCount) 天有记录")
               .font(.caption2.monospacedDigit())
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
           }
         }
 
@@ -160,7 +160,7 @@ struct VocabularyDatePickerPopover: View {
                           ? accent.opacity(0.8)
                           : (count > 0
                               ? accent.opacity(0.30)
-                              : (isFuture ? Color.primary.opacity(0.035) : Color.primary.opacity(0.09))))
+                              : (isFuture ? LearningTheme.primaryText.opacity(0.035) : LearningTheme.primaryText.opacity(0.09))))
                   )
                   .frame(maxWidth: .infinity)
                   .frame(height: barHeight)
@@ -198,7 +198,7 @@ struct VocabularyDatePickerPopover: View {
           Text("\(daysInMonth.count)日")
         }
         .font(.system(size: 9.5).monospacedDigit())
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(LearningTheme.tertiaryText)
       }
 
       Divider()
@@ -209,7 +209,7 @@ struct VocabularyDatePickerPopover: View {
         HStack(spacing: 6) {
           Text(monthTitle)
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
 
           Spacer()
 
@@ -222,10 +222,10 @@ struct VocabularyDatePickerPopover: View {
             Image(systemName: "chevron.left")
               .font(.system(size: 10.5, weight: .semibold))
               .frame(width: 24, height: 24)
-              .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+              .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
           }
           .buttonStyle(.plain)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .accessibilityLabel("上个月")
 
           Button {
@@ -237,7 +237,7 @@ struct VocabularyDatePickerPopover: View {
             Image(systemName: "chevron.right")
               .font(.system(size: 10.5, weight: .semibold))
               .frame(width: 24, height: 24)
-              .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+              .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
           }
           .buttonStyle(.plain)
           .foregroundStyle(canGoNextMonth ? .secondary : .quaternary)
@@ -249,7 +249,7 @@ struct VocabularyDatePickerPopover: View {
           ForEach(weekdaySymbols, id: \.self) { symbol in
             Text(symbol)
               .font(.system(size: 10.5, weight: .medium))
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
               .frame(maxWidth: .infinity)
           }
         }
@@ -276,7 +276,7 @@ struct VocabularyDatePickerPopover: View {
                       .font(.system(size: 12, weight: isSelected || isToday ? .semibold : .regular).monospacedDigit())
                       .foregroundStyle(
                         isFuture
-                          ? Color.primary.opacity(0.22)
+                          ? LearningTheme.primaryText.opacity(0.22)
                           : (isSelected || isToday ? accent : .primary)
                       )
 
@@ -304,7 +304,7 @@ struct VocabularyDatePickerPopover: View {
                           ? accent.opacity(0.11)
                           : (isHovered && !isFuture
                               ? accent.opacity(0.07)
-                              : (wordCount > 0 ? Color.primary.opacity(0.025) : Color.clear))
+                              : (wordCount > 0 ? LearningTheme.primaryText.opacity(0.025) : Color.clear))
                       )
                   )
                   .overlay(
