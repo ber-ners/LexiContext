@@ -98,7 +98,7 @@ struct BatchExtractPhrasesSheet: View {
             .font(.headline)
           Text("自动过滤虚词并提取实词，匹配本地词库后将原短语挂接为情境例句。")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
         Spacer()
         Button("关闭") {
@@ -131,7 +131,7 @@ struct BatchExtractPhrasesSheet: View {
               .controlSize(.small)
             Text("正在识别实词并预匹配本地词库…")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if previews.isEmpty {
@@ -154,7 +154,7 @@ struct BatchExtractPhrasesSheet: View {
               } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 16))
-                  .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.brandPink : .secondary)
                   .padding(.top, 2)
               }
               .buttonStyle(.plain)
@@ -167,7 +167,7 @@ struct BatchExtractPhrasesSheet: View {
                 if item.words.isEmpty {
                   Text("未识别到可提取的英文实词")
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(LearningTheme.tertiaryText)
                 } else {
                   WrappingFlowLayout(horizontalSpacing: 6, verticalSpacing: 5) {
                     ForEach(item.words) { word in
@@ -183,7 +183,7 @@ struct BatchExtractPhrasesSheet: View {
                       .padding(.horizontal, 7)
                       .padding(.vertical, 2.5)
                       .background(
-                        word.isMatched ? LearningTheme.accent.opacity(0.12) : Color.primary.opacity(0.05),
+                        word.isMatched ? LearningTheme.accent.opacity(0.12) : LearningTheme.primaryText.opacity(0.05),
                         in: Capsule()
                       )
                     }
@@ -218,7 +218,7 @@ struct BatchExtractPhrasesSheet: View {
         Toggle("整理后删除原未匹配短语", isOn: $deleteOriginals)
           .toggleStyle(.checkbox)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .disabled(isProcessing)
 
         Spacer()
