@@ -199,7 +199,7 @@ extension StatisticsDashboardView {
                 .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(canPanEarlier ? .secondary : .quaternary)
+            .foregroundStyle(canPanEarlier ? LearningTheme.secondaryText : LearningTheme.quaternaryText)
             .disabled(!canPanEarlier)
             .accessibilityLabel("前移一天")
 
@@ -229,7 +229,7 @@ extension StatisticsDashboardView {
                 .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             }
             .buttonStyle(.plain)
-            .foregroundStyle(canPanLater ? .secondary : .quaternary)
+            .foregroundStyle(canPanLater ? LearningTheme.secondaryText : LearningTheme.quaternaryText)
             .disabled(!canPanLater)
             .accessibilityLabel("后移一天")
           }
@@ -255,14 +255,7 @@ extension StatisticsDashboardView {
               stacking: .unstacked
             )
             .foregroundStyle(
-              LinearGradient(
-                colors: [
-                  trendDurationColor.opacity(colorScheme == .dark ? 0.26 : 0.20),
-                  trendDurationColor.opacity(0.01)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-              )
+              trendDurationColor.opacity(0.10)
             )
             .interpolationMethod(.monotone)
 
@@ -273,14 +266,7 @@ extension StatisticsDashboardView {
               stacking: .unstacked
             )
             .foregroundStyle(
-              LinearGradient(
-                colors: [
-                  trendWordColor.opacity(colorScheme == .dark ? 0.24 : 0.17),
-                  trendWordColor.opacity(0.01)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-              )
+              trendWordColor.opacity(0.10)
             )
             .interpolationMethod(.monotone)
 
@@ -496,7 +482,7 @@ extension StatisticsDashboardView {
         .frame(width: 9, height: 9)
       Text(label)
         .font(.caption.weight(.medium))
-        .foregroundStyle(.primary.opacity(0.82))
+        .foregroundStyle(LearningTheme.primaryText.opacity(0.82))
     }
     .fixedSize()
   }
