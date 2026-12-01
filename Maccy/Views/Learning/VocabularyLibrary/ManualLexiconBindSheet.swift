@@ -48,14 +48,14 @@ struct ManualLexiconBindSheet: View {
                 if let p = item.entry.phonetic, !p.isEmpty {
                   Text("/\(p)/")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                 }
                 SubtleTagPill(item.sourceName, tint: LearningTheme.accent)
               }
               if let m = item.entry.meaning, !m.isEmpty {
                 Text(m.replacingOccurrences(of: "\\n", with: "\n"))
                   .font(.caption)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(LearningTheme.secondaryText)
                   .fixedSize(horizontal: false, vertical: true)
               }
             }
