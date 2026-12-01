@@ -79,7 +79,7 @@ extension StatisticsDashboardView {
             ? Self.sameYearDayFormatter : Self.otherYearDayFormatter
           Text("\(formatter.string(from: startDate)) – \(formatter.string(from: endDate))")
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(1)
         }
       }
@@ -123,7 +123,7 @@ extension StatisticsDashboardView {
       Image(systemName: icon)
         .font(.system(size: 10, weight: .semibold))
         .frame(width: 24, height: 24)
-        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
+        .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 6))
     }
     .buttonStyle(.plain)
     .foregroundStyle(enabled ? .secondary : .quaternary)
@@ -139,7 +139,7 @@ extension StatisticsDashboardView {
       ForEach(Array(orderedWeekdaySymbols.enumerated()), id: \.offset) { row, symbol in
         Text(symbol)
           .font(.caption2.weight(.medium))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
           .layoutValue(key: ActivityCalendarPosition.self, value: .weekday(row))
           .accessibilityHidden(true)
@@ -148,7 +148,7 @@ extension StatisticsDashboardView {
       ForEach(resolvedMonthLabels(for: weeks), id: \.weekIndex) { item in
         Text(item.label)
           .font(.caption2.weight(.semibold).monospacedDigit())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .fixedSize()
           .layoutValue(key: ActivityCalendarPosition.self, value: .month(item.weekIndex))
           .accessibilityHidden(true)
@@ -170,8 +170,8 @@ extension StatisticsDashboardView {
     let isPinned = pinnedDay?.date == metric.date
     let tileShape = RoundedRectangle(cornerRadius: 3.5, style: .continuous)
     let borderColor = isPinned || isToday ? Self.activityAccent
-      : isHovered ? Color.primary
-      : metric.intensityLevel == 0 ? Color.primary.opacity(0.075) : .clear
+      : isHovered ? LearningTheme.primaryText
+      : metric.intensityLevel == 0 ? LearningTheme.primaryText.opacity(0.075) : .clear
 
     return Button {
       withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
@@ -236,7 +236,7 @@ extension StatisticsDashboardView {
       Spacer()
       Text("少")
         .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       ForEach(0...4, id: \.self) { level in
         RoundedRectangle(cornerRadius: 2.5, style: .continuous)
           .fill(LearningTheme.heatmapColor(level: level, colorScheme: colorScheme))
@@ -245,7 +245,7 @@ extension StatisticsDashboardView {
             RoundedRectangle(cornerRadius: 2.5, style: .continuous)
               .stroke(
                 level == 0
-                  ? (colorScheme == .dark ? Color.white.opacity(0.08) : Color.black.opacity(0.08))
+                  ? (colorScheme == .dark ? LearningTheme.brandWhite.opacity(0.08) : LearningTheme.brandCharcoal.opacity(0.08))
                   : Color.clear,
                 lineWidth: 0.5
               )
@@ -253,7 +253,7 @@ extension StatisticsDashboardView {
       }
       Text("多")
         .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
     }
   }
 
@@ -261,7 +261,7 @@ extension StatisticsDashboardView {
     VStack(alignment: .leading, spacing: 10) {
       Text(Self.dayDetailFormatter.string(from: day.date))
         .font(.caption.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.primary)
+        .foregroundStyle(LearningTheme.primaryText)
 
       VStack(alignment: .leading, spacing: 6) {
         popoverMetricRow(label: "新词", value: "\(day.newWordsCount) 词")
@@ -302,72 +302,26 @@ extension StatisticsDashboardView {
     HStack {
       Text(label)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       Spacer(minLength: 10)
       Text(value)
         .font(.caption.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.primary)
+        .foregroundStyle(LearningTheme.primaryText)
     }
   }
 
   // MARK: - 右侧交互式环状图（同色系粉色渐变，与黑粉/精读主题完全统一）
 
   func ringGradientColors(step: Int) -> (start: Color, end: Color, accent: Color) {
-    if colorScheme == .dark {
-      switch step {
-      case 0:
-        return (
-          Color(red: 0.99, green: 0.56, blue: 0.77),
-          Color(red: 0.945, green: 0.467, blue: 0.686),
-          Color(red: 0.96, green: 0.50, blue: 0.72)
-        )
-      case 1:
-        return (
-          Color(red: 0.89, green: 0.41, blue: 0.64),
-          Color(red: 0.77, green: 0.31, blue: 0.54),
-          Color(red: 0.84, green: 0.37, blue: 0.60)
-        )
-      case 2:
-        return (
-          Color(red: 0.67, green: 0.29, blue: 0.49),
-          Color(red: 0.53, green: 0.21, blue: 0.39),
-          Color(red: 0.62, green: 0.26, blue: 0.45)
-        )
-      default:
-        return (
-          Color(red: 0.46, green: 0.22, blue: 0.36),
-          Color(red: 0.34, green: 0.16, blue: 0.27),
-          Color(red: 0.44, green: 0.22, blue: 0.35)
-        )
-      }
-    } else {
-      switch step {
-      case 0:
-        return (
-          Color(red: 0.10, green: 0.56, blue: 0.43),
-          Color(red: 0.06, green: 0.46, blue: 0.35),
-          LearningTheme.deepJade
-        )
-      case 1:
-        return (
-          Color(red: 0.24, green: 0.68, blue: 0.53),
-          Color(red: 0.16, green: 0.58, blue: 0.44),
-          Color(red: 0.20, green: 0.63, blue: 0.48)
-        )
-      case 2:
-        return (
-          Color(red: 0.46, green: 0.79, blue: 0.66),
-          Color(red: 0.35, green: 0.72, blue: 0.58),
-          Color(red: 0.40, green: 0.75, blue: 0.62)
-        )
-      default:
-        return (
-          Color(red: 0.72, green: 0.90, blue: 0.82),
-          Color(red: 0.62, green: 0.84, blue: 0.75),
-          Color(red: 0.66, green: 0.86, blue: 0.78)
-        )
-      }
+    let opacity: Double
+    switch step {
+    case 0: opacity = 1.0
+    case 1: opacity = 0.78
+    case 2: opacity = 0.54
+    default: opacity = 0.30
     }
+    let tone = LearningTheme.brandPink.opacity(opacity)
+    return (tone, tone, tone)
   }
 
   func buildActivityRingSlices(_ summary: HeatmapPeriodSummary) -> [RingSlice] {
