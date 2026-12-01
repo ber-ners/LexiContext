@@ -35,7 +35,7 @@ struct UnifiedStudyTimeControlView: View {
 
           Text(studyTracker.formattedElapsed)
             .font(.subheadline.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
 
           Button {
             if studyTracker.isFocusPaused {
@@ -46,9 +46,9 @@ struct UnifiedStudyTimeControlView: View {
           } label: {
             Image(systemName: studyTracker.isFocusPaused ? "play.fill" : "pause.fill")
               .font(.system(size: 9.5, weight: .semibold))
-              .foregroundStyle(.primary)
+              .foregroundStyle(LearningTheme.primaryText)
               .frame(width: 20, height: 20)
-              .background(Color.primary.opacity(0.08), in: Circle())
+              .background(LearningTheme.primaryText.opacity(0.08), in: Circle())
           }
           .buttonStyle(.plain)
 
@@ -69,7 +69,7 @@ struct UnifiedStudyTimeControlView: View {
           } label: {
             Image(systemName: "xmark")
               .font(.system(size: 9.5, weight: .semibold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .buttonStyle(.plain)
         }
@@ -99,11 +99,11 @@ struct UnifiedStudyTimeControlView: View {
 
             Text("计时与记录")
               .font(.caption.weight(.semibold))
-              .foregroundStyle(.primary)
+              .foregroundStyle(LearningTheme.primaryText)
 
             Image(systemName: "chevron.down")
               .font(.system(size: 8.5, weight: .semibold))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .padding(.horizontal, 11)
           .padding(.vertical, 5.5)
@@ -163,7 +163,7 @@ struct UnifiedStudyTimeControlView: View {
       VStack(alignment: .leading, spacing: 8) {
         Text("补录时长")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
 
         HStack(spacing: 6) {
           ForEach([10, 15, 30, 60], id: \.self) { mins in
@@ -177,7 +177,7 @@ struct UnifiedStudyTimeControlView: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3.5)
                 .background(
-                  isSelected ? LearningTheme.slate : Color.primary.opacity(0.06),
+                  isSelected ? LearningTheme.slate : LearningTheme.primaryText.opacity(0.06),
                   in: Capsule()
                 )
             }
@@ -216,12 +216,12 @@ struct UnifiedStudyTimeControlView: View {
       VStack(alignment: .leading, spacing: 6) {
         Text("近期记录")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
 
         if recent.isEmpty {
           Text("暂无时长记录")
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, 10)
         } else {
@@ -231,32 +231,32 @@ struct UnifiedStudyTimeControlView: View {
                 HStack(spacing: 8) {
                   Text(Self.sessionTimeFormatter.string(from: session.startedAt ?? session.date))
                     .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .frame(width: 72, alignment: .leading)
 
                   Text(StudySessionKind.parse(session.kind).displayName)
                     .font(.caption2)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(LearningTheme.primaryText)
                     .lineLimit(1)
 
                   Spacer(minLength: 4)
 
                   Text(StatisticsDashboardView.formatDurationText(seconds: session.durationSeconds))
                     .font(.caption2.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(LearningTheme.primaryText)
 
                   Button {
                     studyTracker.deleteSession(id: session.id)
                   } label: {
                     Image(systemName: "trash")
                       .font(.system(size: 10))
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(LearningTheme.secondaryText)
                   }
                   .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
-                .background(Color.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .background(LearningTheme.primaryText.opacity(0.035), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
               }
             }
           }
