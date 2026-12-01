@@ -30,10 +30,7 @@ struct ReviewRatingGlassButton: View {
       .frame(maxWidth: .infinity)
       .padding(.vertical, 8)
       .background {
-        ZStack {
-          shape.fill(.ultraThinMaterial)
-          shape.fill(tint.opacity(isHovered ? (colorScheme == .dark ? 0.26 : 0.22) : (colorScheme == .dark ? 0.16 : 0.14)))
-        }
+        shape.fill(tint.opacity(isHovered ? 0.18 : 0.12))
       }
       .overlay(
         shape.strokeBorder(
