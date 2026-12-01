@@ -64,7 +64,7 @@ extension VocabularyDetailPane {
           }
           .buttonStyle(.plain)
           .font(.caption.weight(.medium))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .padding(.horizontal, 9)
           .padding(.vertical, 4.5)
           .background(
@@ -80,7 +80,7 @@ extension VocabularyDetailPane {
           }
           .buttonStyle(.plain)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         }
       }
 
@@ -90,7 +90,7 @@ extension VocabularyDetailPane {
             .controlSize(.small)
           Text("正在提取关键词并检索本地/AI 释义…")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
       } else {
         VStack(spacing: 0) {
@@ -195,7 +195,7 @@ extension VocabularyDetailPane {
         HStack {
           Text("助记 / 笔记")
             .font(.caption2.weight(.semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
           Spacer()
           if isEditingNote {
             Button("完成") {
@@ -224,7 +224,7 @@ extension VocabularyDetailPane {
       .padding(11)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(
-        Color.primary.opacity(colorScheme == .dark ? 0.05 : 0.03),
+        LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.05 : 0.03),
         in: RoundedRectangle(cornerRadius: 10, style: .continuous)
       )
       .transition(.opacity)
@@ -241,7 +241,7 @@ extension VocabularyDetailPane {
           Text("添加助记 / 笔记")
             .font(.caption)
         }
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       }
       .buttonStyle(.plain)
     }
@@ -268,19 +268,19 @@ private struct PhraseBreakdownRow: View {
         WrappingFlowLayout(horizontalSpacing: 6, verticalSpacing: 3) {
           Text(item.displayWord)
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
             .textSelection(.enabled)
 
           if item.surfaceWord.caseInsensitiveCompare(item.displayWord) != .orderedSame {
             Text("(\(item.surfaceWord))")
               .font(.caption2)
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
           }
 
           if let p = item.phonetic, !p.isEmpty {
             Text("/\(VocabularyDetailPane.compactPhonetic(p))/")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
 
           let wordMeta = [item.partOfSpeech, item.sourceName]
@@ -289,27 +289,27 @@ private struct PhraseBreakdownRow: View {
           if !wordMeta.isEmpty {
             Text(wordMeta.joined(separator: " · "))
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
         }
 
         if let m = item.meaning, !m.isEmpty {
           Text(m)
             .font(.callout)
-            .foregroundStyle(Color.primary.opacity(0.82))
+            .foregroundStyle(LearningTheme.primaryText.opacity(0.82))
             .lineLimit(3)
             .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)
         } else {
           Text("本地词库暂未收录，可点击右上角「AI 逐词精讲」获取语境释义")
             .font(.caption)
-            .foregroundStyle(Color.primary.opacity(0.48))
+            .foregroundStyle(LearningTheme.primaryText.opacity(0.48))
         }
 
         if let note = item.usageNote, !note.isEmpty {
           Text(note)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .fixedSize(horizontal: false, vertical: true)
         }
       }
