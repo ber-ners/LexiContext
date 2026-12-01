@@ -52,10 +52,10 @@ extension VocabularyLibraryView {
           HStack(spacing: 4) {
             Image(systemName: "line.3.horizontal.decrease.circle")
               .font(.caption)
-              .foregroundStyle(selectedFilter == .all ? .secondary : accent)
+              .foregroundStyle(selectedFilter == .all ? LearningTheme.secondaryText : accent)
             Text(selectedFilter.rawValue)
               .font(.caption.weight(selectedFilter == .all ? .regular : .semibold))
-              .foregroundStyle(selectedFilter == .all ? .primary : accent)
+              .foregroundStyle(selectedFilter == .all ? LearningTheme.primaryText : accent)
             Text("\(cachedFilterCounts[selectedFilter] ?? 0)")
               .font(.caption2.monospacedDigit())
               .foregroundStyle(LearningTheme.secondaryText)
@@ -297,7 +297,7 @@ extension VocabularyLibraryView {
               .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
-          .foregroundStyle(.primary.opacity(0.75))
+          .foregroundStyle(LearningTheme.primaryText.opacity(0.75))
           .accessibilityLabel("前一天")
 
           Button {
@@ -352,7 +352,7 @@ extension VocabularyLibraryView {
               .contentShape(Rectangle())
           }
           .buttonStyle(.plain)
-          .foregroundStyle(isToday ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary.opacity(0.75)))
+          .foregroundStyle(isToday ? AnyShapeStyle(LearningTheme.tertiaryText) : AnyShapeStyle(LearningTheme.primaryText.opacity(0.75)))
           .disabled(isToday)
           .accessibilityLabel("后一天")
         }
