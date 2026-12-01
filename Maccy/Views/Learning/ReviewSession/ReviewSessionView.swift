@@ -125,7 +125,7 @@ struct ReviewSessionView: View {
       HStack(spacing: 12) {
         Text(progressLabel)
           .font(.caption.monospacedDigit())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .lineLimit(1)
 
         Spacer(minLength: 8)
@@ -142,7 +142,7 @@ struct ReviewSessionView: View {
           HStack(spacing: 6) {
             Text("自动朗读")
               .font(.caption.weight(.medium))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
             Toggle("自动朗读", isOn: $autoSpeakOnCard)
               .labelsHidden()
               .toggleStyle(.switch)
@@ -283,7 +283,7 @@ struct ReviewSessionView: View {
           SubtleTagPill("今日词书", tint: LearningTheme.accent, systemImage: "book.pages")
           SubtleTagPill(
             planned.reason.shortBadgeText,
-            tint: planned.reason.isAnchorLinked ? LearningTheme.indigo : .secondary
+            tint: planned.reason.isAnchorLinked ? LearningThemeLearningTheme.brandPink : .secondary
           )
         }
 
@@ -387,7 +387,7 @@ struct ReviewSessionView: View {
               if let phonetic = item.phonetic, !phonetic.isEmpty {
                 Text("/\(phonetic)/")
                   .font(.subheadline)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(LearningTheme.secondaryText)
                   .textSelection(.enabled)
               }
               if let lexicon = item.lexiconName {
@@ -402,7 +402,7 @@ struct ReviewSessionView: View {
           } else {
             Text("暂无词库释义，可前往词汇库补充或绑定词库。")
               .font(.callout)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
 
           // 可选展开「个人笔记」区域
@@ -436,11 +436,11 @@ struct ReviewSessionView: View {
             if !trimmedNote.isEmpty && !showNoteEditor {
               Text("· \(trimmedNote)")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LearningTheme.secondaryText)
                 .lineLimit(1)
             }
           }
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -450,7 +450,7 @@ struct ReviewSessionView: View {
         if isNoteFocused {
           Text("Esc 退出编辑")
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
         }
       }
 
