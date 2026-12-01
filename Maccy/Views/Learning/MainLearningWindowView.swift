@@ -76,7 +76,7 @@ struct MainLearningWindowView: View {
               .font(.callout)
               .frame(maxWidth: .infinity, alignment: .leading)
               .padding(12)
-              .background(.orange.opacity(0.14))
+              .background(LearningTheme.brandPink.opacity(0.35))
           }
         }
     }
