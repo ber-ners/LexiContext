@@ -25,7 +25,7 @@ struct CSVColumnMappingSheet: View {
         .font(.headline)
       Text("请指定各学习字段对应的表头列名：")
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
 
       Form {
         Picker("单词列（必填）", selection: $wordCol) {
