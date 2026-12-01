@@ -234,7 +234,7 @@ struct LexiconManagementView: View {
           ? "尚未安装词库"
           : (disabledCount > 0 ? "另有 \(disabledCount) 个已停用" : "全部参与自动匹配"),
         icon: "books.vertical.fill",
-        tint: enabledSourcesCount > 0 ? LearningTheme.softBlue : .secondary
+        tint: enabledSourcesCount > 0 ? LearningTheme.softBlue : LearningTheme.secondaryText
       )
 
       summaryMetricCard(
@@ -244,7 +244,7 @@ struct LexiconManagementView: View {
           ? "已安装总计 \(totalEntriesCount.formatted()) 条"
           : "离线即时检索",
         icon: "text.magnifyingglass",
-        tint: activeEntriesCount > 0 ? LearningThemeLearningTheme.brandPink : .secondary
+        tint: activeEntriesCount > 0 ? LearningTheme.brandPink : LearningTheme.secondaryText
       )
 
       HStack(alignment: .center, spacing: 10) {
@@ -260,7 +260,7 @@ struct LexiconManagementView: View {
           Text("\(unmatchedVocabularyCount)")
             .font(LearningFont.metricLarge)
             .monospacedDigit()
-            .foregroundStyle(unmatchedVocabularyCount > 0 ? LearningTheme.amber : .primary)
+            .foregroundStyle(unmatchedVocabularyCount > 0 ? LearningTheme.amber : LearningTheme.primaryText)
           Text(unmatchedVocabularyCount > 0 ? "启用词库后可一键补全" : "全部生词已匹配释义")
             .font(.caption2)
             .foregroundStyle(LearningTheme.tertiaryText)
