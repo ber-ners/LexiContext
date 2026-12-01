@@ -55,7 +55,7 @@ struct CaptureFilterSettingsView: View {
             : "默认在所有应用中正常捕获生词；添加到下方列表的应用（如终端、代码编辑器）将被跳过。"
         )
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       }
       .padding(.vertical, 2)
 
@@ -78,19 +78,19 @@ struct CaptureFilterSettingsView: View {
         HStack(spacing: 10) {
           Image(systemName: "app.dashed")
             .font(.title3)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .frame(width: 24)
           VStack(alignment: .leading, spacing: 2) {
             Text(ignoreAllAppsExceptListed ? "尚未指定允许捕获的应用" : "暂无排除的应用")
               .font(.callout.weight(.medium))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
             Text(
               ignoreAllAppsExceptListed
                 ? "点击下方按钮添加 Safari、Preview、Kindle 等常用阅读应用。"
                 : "目前所有应用均允许捕获生词。"
             )
             .font(.caption)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
           }
         }
         .padding(.vertical, 4)
@@ -145,7 +145,7 @@ struct CaptureFilterSettingsView: View {
           }
           .buttonStyle(.link)
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         }
       }
       .padding(.vertical, 2)
@@ -164,10 +164,10 @@ struct CaptureFilterSettingsView: View {
       VStack(alignment: .leading, spacing: 1) {
         Text(displayName)
           .font(.body)
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
         Text(bundleId)
           .font(.caption2.monospaced())
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       }
 
       Spacer()
@@ -177,7 +177,7 @@ struct CaptureFilterSettingsView: View {
       } label: {
         Image(systemName: "xmark.circle.fill")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       }
       .buttonStyle(.plain)
       .accessibilityLabel("移除此应用")
@@ -192,7 +192,7 @@ struct CaptureFilterSettingsView: View {
       VStack(alignment: .leading, spacing: 8) {
         Text("常用过滤模板（点击一键启用或取消）")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
 
         RegexPresetWrapLayout(spacing: 8) {
           ForEach(Self.regexPresets) { preset in
@@ -218,15 +218,15 @@ struct CaptureFilterSettingsView: View {
         HStack(spacing: 10) {
           Image(systemName: "text.magnifyingglass")
             .font(.title3)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .frame(width: 24)
           VStack(alignment: .leading, spacing: 2) {
             Text("暂无自定义正则规则")
               .font(.callout.weight(.medium))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
             Text("系统已默认自动跳过网址、邮箱、文件路径、UUID 与纯数字。")
               .font(.caption)
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
           }
         }
         .padding(.vertical, 4)
@@ -248,7 +248,7 @@ struct CaptureFilterSettingsView: View {
           Button("添加规则") {
             addCustomRegex()
           }
-          .buttonStyle(LearningGlassPillButtonStyle(tint: LearningTheme.slate))
+          .buttonStyle(LearningGlassPillButtonStyle(tint: LearningTheme.brandCharcoal))
           .disabled(!canAddNewRegex)
         }
 
@@ -259,7 +259,7 @@ struct CaptureFilterSettingsView: View {
         } else if isDuplicateNewRegex {
           Label("该正则表达式已在列表中", systemImage: "info.circle.fill")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
       }
       .padding(.vertical, 2)
@@ -268,7 +268,7 @@ struct CaptureFilterSettingsView: View {
         HStack(spacing: 8) {
           Text("实时测试过滤效果")
             .font(.callout)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
           Spacer()
           regexTestStatusBadge
         }
@@ -297,7 +297,7 @@ struct CaptureFilterSettingsView: View {
         HStack(spacing: 6) {
           Text("#\(index + 1)")
             .font(.caption2.monospacedDigit().weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
           if let presetTitle {
             SubtleTagPill(presetTitle, tint: LearningTheme.softBlue)
           }
@@ -308,7 +308,7 @@ struct CaptureFilterSettingsView: View {
 
         Text(pattern)
           .font(.system(.callout, design: .monospaced))
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
           .textSelection(.enabled)
       }
 
@@ -319,7 +319,7 @@ struct CaptureFilterSettingsView: View {
       } label: {
         Image(systemName: "xmark.circle.fill")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       }
       .buttonStyle(.plain)
       .accessibilityLabel("删除此规则")
@@ -333,7 +333,7 @@ struct CaptureFilterSettingsView: View {
     if trimmed.isEmpty {
       Text("输入测试文本即可实时验证")
         .font(.caption)
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(LearningTheme.tertiaryText)
     } else if ignoredRegexps.isEmpty {
       SubtleTagPill("当前无正则规则 · 不会被拦截", tint: LearningTheme.accent, systemImage: "checkmark.circle")
     } else if let matchedIndex = firstMatchedRegexIndex(for: trimmed) {
@@ -384,7 +384,7 @@ struct CaptureFilterSettingsView: View {
       } label: {
         HStack(spacing: 10) {
           Label("敏感剪贴板类型豁免列表", systemImage: "lock.shield.fill")
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
           Spacer()
           SubtleTagPill(
             "已启用 \(ignoredPasteboardTypes.count) 项保护",
@@ -405,16 +405,16 @@ struct CaptureFilterSettingsView: View {
       VStack(alignment: .leading, spacing: 2) {
         Text(info?.title ?? "自定义剪贴板类型")
           .font(.callout.weight(.medium))
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
 
         if let detail = info?.detail {
           Text("\(detail) · \(type)")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         } else {
           Text(type)
             .font(.caption.monospaced())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
       }
 
@@ -425,7 +425,7 @@ struct CaptureFilterSettingsView: View {
       } label: {
         Image(systemName: "xmark.circle.fill")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       }
       .buttonStyle(.plain)
       .accessibilityLabel("移除此类型")
