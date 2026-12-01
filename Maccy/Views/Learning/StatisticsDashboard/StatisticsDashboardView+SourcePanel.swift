@@ -104,11 +104,7 @@ extension StatisticsDashboardView {
                     .fill(LearningTheme.primaryText.opacity(visualStyle.isDarkCanvas ? 0.08 : 0.055))
                   RoundedRectangle(cornerRadius: 3.5, style: .continuous)
                     .fill(
-                      LinearGradient(
-                        colors: [barColor.opacity(0.82), barColor],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                      )
+                      barColor
                     )
                     .frame(width: max(6, geo.size.width * ratio))
                     .animation(LearningMotion.resolve(LearningMotion.smooth, reduceMotion: reduceMotion), value: ratio)
