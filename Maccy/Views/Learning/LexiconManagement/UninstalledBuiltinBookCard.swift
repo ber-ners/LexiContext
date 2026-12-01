@@ -28,11 +28,11 @@ struct UninstalledBuiltinBookCard: View {
   var body: some View {
     VStack(spacing: 0) {
       ZStack {
-        Color.primary.opacity(colorScheme == .dark ? 0.06 : 0.04)
+        LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.06 : 0.04)
 
         Text(headerWatermark)
           .font(.system(size: 76, weight: .bold, design: .rounded))
-          .foregroundStyle(Color.primary.opacity(0.06))
+          .foregroundStyle(LearningTheme.primaryText.opacity(0.06))
           .lineLimit(1)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
           .offset(x: 6, y: 18)
@@ -41,7 +41,7 @@ struct UninstalledBuiltinBookCard: View {
           HStack {
             Text("未安装")
               .font(.caption2.weight(.medium))
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .padding(.horizontal, 7)
               .padding(.vertical, 2.5)
               .background(LearningTheme.glassControlFill(for: colorScheme), in: Capsule())
@@ -58,11 +58,11 @@ struct UninstalledBuiltinBookCard: View {
         VStack(alignment: .leading, spacing: 2) {
           Text(info.shortBadge)
             .font(LearningFont.metricMedium)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(1)
           Text(secondarySubtitle)
             .font(.caption)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .lineLimit(1)
         }
 
@@ -71,7 +71,7 @@ struct UninstalledBuiltinBookCard: View {
         HStack(alignment: .center) {
           Text("约 \(info.approximateWordCount.formatted()) 词")
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
           Spacer()
           if isLoading {
             ProgressView()
@@ -106,7 +106,7 @@ struct UninstalledBuiltinBookCard: View {
     .overlay(
       splitBookCardShape
         .strokeBorder(
-          isHovered ? LearningTheme.accent.opacity(0.55) : Color.primary.opacity(0.14),
+          isHovered ? LearningTheme.accent.opacity(0.55) : LearningTheme.primaryText.opacity(0.14),
           style: StrokeStyle(lineWidth: LearningTheme.hairlineWidth, dash: [5, 4])
         )
     )
