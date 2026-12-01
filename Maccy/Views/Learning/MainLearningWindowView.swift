@@ -404,7 +404,7 @@ private struct SidebarStudyTimerStatus: View {
         duration(studyTracker.formattedLiveSession)
       }
       .padding(.horizontal, 6)
-      .foregroundStyle(studyTracker.isAutoPausedForIdle ? LearningTheme.amber : .secondary)
+      .foregroundStyle(studyTracker.isAutoPausedForIdle ? LearningTheme.brandPink : LearningTheme.secondaryText)
       .help(studyTracker.autoStatusLabel)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(studyTracker.autoStatusLabel)
