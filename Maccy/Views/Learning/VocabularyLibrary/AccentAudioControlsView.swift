@@ -40,7 +40,7 @@ struct AccentAudioControlsView: View {
           .foregroundStyle(
             playing
               ? LearningTheme.brandWhite
-              : (isPreferred ? LearningTheme.accentBadgeForeground(for: visualStyle) : .secondary)
+              : (isPreferred ? LearningTheme.accentBadgeForeground(for: visualStyle) : LearningTheme.secondaryText)
           )
           .padding(.horizontal, 10)
           .padding(.vertical, 5)
