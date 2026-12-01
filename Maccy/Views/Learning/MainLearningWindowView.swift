@@ -58,17 +58,7 @@ struct MainLearningWindowView: View {
         workbenchSidebar
           .frame(width: sidebarWidth)
           .frame(maxHeight: .infinity)
-          .background {
-            if visualStyle.isGlassAmbient {
-              ZStack {
-                Rectangle().fill(.ultraThinMaterial)
-                LearningTheme.sidebarBackground(for: visualStyle)
-              }
-              .ignoresSafeArea()
-            } else {
-              LearningTheme.sidebarBackground(for: visualStyle).ignoresSafeArea()
-            }
-          }
+          .background(LearningTheme.sidebarBackground(for: visualStyle).ignoresSafeArea())
           .clipped()
           .transition(.move(edge: .leading).combined(with: .opacity))
 
