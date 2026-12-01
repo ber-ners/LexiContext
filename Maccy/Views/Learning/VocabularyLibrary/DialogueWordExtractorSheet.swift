@@ -190,7 +190,7 @@ struct DialogueWordExtractorSheet: View {
               } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 16))
-                  .foregroundStyle(isSelected ? LearningTheme.brandPink : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.brandPink : LearningTheme.secondaryText)
                   .padding(.top, 2)
               }
               .buttonStyle(.plain)
@@ -210,7 +210,7 @@ struct DialogueWordExtractorSheet: View {
                       .foregroundStyle(LearningTheme.secondaryText)
                   }
                   if let pos = item.partOfSpeech, !pos.isEmpty {
-                    SubtleTagPill(pos, tint: .secondary)
+                    SubtleTagPill(pos, tint: LearningTheme.secondaryText)
                   }
                   if let source = item.sourceName, !source.isEmpty {
                     SubtleTagPill(source, tint: item.isAIExplanation ? LearningTheme.brandPink : LearningTheme.accent)
@@ -223,7 +223,7 @@ struct DialogueWordExtractorSheet: View {
                 if let meaning = item.meaning, !meaning.isEmpty {
                   Text(meaning)
                     .font(.callout)
-                    .foregroundStyle(.primary.opacity(0.88))
+                    .foregroundStyle(LearningTheme.primaryText.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
                 } else {
                   Text("本地词库未收录，可点击上方「AI 逐词精讲」生成语境解释")
@@ -265,7 +265,7 @@ struct DialogueWordExtractorSheet: View {
               } label: {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2")
                   .font(.caption)
-                  .foregroundStyle(isPlaying ? LearningTheme.brandPink : .secondary)
+                  .foregroundStyle(isPlaying ? LearningTheme.brandPink : LearningTheme.secondaryText)
                   .frame(width: 24, height: 24)
               }
               .buttonStyle(.plain)
