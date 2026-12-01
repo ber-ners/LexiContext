@@ -135,7 +135,7 @@ struct LearningSettingsView: View {
               HStack(spacing: 6) {
                 Image(systemName: style.systemImage)
                   .font(.system(size: 12, weight: .semibold))
-                  .foregroundStyle(isSelected ? LearningTheme.sectionAccent(for: visualStyle) : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.sectionAccent(for: visualStyle) : LearningTheme.secondaryText)
                 Text(style.displayName)
                   .font(.subheadline.weight(.semibold))
                   .foregroundStyle(LearningTheme.primaryText)
