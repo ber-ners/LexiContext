@@ -229,7 +229,7 @@ struct MenuBarPopoverView: View {
     HStack(spacing: 8) {
       miniStatCard(title: "今日捕获", value: "\(stats.todayCaptures)", tint: LearningTheme.softBlue)
       miniStatCard(title: "待复习", value: "\(stats.dueCount)", tint: stats.dueCount > 0 ? LearningTheme.amber : LearningTheme.accent)
-      miniStatCard(title: "总词汇", value: "\(stats.totalVocabulary)", tint: .primary)
+      miniStatCard(title: "总词汇", value: "\(stats.totalVocabulary)", tint: LearningTheme.primaryText)
     }
   }
 
