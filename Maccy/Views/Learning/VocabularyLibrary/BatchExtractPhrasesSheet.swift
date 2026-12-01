@@ -154,7 +154,7 @@ struct BatchExtractPhrasesSheet: View {
               } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 16))
-                  .foregroundStyle(isSelected ? LearningTheme.brandPink : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.brandPink : LearningTheme.secondaryText)
                   .padding(.top, 2)
               }
               .buttonStyle(.plain)
@@ -179,7 +179,7 @@ struct BatchExtractPhrasesSheet: View {
                             .font(.system(size: 8, weight: .bold))
                         }
                       }
-                      .foregroundStyle(word.isMatched ? LearningTheme.accent : .secondary)
+                      .foregroundStyle(word.isMatched ? LearningTheme.accent : LearningTheme.secondaryText)
                       .padding(.horizontal, 7)
                       .padding(.vertical, 2.5)
                       .background(
