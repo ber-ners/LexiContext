@@ -85,7 +85,7 @@ struct ExtractWordsFromPhraseSheet: View {
               } label: {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                   .font(.system(size: 16))
-                  .foregroundStyle(isSelected ? LearningTheme.brandPink : .secondary)
+                  .foregroundStyle(isSelected ? LearningTheme.brandPink : LearningTheme.secondaryText)
               }
               .buttonStyle(.plain)
 
@@ -143,7 +143,7 @@ struct ExtractWordsFromPhraseSheet: View {
               } label: {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.1")
                   .font(.caption)
-                  .foregroundStyle(isPlaying ? LearningTheme.brandPink : .secondary)
+                  .foregroundStyle(isPlaying ? LearningTheme.brandPink : LearningTheme.secondaryText)
               }
               .buttonStyle(.plain)
               .accessibilityLabel("试听发音")
