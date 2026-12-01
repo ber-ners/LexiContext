@@ -142,7 +142,7 @@ struct DayChevronButton: View {
         .contentShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
     }
     .buttonStyle(DayChevronPressStyle(isEnabled: isEnabled, reduceMotion: reduceMotion))
-    .foregroundStyle(isEnabled ? (isHovered ? .primary : .secondary) : .quaternary)
+    .foregroundStyle(isEnabled ? (isHovered ? LearningTheme.primaryText : LearningTheme.secondaryText) : LearningTheme.quaternaryText)
     .disabled(!isEnabled)
     .accessibilityLabel(accessibilityLabel)
     .onHover { hovering in
