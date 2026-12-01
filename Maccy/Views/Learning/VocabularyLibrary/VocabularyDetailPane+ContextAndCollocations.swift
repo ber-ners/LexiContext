@@ -19,7 +19,7 @@ extension VocabularyDetailPane {
           .foregroundStyle(accent)
         Text("\(vocabulary.captures.count)")
           .font(.caption.weight(.medium).monospacedDigit())
-          .foregroundStyle(Color.primary.opacity(0.55))
+          .foregroundStyle(LearningTheme.primaryText.opacity(0.55))
         Spacer()
         if !showAddSentenceField {
           Button {
@@ -39,7 +39,7 @@ extension VocabularyDetailPane {
       if sortedCaptures.isEmpty {
         Text("暂无捕获原句，可点击右上角「+ 补充原句」手动记录。")
           .font(.caption)
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
           .padding(.vertical, 2)
       } else {
         VStack(alignment: .leading, spacing: 10) {
@@ -105,7 +105,7 @@ extension VocabularyDetailPane {
         VStack(alignment: .leading, spacing: 8) {
           Text("词库例句")
             .font(.caption2.weight(.semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .padding(.top, 4)
 
           ForEach(lexiconExamples, id: \.sentence) { item in
@@ -128,7 +128,7 @@ extension VocabularyDetailPane {
               HStack(spacing: 8) {
                 Text(item.sourceName)
                   .font(.caption2)
-                  .foregroundStyle(.tertiary)
+                  .foregroundStyle(LearningTheme.tertiaryText)
 
                 Spacer()
 
@@ -151,7 +151,7 @@ extension VocabularyDetailPane {
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1.5)
                     .background(
-                      playingSlow ? LearningTheme.adaptiveSlate(for: colorScheme).opacity(0.14) : Color.primary.opacity(0.05),
+                      playingSlow ? LearningTheme.adaptiveSlate(for: colorScheme).opacity(0.14) : LearningTheme.primaryText.opacity(0.05),
                       in: RoundedRectangle(cornerRadius: 4, style: .continuous)
                     )
                 }
@@ -171,7 +171,7 @@ extension VocabularyDetailPane {
             }
             .padding(10)
             .background(
-              Color.primary.opacity(colorScheme == .dark ? 0.04 : 0.025),
+              LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.04 : 0.025),
               in: RoundedRectangle(cornerRadius: 10, style: .continuous)
             )
           }
@@ -187,14 +187,14 @@ extension VocabularyDetailPane {
       HStack(spacing: 6) {
         Text("高频搭配")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         Text("\(phrases.count)")
           .font(.caption2.monospacedDigit())
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
         Spacer()
         Text("点击发音")
           .font(.caption2)
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
       }
 
       WrappingFlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
