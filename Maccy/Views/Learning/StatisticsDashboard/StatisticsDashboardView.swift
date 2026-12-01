@@ -267,7 +267,7 @@ struct StatisticsDashboardView: View {
                 .foregroundStyle(LearningTheme.secondaryText)
               Text(s.dueCount > 0 ? "\(s.dueCount) 词" : "已清零")
                 .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundStyle(s.dueCount > 0 ? .primary : Self.activityAccent)
+                .foregroundStyle(s.dueCount > 0 ? LearningTheme.primaryText : Self.activityAccent)
                 .contentTransition(.numericText())
                 .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: s.dueCount)
                 .lineLimit(1)
