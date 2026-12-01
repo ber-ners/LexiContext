@@ -326,7 +326,7 @@ private struct PhraseBreakdownRow: View {
         } label: {
           Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2")
             .font(.caption)
-            .foregroundStyle(isPlaying ? accent : .secondary)
+            .foregroundStyle(isPlaying ? accent : LearningTheme.secondaryText)
             .frame(width: 24, height: 24)
         }
         .buttonStyle(.plain)
