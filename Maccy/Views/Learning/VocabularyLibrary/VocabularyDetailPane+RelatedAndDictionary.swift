@@ -157,7 +157,7 @@ extension VocabularyDetailPane {
           Text(line)
             .font(.callout)
             .lineSpacing(3.5)
-            .foregroundStyle(.primary.opacity(0.88))
+            .foregroundStyle(LearningTheme.primaryText.opacity(0.88))
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
         }
