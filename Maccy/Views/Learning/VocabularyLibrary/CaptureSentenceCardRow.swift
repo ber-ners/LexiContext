@@ -80,7 +80,7 @@ struct CaptureSentenceCardRow: View {
 
         if let app = capture.sourceAppName, !app.isEmpty {
           HStack(spacing: 4) {
-            SourceAppIconView(bundleId: capture.sourceAppBundleId, appName: app, size: 12, fallbackTint: .secondary)
+            SourceAppIconView(bundleId: capture.sourceAppBundleId, appName: app, size: 12, fallbackTint: LearningTheme.secondaryText)
             Text(app)
               .font(.caption2)
               .foregroundStyle(LearningTheme.tertiaryText)
@@ -105,7 +105,7 @@ struct CaptureSentenceCardRow: View {
           } label: {
             Image(systemName: playingNormal ? "stop.fill" : "speaker.wave.1")
               .font(.caption2)
-              .foregroundStyle(playingNormal ? slateColor : .secondary)
+              .foregroundStyle(playingNormal ? slateColor : LearningTheme.secondaryText)
           }
           .buttonStyle(.plain)
           .opacity(isHovered || playingNormal ? 1 : 0.65)
@@ -121,7 +121,7 @@ struct CaptureSentenceCardRow: View {
           } label: {
             Text(playingSlow ? "停止" : "0.8×")
               .font(.system(size: 10, weight: .medium, design: .monospaced))
-              .foregroundStyle(playingSlow ? slateColor : .secondary)
+              .foregroundStyle(playingSlow ? slateColor : LearningTheme.secondaryText)
               .padding(.horizontal, 5)
               .padding(.vertical, 1.5)
               .background(
