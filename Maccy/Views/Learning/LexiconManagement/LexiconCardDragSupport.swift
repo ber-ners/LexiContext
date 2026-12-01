@@ -44,7 +44,7 @@ struct LexiconCardDragModifier: ViewModifier {
     let source = content.onDrag(makeItemProvider) {
       Image(systemName: "line.3.horizontal")
         .font(.system(size: 14, weight: .semibold))
-        .foregroundStyle(.primary)
+        .foregroundStyle(LearningTheme.primaryText)
         .frame(width: 32, height: 32)
         .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
         .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 8))
