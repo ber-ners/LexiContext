@@ -85,7 +85,7 @@ struct UnifiedStudyTimeControlView: View {
         let dotColor: Color = {
           if isActiveNow { return LearningTheme.accent }
           if studyTracker.isAutoPausedForIdle { return LearningTheme.amber }
-          return .secondary.opacity(0.45)
+          return LearningTheme.secondaryText.opacity(0.45)
         }()
 
         Button {
@@ -173,7 +173,7 @@ struct UnifiedStudyTimeControlView: View {
             } label: {
               Text("\(mins) 分")
                 .font(.caption.weight(isSelected ? .semibold : .regular).monospacedDigit())
-                .foregroundStyle(isSelected ? .white : .primary)
+                .foregroundStyle(isSelected ? .white : LearningTheme.primaryText)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3.5)
                 .background(
