@@ -162,7 +162,7 @@ extension StatisticsDashboardView {
 
       Text("\(tag.count)")
         .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
-        .foregroundStyle(isLeading ? accentForeground : .secondary)
+        .foregroundStyle(isLeading ? accentForeground : LearningTheme.secondaryText)
         .padding(.horizontal, 4.5)
         .padding(.vertical, 1)
         .background(countFill, in: badgeShape)
