@@ -182,7 +182,7 @@ struct LexiconBookCard: View {
         VStack(alignment: .leading, spacing: 2) {
           Text(primaryTitle)
             .font(LearningFont.metricMedium)
-            .foregroundStyle(source.isEnabled ? .primary : .secondary)
+            .foregroundStyle(source.isEnabled ? LearningTheme.primaryText : LearningTheme.secondaryText)
             .lineLimit(1)
 
           if let secondarySubtitle {
