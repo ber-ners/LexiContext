@@ -222,7 +222,7 @@ extension VocabularyDetailPane {
       } else if let err = aiEnrichError {
         Label(err, systemImage: err.contains("API Key") ? "info.circle" : "exclamationmark.triangle.fill")
           .font(.caption)
-          .foregroundStyle(err.contains("API Key") ? .secondary : LearningTheme.coral)
+          .foregroundStyle(err.contains("API Key") ? LearningTheme.secondaryText : LearningTheme.coral)
       }
 
       // 兜底 1：Apple 系统离线翻译结果（macOS 15+）
@@ -257,7 +257,7 @@ extension VocabularyDetailPane {
             Text(dictPreview)
               .font(.caption)
               .lineSpacing(3)
-              .foregroundStyle(.primary.opacity(0.88))
+              .foregroundStyle(LearningTheme.primaryText.opacity(0.88))
               .lineLimit(3)
               .textSelection(.enabled)
           }
@@ -313,7 +313,7 @@ extension VocabularyDetailPane {
               } label: {
                 Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.1")
                   .font(.caption)
-                  .foregroundStyle(isPlaying ? slateColor : .secondary)
+                  .foregroundStyle(isPlaying ? slateColor : LearningTheme.secondaryText)
               }
               .buttonStyle(.plain)
               .accessibilityLabel("试听发音")
