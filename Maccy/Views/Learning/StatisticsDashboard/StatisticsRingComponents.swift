@@ -208,10 +208,7 @@ struct StatisticsRingSidebar: View {
         let dimmed = active.map { $0.count > 0 && $0.id != sector.id } ?? false
         sector.shape
           .fill(
-            LinearGradient(
-              colors: [sector.slice.gradientStart, sector.slice.gradientEnd],
-              startPoint: .topLeading, endPoint: .bottomTrailing
-            ),
+            sector.slice.color,
             style: FillStyle(eoFill: true)
           )
           .opacity(dimmed ? 0.34 : 1)
