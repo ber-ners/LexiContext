@@ -190,8 +190,8 @@ struct MainLearningWindowView: View {
     let rowShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
     let activeForeground = LearningTheme.sidebarSelectedForeground(for: visualStyle)
     let inactiveForeground = isDark
-      ? Color.white.opacity(isHovered ? 0.88 : 0.64)
-      : Color(red: 0.059, green: 0.098, blue: 0.149).opacity(isHovered ? 0.90 : 0.66)
+      ? LearningTheme.brandWhite.opacity(isHovered ? 0.88 : 0.64)
+      : LearningTheme.brandCharcoal.opacity(isHovered ? 0.90 : 0.66)
 
     return Button {
       withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
@@ -216,7 +216,7 @@ struct MainLearningWindowView: View {
             .foregroundStyle(
               isSelected
                 ? activeForeground
-                : (isDark ? Color.white.opacity(0.62) : Color.black.opacity(0.56))
+                : (isDark ? LearningTheme.brandWhite.opacity(0.62) : LearningTheme.brandCharcoal.opacity(0.56))
             )
             .padding(.horizontal, 6)
             .padding(.vertical, 1.5)
@@ -224,8 +224,8 @@ struct MainLearningWindowView: View {
               Capsule()
                 .fill(
                   isDark
-                    ? Color.white.opacity(isSelected ? 0.14 : 0.08)
-                    : (isSelected ? LearningTheme.deepJade.opacity(0.14) : Color.black.opacity(0.06))
+                    ? LearningTheme.brandWhite.opacity(isSelected ? 0.14 : 0.08)
+                    : (isSelected ? LearningTheme.deepJade.opacity(0.14) : LearningTheme.brandCharcoal.opacity(0.06))
                 )
             )
         }
@@ -238,7 +238,7 @@ struct MainLearningWindowView: View {
           ZStack(alignment: .leading) {
             rowShape.fill(LearningTheme.sidebarSelectedFill(for: visualStyle))
             rowShape.strokeBorder(
-              isDark ? Color.white.opacity(0.07) : LearningTheme.deepJade.opacity(0.16),
+              isDark ? LearningTheme.brandWhite.opacity(0.07) : LearningTheme.deepJade.opacity(0.16),
               lineWidth: 0.5
             )
             RoundedRectangle(cornerRadius: 2, style: .continuous)
@@ -248,7 +248,7 @@ struct MainLearningWindowView: View {
           }
           .matchedGeometryEffect(id: "WorkbenchSidebarSelectionPill", in: sidebarSelectionNamespace)
         } else if isHovered {
-          rowShape.fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.045))
+          rowShape.fill(isDark ? LearningTheme.brandWhite.opacity(0.06) : LearningTheme.brandCharcoal.opacity(0.045))
         }
       }
       .contentShape(rowShape)
@@ -338,7 +338,7 @@ private struct SidebarStyleSwitcher: View {
     let thumbShape = RoundedRectangle(cornerRadius: LearningTheme.smallCornerRadius)
 
     HStack(spacing: 2) {
-      ForEach(LearningVisualStyle.allCases) { style in
+      ForEach(LearningVisualStyle.availableModes) { style in
         let isSelected = selection == style
         let isHovered = hoveredStyle == style
 
@@ -350,7 +350,7 @@ private struct SidebarStyleSwitcher: View {
           Image(systemName: style.isDarkCanvas ? style.systemImage : "sun.max")
             .font(.system(size: 12, weight: .medium))
             .foregroundStyle(
-              isSelected ? LearningTheme.sectionAccent(for: selection) : Color.primary.opacity(isHovered ? 0.85 : 0.48)
+              isSelected ? LearningTheme.sectionAccent(for: selection) : LearningTheme.primaryText.opacity(isHovered ? 0.85 : 0.48)
             )
             .frame(width: 28, height: 24)
             .background {
