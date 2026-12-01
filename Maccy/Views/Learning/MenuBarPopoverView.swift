@@ -246,7 +246,7 @@ struct MenuBarPopoverView: View {
         Spacer()
         Image(systemName: "chevron.right")
           .font(.caption2)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       }
       .padding(.horizontal, 10)
       .padding(.vertical, 7)
@@ -269,11 +269,11 @@ struct MenuBarPopoverView: View {
       if isLookingUp {
         Text("正在查词…")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
       } else if lookupResults.isEmpty {
         Text(hasEnabledLexicons ? "本地词库暂无匹配，可以直接收录。" : "当前未启用本地词库，可以直接收录。")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         if !hasEnabledLexicons {
           lexiconLink
         }
@@ -289,18 +289,18 @@ struct MenuBarPopoverView: View {
                 if let phonetic = item.entry.phonetic, !phonetic.isEmpty {
                   Text("/\(phonetic)/")
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .lineLimit(1)
                 }
                 Text(item.sourceName)
                   .font(.caption2.weight(.medium))
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(LearningTheme.secondaryText)
                   .lineLimit(1)
               }
               if let meaning = item.entry.meaning {
                 Text(meaning.replacingOccurrences(of: "\n", with: " "))
                   .font(.caption)
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(LearningTheme.secondaryText)
                   .lineLimit(2)
               }
             }
@@ -342,7 +342,7 @@ struct MenuBarPopoverView: View {
       if recentCaptures.isEmpty {
         Text(capturePaused ? "暂无捕获，静默捕获已暂停。" : "暂无捕获。复制英文单词即可收录。")
           .font(.caption)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.vertical, 10)
       } else {
@@ -399,7 +399,7 @@ struct MenuBarPopoverView: View {
   private func sectionTitle(_ title: String) -> some View {
     Text(title)
       .font(.caption.weight(.semibold))
-      .foregroundStyle(.secondary)
+      .foregroundStyle(LearningTheme.secondaryText)
       .accessibilityAddTraits(.isHeader)
   }
 
@@ -410,7 +410,7 @@ struct MenuBarPopoverView: View {
         .foregroundStyle(tint)
       Text(title)
         .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
     }
     .frame(maxWidth: .infinity)
     .arcGlassCard(cornerRadius: LearningTheme.itemCornerRadius, padding: 8)
@@ -555,36 +555,36 @@ private struct RecentCapturePopoverRow: View {
         HStack(spacing: 6) {
           Text(capture.vocabulary?.displayWord ?? capture.surfaceForm)
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(.primary)
+            .foregroundStyle(LearningTheme.primaryText)
             .lineLimit(1)
             .layoutPriority(1)
           if let lexicon = capture.vocabulary?.matchedLexiconName {
             Text(lexicon)
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(1)
           }
           Spacer(minLength: 4)
           if let app = capture.sourceAppName {
             Text(app)
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(1)
               .frame(maxWidth: 96, alignment: .trailing)
           }
           Image(systemName: "chevron.right")
             .font(.system(size: 9, weight: .semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
         }
         if let sentence = capture.contextSentence, !sentence.isEmpty {
           Text(sentence)
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(1)
         } else if let meaning = capture.vocabulary?.meaning {
           Text(meaning.replacingOccurrences(of: "\n", with: " "))
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(1)
         }
       }
