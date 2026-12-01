@@ -124,7 +124,7 @@ struct LearningSettingsView: View {
     Form {
       Section("界面风格") {
         HStack(spacing: 12) {
-          ForEach(LearningVisualStyle.allCases) { style in
+          ForEach(LearningVisualStyle.availableModes) { style in
             let isSelected = visualStyle == style
             let cardShape = RoundedRectangle(cornerRadius: 10, style: .continuous)
             Button {
@@ -138,7 +138,7 @@ struct LearningSettingsView: View {
                   .foregroundStyle(isSelected ? LearningTheme.sectionAccent(for: visualStyle) : .secondary)
                 Text(style.displayName)
                   .font(.subheadline.weight(.semibold))
-                  .foregroundStyle(.primary)
+                  .foregroundStyle(LearningTheme.primaryText)
                 Spacer(minLength: 4)
                 if isSelected {
                   Image(systemName: "checkmark.circle.fill")
@@ -293,7 +293,7 @@ struct LearningSettingsView: View {
           } else {
             Text("本地兜底（系统词典 + 短语逐词拆解）无需网络与 Key。")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
         }
       }
@@ -342,7 +342,7 @@ struct LearningSettingsView: View {
             Text("每日新词上限")
             Spacer()
             Text("\(dailyNewWordLimit) 词")
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .monospacedDigit()
           }
         }
@@ -351,7 +351,7 @@ struct LearningSettingsView: View {
             Text("每日复习上限")
             Spacer()
             Text("\(dailyReviewLimit) 词")
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .monospacedDigit()
           }
         }
@@ -367,7 +367,7 @@ struct LearningSettingsView: View {
             Text("每日词书词量")
             Spacer()
             Text("\(dailyWordbookWordLimit) 词")
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .monospacedDigit()
           }
         }
@@ -376,7 +376,7 @@ struct LearningSettingsView: View {
             Text("每日学习时长目标")
             Spacer()
             Text("\(dailyStudyMinutesGoal) 分钟")
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .monospacedDigit()
           }
         }
@@ -398,7 +398,7 @@ struct LearningSettingsView: View {
         LabeledContent("学习业务库") {
           Text(Storage.shared.learningDatabaseURL.path)
             .font(.system(.caption, design: .monospaced))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(1)
             .truncationMode(.middle)
             .textSelection(.enabled)
@@ -407,7 +407,7 @@ struct LearningSettingsView: View {
         LabeledContent("词库 SQLite 索引") {
           Text(Storage.shared.lexiconDatabaseURL.path)
             .font(.system(.caption, design: .monospaced))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
             .lineLimit(1)
             .truncationMode(.middle)
             .textSelection(.enabled)
@@ -416,7 +416,7 @@ struct LearningSettingsView: View {
         LabeledContent("本地数据库占用") {
           Text(Storage.shared.size)
             .font(.callout.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
 
         HStack(spacing: 10) {
@@ -450,7 +450,7 @@ struct LearningSettingsView: View {
         if availableBackups.isEmpty {
           Text("暂无可恢复的损坏/历史备份（仅在检测到数据库损坏或执行恢复前自动生成）。")
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         } else {
           Picker("从备份恢复", selection: $selectedBackupId) {
             ForEach(availableBackups) { backup in
