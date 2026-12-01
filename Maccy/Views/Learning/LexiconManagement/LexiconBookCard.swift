@@ -37,7 +37,7 @@ struct SplitBookTheme {
     case "cet6":
       return SplitBookTheme(
         top: LearningTheme.softBlue.opacity(0.88),
-        bottom: LearningTheme.slate.opacity(0.88)
+        bottom: LearningTheme.brandCharcoal.opacity(0.88)
       )
     case "ky":
       return SplitBookTheme(
@@ -53,7 +53,7 @@ struct SplitBookTheme {
       )
     case "toefl":
       return SplitBookTheme(
-        top: LearningTheme.indigo.opacity(0.86),
+        top: LearningThemeLearningTheme.brandPink.opacity(0.86),
         bottom: Color(red: 0.28, green: 0.24, blue: 0.58).opacity(0.94)
       )
     case "gre":
@@ -99,16 +99,16 @@ struct SplitBookTheme {
     default:
       let presets: [SplitBookTheme] = [
         SplitBookTheme(
-          top: LearningTheme.indigo.opacity(0.82),
-          bottom: LearningTheme.indigo.opacity(0.96)
+          top: LearningThemeLearningTheme.brandPink.opacity(0.82),
+          bottom: LearningThemeLearningTheme.brandPink.opacity(0.96)
         ),
         SplitBookTheme(
           top: LearningTheme.amber.opacity(0.82),
           bottom: LearningTheme.coral.opacity(0.85)
         ),
         SplitBookTheme(
-          top: Color(red: 0.72, green: 0.50, blue: 0.66).opacity(0.84),
-          bottom: Color(red: 0.58, green: 0.38, blue: 0.54).opacity(0.92)
+          top: LearningTheme.brandPink,
+          bottom: LearningTheme.brandPink
         ),
         SplitBookTheme(
           top: LearningTheme.softBlue.opacity(0.78),
@@ -182,7 +182,7 @@ struct LexiconBookCard: View {
         // 左侧轻微书脊折光
         HStack {
           LinearGradient(
-            colors: [Color.white.opacity(0.24), Color.clear],
+            colors: [LearningTheme.brandWhite.opacity(0.24), Color.clear],
             startPoint: .leading,
             endPoint: .trailing
           )
@@ -216,7 +216,7 @@ struct LexiconBookCard: View {
                 .foregroundStyle(.white.opacity(0.95))
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2.5)
-                .background(Color.black.opacity(0.16), in: Capsule())
+                .background(LearningTheme.brandCharcoal.opacity(0.16), in: Capsule())
             }
 
             Spacer()
@@ -259,7 +259,7 @@ struct LexiconBookCard: View {
               }
               .padding(.horizontal, 4)
               .padding(.vertical, 2)
-              .background(Color.black.opacity(0.20), in: Capsule())
+              .background(LearningTheme.brandCharcoal.opacity(0.20), in: Capsule())
               .transition(.opacity)
             }
           }
@@ -284,7 +284,7 @@ struct LexiconBookCard: View {
           if let secondarySubtitle {
             Text(secondarySubtitle)
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(1)
           }
 
@@ -310,7 +310,7 @@ struct LexiconBookCard: View {
 
           Text("\(source.entryCount.formatted())")
             .font(.caption2.monospacedDigit())
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
 
           Toggle("", isOn: Binding(
             get: { source.isEnabled },
