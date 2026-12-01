@@ -111,7 +111,7 @@ struct VocabularyDatePickerPopover: View {
                 .foregroundStyle(LearningTheme.primaryText)
               Text("\(count) 词")
                 .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(count > 0 ? accent : .secondary)
+                .foregroundStyle(count > 0 ? accent : LearningTheme.secondaryText)
               if unmatched > 0 {
                 Text("· \(unmatched) 未匹配")
                   .font(.caption2.monospacedDigit())
@@ -145,7 +145,7 @@ struct VocabularyDatePickerPopover: View {
                 if showBadge {
                   Text("\(count)")
                     .font(.system(size: 8.5, weight: .semibold).monospacedDigit())
-                    .foregroundStyle(isSelected ? accent : .primary)
+                    .foregroundStyle(isSelected ? accent : LearningTheme.primaryText)
                     .lineLimit(1)
                     .fixedSize()
                 } else {
@@ -240,7 +240,7 @@ struct VocabularyDatePickerPopover: View {
               .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
           }
           .buttonStyle(.plain)
-          .foregroundStyle(canGoNextMonth ? .secondary : .quaternary)
+          .foregroundStyle(canGoNextMonth ? LearningTheme.secondaryText : LearningTheme.quaternaryText)
           .disabled(!canGoNextMonth)
           .accessibilityLabel("下个月")
         }
@@ -277,7 +277,7 @@ struct VocabularyDatePickerPopover: View {
                       .foregroundStyle(
                         isFuture
                           ? LearningTheme.primaryText.opacity(0.22)
-                          : (isSelected || isToday ? accent : .primary)
+                          : (isSelected || isToday ? accent : LearningTheme.primaryText)
                       )
 
                     if wordCount > 0 {
