@@ -283,7 +283,7 @@ struct ReviewSessionView: View {
           SubtleTagPill("今日词书", tint: LearningTheme.accent, systemImage: "book.pages")
           SubtleTagPill(
             planned.reason.shortBadgeText,
-            tint: planned.reason.isAnchorLinked ? LearningThemeLearningTheme.brandPink : .secondary
+            tint: planned.reason.isAnchorLinked ? LearningTheme.brandPink : LearningTheme.secondaryText
           )
         }
 
@@ -360,7 +360,7 @@ struct ReviewSessionView: View {
           .textSelection(.enabled)
 
         if let pos = item.partOfSpeech, !pos.isEmpty {
-          SubtleTagPill(pos, tint: .secondary)
+          SubtleTagPill(pos, tint: LearningTheme.secondaryText)
         }
       }
 
