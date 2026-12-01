@@ -45,7 +45,7 @@ struct CaptureSentenceCardRow: View {
       } else {
         Text(capture.surfaceForm)
           .font(.body)
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
           .textSelection(.enabled)
       }
 
@@ -66,7 +66,7 @@ struct CaptureSentenceCardRow: View {
           Button(action: onTogglePrimary) {
             Label("设为主例句", systemImage: "star")
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .buttonStyle(.plain)
           .opacity(isHovered ? 1 : 0.6)
@@ -83,14 +83,14 @@ struct CaptureSentenceCardRow: View {
             SourceAppIconView(bundleId: capture.sourceAppBundleId, appName: app, size: 12, fallbackTint: .secondary)
             Text(app)
               .font(.caption2)
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
               .lineLimit(1)
           }
         }
 
         Text(capture.capturedAt.formatted(date: isHighlightedDay ? .omitted : .abbreviated, time: .shortened))
           .font(.caption2.monospacedDigit())
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
 
         Spacer()
 
@@ -125,7 +125,7 @@ struct CaptureSentenceCardRow: View {
               .padding(.horizontal, 5)
               .padding(.vertical, 1.5)
               .background(
-                playingSlow ? slateColor.opacity(0.14) : Color.primary.opacity(0.05),
+                playingSlow ? slateColor.opacity(0.14) : LearningTheme.primaryText.opacity(0.05),
                 in: RoundedRectangle(cornerRadius: 4, style: .continuous)
               )
           }
@@ -137,7 +137,7 @@ struct CaptureSentenceCardRow: View {
         Button(role: .destructive, action: onDelete) {
           Image(systemName: "trash")
             .font(.caption2)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
         }
         .buttonStyle(.plain)
         .opacity(isHovered ? 1 : 0.3)
