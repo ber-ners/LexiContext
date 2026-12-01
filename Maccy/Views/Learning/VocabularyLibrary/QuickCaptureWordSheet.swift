@@ -46,7 +46,7 @@ struct QuickCaptureWordSheet: View {
       HStack(spacing: 8) {
         Image(systemName: "magnifyingglass")
           .font(.subheadline)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         TextField("输入英文单词或词组，实时检索本地词库…", text: $wordInput)
           .textFieldStyle(.plain)
           .font(.title3)
@@ -60,7 +60,7 @@ struct QuickCaptureWordSheet: View {
             results = []
           } label: {
             Image(systemName: "xmark.circle.fill")
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
           }
           .buttonStyle(.plain)
         }
@@ -70,7 +70,7 @@ struct QuickCaptureWordSheet: View {
       .background(LearningTheme.surfaceBackground, in: RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous))
       .overlay(
         RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous)
-          .strokeBorder(Color.accentColor.opacity(0.35), lineWidth: 1)
+          .strokeBorder(LearningTheme.brandPink.opacity(0.35), lineWidth: 1)
       )
 
       // 多词对话/句子检测提示条：引导提取单词并逐词解释，避免直接把整段对话当一条生词
@@ -78,14 +78,14 @@ struct QuickCaptureWordSheet: View {
         HStack(spacing: 10) {
           Image(systemName: "text.word.spacing")
             .font(.subheadline)
-            .foregroundStyle(Color.indigo)
+            .foregroundStyle(ColorLearningTheme.brandPink)
           VStack(alignment: .leading, spacing: 2) {
             Text("检测到句子或对话（可提取 \(detectedMultiWordTokens.count) 个核心单词）")
               .font(.caption.weight(.semibold))
-              .foregroundStyle(.primary)
+              .foregroundStyle(LearningTheme.primaryText)
             Text("建议拆出单词并逐词解释，而非整段直接入库或直译。")
               .font(.caption2)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           Spacer()
           Button("提取单词并解释") {
@@ -95,14 +95,14 @@ struct QuickCaptureWordSheet: View {
             onSwitchToDialogueExtractor(captured)
           }
           .buttonStyle(.borderedProminent)
-          .tint(.indigo)
+          .tint(LearningTheme.brandPink)
           .controlSize(.small)
         }
         .padding(10)
-        .background(Color.indigo.opacity(0.08), in: RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous))
+        .background(ColorLearningTheme.brandPink.opacity(0.08), in: RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous))
         .overlay(
           RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous)
-            .strokeBorder(Color.indigo.opacity(0.24), lineWidth: 0.75)
+            .strokeBorder(ColorLearningTheme.brandPink.opacity(0.24), lineWidth: 0.75)
         )
       }
 
@@ -110,7 +110,7 @@ struct QuickCaptureWordSheet: View {
       VStack(alignment: .leading, spacing: 4) {
         Text("附带原句语境（可选）")
           .font(.caption.weight(.medium))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         TextField("粘贴或输入包含该词的原句…", text: $sentenceInput, axis: .vertical)
           .textFieldStyle(.plain)
           .font(.subheadline)
@@ -138,7 +138,7 @@ struct QuickCaptureWordSheet: View {
               .controlSize(.small)
             Text("正在检索本地词库…")
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if results.isEmpty {
@@ -159,7 +159,7 @@ struct QuickCaptureWordSheet: View {
                   if let phonetic = item.entry.phonetic, !phonetic.isEmpty {
                     Text("/\(phonetic)/")
                       .font(.caption)
-                      .foregroundStyle(.secondary)
+                      .foregroundStyle(LearningTheme.secondaryText)
                   }
                   if let pos = item.entry.pos, !pos.isEmpty {
                     SubtleTagPill(pos, tint: .secondary)
@@ -170,7 +170,7 @@ struct QuickCaptureWordSheet: View {
                 if let meaning = item.entry.meaning, !meaning.isEmpty {
                   Text(meaning.replacingOccurrences(of: "\\n", with: "\n"))
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(LearningTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 }
               }
@@ -188,7 +188,7 @@ struct QuickCaptureWordSheet: View {
                 } label: {
                   Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
                     .font(.caption)
-                    .foregroundStyle(isPlaying ? Color.accentColor : .secondary)
+                    .foregroundStyle(isPlaying ? LearningTheme.brandPink : .secondary)
                     .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.bordered)
@@ -219,7 +219,7 @@ struct QuickCaptureWordSheet: View {
       HStack {
         Text("按 Enter 可直接收录当前输入的单词")
           .font(.caption)
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
         Spacer()
         Button("加入词汇库") {
           addDirectWord()
