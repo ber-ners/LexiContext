@@ -34,7 +34,7 @@ extension ReviewSessionView {
                 .font(.system(size: 10, weight: .semibold, design: .monospaced))
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
-                .background(Color.white.opacity(colorScheme == .dark ? 0.16 : 0.20), in: Capsule())
+                .background(LearningTheme.brandWhite.opacity(colorScheme == .dark ? 0.16 : 0.20), in: Capsule())
             }
             .frame(minWidth: 196)
           }
@@ -87,11 +87,11 @@ extension ReviewSessionView {
             }
           }
           .buttonStyle(.plain)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .keyboardShortcut(isNoteFocused ? nil : KeyboardShortcut(.tab, modifiers: []))
 
           Text("·")
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
 
           Button {
             markCurrentCardMastered(item: item)
@@ -105,7 +105,7 @@ extension ReviewSessionView {
             }
           }
           .buttonStyle(.plain)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
           .keyboardShortcut(isNoteFocused ? nil : KeyboardShortcut("m", modifiers: []))
         }
       }
@@ -130,11 +130,11 @@ extension ReviewSessionView {
       VStack(spacing: 4) {
         Text("本次共完成 \(sessionReviewedCount) 个词汇的主动回忆。")
           .font(.callout)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
 
         Text(nextDueDescription)
           .font(.caption)
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
       }
       .multilineTextAlignment(.center)
 
