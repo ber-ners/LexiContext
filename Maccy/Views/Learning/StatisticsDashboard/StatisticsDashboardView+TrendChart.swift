@@ -22,17 +22,9 @@ extension StatisticsDashboardView {
     }
   }
 
-  var trendDurationColor: Color {
-    colorScheme == .dark
-      ? Color(red: 0.54, green: 0.66, blue: 0.86)
-      : Color(red: 0.42, green: 0.51, blue: 0.69)
-  }
+  var trendDurationColor: Color { LearningTheme.primaryText.opacity(0.66) }
 
-  var trendWordColor: Color {
-    colorScheme == .dark
-      ? LearningTheme.darkAccent
-      : Color(red: 0.10, green: 0.46, blue: 0.44)
-  }
+  var trendWordColor: Color { LearningTheme.brandPink }
 
   var maxTrendDayOffset: Int {
     let todayStart = calendar.startOfDay(for: .now)
@@ -185,7 +177,7 @@ extension StatisticsDashboardView {
           VStack(alignment: .leading, spacing: 4) {
             Text(titleText)
               .font(.headline)
-              .foregroundStyle(.primary)
+              .foregroundStyle(LearningTheme.primaryText)
               .lineLimit(1)
               .contentTransition(.numericText())
 
@@ -204,7 +196,7 @@ extension StatisticsDashboardView {
               Image(systemName: "chevron.left")
                 .font(.system(size: 10, weight: .semibold))
                 .frame(width: 22, height: 22)
-                .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             }
             .buttonStyle(.plain)
             .foregroundStyle(canPanEarlier ? .secondary : .quaternary)
@@ -234,7 +226,7 @@ extension StatisticsDashboardView {
               Image(systemName: "chevron.right")
                 .font(.system(size: 10, weight: .semibold))
                 .frame(width: 22, height: 22)
-                .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .background(LearningTheme.primaryText.opacity(0.05), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             }
             .buttonStyle(.plain)
             .foregroundStyle(canPanLater ? .secondary : .quaternary)
@@ -246,7 +238,7 @@ extension StatisticsDashboardView {
         Chart {
           if let guideDate {
             RuleMark(x: .value("参考线", guideDate))
-              .foregroundStyle(Color.primary.opacity(focusedItem == nil ? 0.06 : 0.18))
+              .foregroundStyle(LearningTheme.primaryText.opacity(focusedItem == nil ? 0.06 : 0.18))
               .lineStyle(StrokeStyle(lineWidth: 1))
           }
 
@@ -327,7 +319,7 @@ extension StatisticsDashboardView {
             .annotation(position: .top, spacing: 5) {
               Text(formatTrendMinuteLabel(minutes))
                 .font(.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.primary)
+                .foregroundStyle(LearningTheme.primaryText)
                 .contentTransition(.numericText())
                 .opacity(trendRevealProgress)
             }
@@ -354,7 +346,7 @@ extension StatisticsDashboardView {
               .annotation(position: overlapsDuration ? .bottom : .top, spacing: 5) {
                 Text("\(Int(words))")
                   .font(.caption.weight(.semibold).monospacedDigit())
-                  .foregroundStyle(.primary)
+                  .foregroundStyle(LearningTheme.primaryText)
                   .contentTransition(.numericText())
                   .opacity(trendRevealProgress)
               }
@@ -418,12 +410,12 @@ extension StatisticsDashboardView {
         .chartYAxis {
           AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
             AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-              .foregroundStyle(Color.primary.opacity(colorScheme == .dark ? 0.09 : 0.065))
+              .foregroundStyle(LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.09 : 0.065))
             if let num = value.as(Double.self) {
               AxisValueLabel {
                 Text("\(Int(num.rounded()))")
                   .font(.caption2.monospacedDigit())
-                  .foregroundStyle(Color.primary.opacity(0.48))
+                  .foregroundStyle(LearningTheme.primaryText.opacity(0.48))
               }
             }
           }
@@ -435,7 +427,7 @@ extension StatisticsDashboardView {
               AxisValueLabel(centered: false, anchor: .top, verticalSpacing: 6) {
                 Text(Self.shortDateFormatter.string(from: date))
                   .font(.caption2.weight(isActiveDate ? .semibold : .regular).monospacedDigit())
-                  .foregroundStyle(isActiveDate ? Color.primary : Color.primary.opacity(0.62))
+                  .foregroundStyle(isActiveDate ? LearningTheme.primaryText : LearningTheme.primaryText.opacity(0.62))
               }
             }
           }
@@ -447,7 +439,7 @@ extension StatisticsDashboardView {
           if !hasData {
             Text(clampedOffset == 0 ? "近 5 天暂无学习记录" : "该时段暂无学习记录")
               .font(.caption)
-              .foregroundStyle(.tertiary)
+              .foregroundStyle(LearningTheme.tertiaryText)
               .allowsHitTesting(false)
               .transition(.opacity)
           }
@@ -465,7 +457,7 @@ extension StatisticsDashboardView {
                 }
                 Text("\(Self.shortDateFormatter.string(from: item.date)) · \(wordCount) 词 · \(formatDuration(seconds: item.studyDurationSeconds))")
                   .font(.caption.weight(.medium).monospacedDigit())
-                  .foregroundStyle(.primary)
+                  .foregroundStyle(LearningTheme.primaryText)
                   .contentTransition(.numericText())
               }
               .padding(.horizontal, 9)
@@ -478,7 +470,7 @@ extension StatisticsDashboardView {
                     lineWidth: isFocusedPinned ? 1 : 0.75
                   )
               )
-              .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.22 : 0.06), radius: 4, x: 0, y: 1)
+              .shadow(color: LearningTheme.brandCharcoal.opacity(colorScheme == .dark ? 0.22 : 0.06), radius: 4, x: 0, y: 1)
               .scaleEffect(trendClickPulse ? 1.03 : 1.0)
               .onTapGesture {
                 guard isFocusedPinned else { return }
@@ -523,7 +515,7 @@ extension StatisticsDashboardView {
           Circle()
             .strokeBorder(elevatedCardBackground, lineWidth: 2)
         )
-        .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.28 : 0.12), radius: 2, x: 0, y: 1)
+        .shadow(color: LearningTheme.brandCharcoal.opacity(colorScheme == .dark ? 0.28 : 0.12), radius: 2, x: 0, y: 1)
     }
     .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: isFocused)
     .animation(LearningMotion.resolve(.spring(duration: 0.24, bounce: 0.35), reduceMotion: reduceMotion), value: trendClickPulse)
