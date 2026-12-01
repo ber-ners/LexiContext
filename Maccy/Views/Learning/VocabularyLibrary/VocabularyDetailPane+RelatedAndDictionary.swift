@@ -16,10 +16,10 @@ extension VocabularyDetailPane {
       HStack(spacing: 6) {
         Text("同族与关联词对照")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         Text("\(relatedWords.count)")
           .font(.caption2.monospacedDigit())
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
         Spacer()
       }
 
@@ -34,10 +34,10 @@ extension VocabularyDetailPane {
             .frame(width: 56, alignment: .trailing)
         }
         .font(.caption2.weight(.semibold))
-        .foregroundStyle(.tertiary)
+        .foregroundStyle(LearningTheme.tertiaryText)
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(Color.primary.opacity(0.03))
+        .background(LearningTheme.primaryText.opacity(0.03))
 
         Divider()
           .opacity(0.6)
@@ -51,13 +51,13 @@ extension VocabularyDetailPane {
             HStack(spacing: 5) {
               Text(item.word)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.primary)
+                .foregroundStyle(LearningTheme.primaryText)
                 .lineLimit(1)
 
               if let pos = item.pos, !pos.isEmpty {
                 Text(pos)
                   .font(.system(size: 10, weight: .medium, design: .monospaced))
-                  .foregroundStyle(.secondary)
+                  .foregroundStyle(LearningTheme.secondaryText)
               }
 
               Spacer(minLength: 2)
@@ -81,7 +81,7 @@ extension VocabularyDetailPane {
 
             Text(item.meaning)
               .font(.caption)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(LearningTheme.secondaryText)
               .lineLimit(2)
               .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -110,7 +110,7 @@ extension VocabularyDetailPane {
                 }
                 .buttonStyle(.plain)
                 .font(.caption.weight(.medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LearningTheme.secondaryText)
               }
             }
             .frame(width: 56, alignment: .trailing)
@@ -126,7 +126,7 @@ extension VocabularyDetailPane {
         }
       }
       .background(
-        Color.primary.opacity(colorScheme == .dark ? 0.04 : 0.025),
+        LearningTheme.primaryText.opacity(colorScheme == .dark ? 0.04 : 0.025),
         in: RoundedRectangle(cornerRadius: 10, style: .continuous)
       )
     }
@@ -142,7 +142,7 @@ extension VocabularyDetailPane {
       HStack {
         Text("系统词典详释")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         Spacer()
         Button("在词典中打开") {
           openSystemDictionaryApp()
@@ -191,7 +191,7 @@ extension VocabularyDetailPane {
           Spacer()
           Text("\(vocabulary.resolvedFSRSState.displayName) · 遇到 \(vocabulary.encounterCount) 次 · 复习 \(vocabulary.reps) 次")
             .font(.caption2.monospacedDigit())
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
         }
       }
 
@@ -221,18 +221,18 @@ extension VocabularyDetailPane {
         VStack(alignment: .leading, spacing: 5) {
           Text("最近复习记录（\(sortedLogs.count)）")
             .font(.caption2.weight(.medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
 
           ForEach(sortedLogs.prefix(5), id: \.id) { log in
             HStack(spacing: 8) {
               SubtleTagPill(log.resolvedRating.title, tint: ratingTint(for: log.resolvedRating))
               Text(String(format: "S %.1f → %.1f 天", log.stabilityBefore, log.stabilityAfter))
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LearningTheme.secondaryText)
               Spacer()
               Text(log.reviewedAt.formatted(date: .abbreviated, time: .shortened))
                 .font(.caption2.monospacedDigit())
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(LearningTheme.tertiaryText)
             }
           }
         }
@@ -250,11 +250,11 @@ extension VocabularyDetailPane {
       HStack(spacing: 8) {
         Text("学习档案与记忆数据")
           .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LearningTheme.secondaryText)
         Spacer()
         Text("\(vocabulary.resolvedFSRSState.displayName) · 遇到 \(vocabulary.encounterCount) 次 · 复习 \(vocabulary.reps) 次")
           .font(.caption2.monospacedDigit())
-          .foregroundStyle(.tertiary)
+          .foregroundStyle(LearningTheme.tertiaryText)
       }
     }
   }
