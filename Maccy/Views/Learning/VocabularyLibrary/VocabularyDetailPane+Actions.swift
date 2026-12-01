@@ -95,7 +95,7 @@ extension VocabularyDetailPane {
     VStack(alignment: .leading, spacing: 2) {
       Text(label)
         .font(.caption2)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
       Text(value)
         .font(.caption.weight(.medium).monospacedDigit())
         .lineLimit(1)
