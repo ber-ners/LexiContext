@@ -137,7 +137,7 @@ extension VocabularyDetailPane {
                 } label: {
                   Image(systemName: playingNormal ? "stop.fill" : "speaker.wave.1")
                     .font(.caption2)
-                    .foregroundStyle(playingNormal ? LearningTheme.adaptiveSlate(for: colorScheme) : .secondary)
+                    .foregroundStyle(playingNormal ? LearningTheme.adaptiveSlate(for: colorScheme) : LearningTheme.secondaryText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(playingNormal ? "停止朗读" : "正常语速朗读")
@@ -147,7 +147,7 @@ extension VocabularyDetailPane {
                 } label: {
                   Text(playingSlow ? "停止" : "0.8×")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundStyle(playingSlow ? LearningTheme.adaptiveSlate(for: colorScheme) : .secondary)
+                    .foregroundStyle(playingSlow ? LearningTheme.adaptiveSlate(for: colorScheme) : LearningTheme.secondaryText)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1.5)
                     .background(
@@ -214,11 +214,11 @@ extension VocabularyDetailPane {
             HStack(spacing: 5) {
               Text(phrase)
                 .font(.system(size: 12.5, weight: .medium))
-                .foregroundStyle(isPlaying ? accent : .primary)
+                .foregroundStyle(isPlaying ? accent : LearningTheme.primaryText)
                 .lineLimit(1)
               Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.1")
                 .font(.system(size: 9.5, weight: .semibold))
-                .foregroundStyle(isPlaying ? accent : .secondary)
+                .foregroundStyle(isPlaying ? accent : LearningTheme.secondaryText)
                 .symbolEffect(.variableColor.iterative, isActive: isPlaying)
             }
             .padding(.horizontal, 10)
