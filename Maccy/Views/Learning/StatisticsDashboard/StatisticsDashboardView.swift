@@ -226,7 +226,7 @@ struct StatisticsDashboardView: View {
         VStack(spacing: 7) {
           Text(dashboardDayLabel(for: day))
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LearningTheme.secondaryText)
 
           HStack(spacing: 0) {
             dailyMetricCell(
@@ -264,7 +264,7 @@ struct StatisticsDashboardView: View {
             VStack(alignment: .leading, spacing: 4) {
               Text("今日待复习")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(LearningTheme.secondaryText)
               Text(s.dueCount > 0 ? "\(s.dueCount) 词" : "已清零")
                 .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(s.dueCount > 0 ? .primary : Self.activityAccent)
@@ -315,19 +315,19 @@ struct StatisticsDashboardView: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(label)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LearningTheme.secondaryText)
 
       HStack(alignment: .firstTextBaseline, spacing: 3) {
         Text(value)
           .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
-          .foregroundStyle(.primary)
+          .foregroundStyle(LearningTheme.primaryText)
           .contentTransition(.numericText())
           .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: value)
           .lineLimit(1)
         if let suffix {
           Text(suffix)
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(LearningTheme.tertiaryText)
             .lineLimit(1)
         }
       }
