@@ -1,0 +1,59 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "srgb:0.20784,0.28627,0.38431,1.00000",
+      "srgb:0.12549,0.18431,0.26667,1.00000"
+    ],
+    "orientation" : {
+      "start" : {
+        "x" : 0.16,
+        "y" : 0.0
+      },
+      "stop" : {
+        "x" : 0.84,
+        "y" : 1.0
+      }
+    }
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "3 - Layer.svg",
+          "name" : "Bookmark"
+        }
+      ],
+      "specular" : false
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "2 - Layer.svg",
+          "name" : "Reading context"
+        }
+      ],
+      "specular" : false
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "1 - Layer.svg",
+          "name" : "Open pages"
+        }
+      ],
+      "specular" : false
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "0 - Layer.svg",
+          "name" : "Book cover"
+        }
+      ],
+      "specular" : false
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}

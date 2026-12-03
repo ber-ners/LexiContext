@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test:
+    name: Build & Test (macOS)
+    # README 要求 macOS 26 SDK 或更新版本，固定对应 runner 避免随 latest 漂移。
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check LearningCore source membership
+        run: |
+          missing=0
+          while IFS= read -r file; do
+            if ! grep -qF "$(basename "$file")" Maccy.xcodeproj/project.pbxproj; then
+              echo "Missing from Xcode project: $file"
+              missing=1
+            fi
+          done < <(find Maccy/LearningCore -name '*.swift' | sort)
+          exit "$missing"
+
+      - name: Run LexiContextCore SwiftPM tests
+        run: swift test
+
+      - name: Build Maccy tests
+        run: >-
+          xcodebuild -project Maccy.xcodeproj -scheme Maccy -configuration Debug
+          -destination 'platform=macOS' -derivedDataPath .build/xcode-derived
+          -only-testing:MaccyTests CODE_SIGNING_ALLOWED=NO build-for-testing
+
+      - name: Run MaccyTests
+        run: >-
+          xcodebuild -project Maccy.xcodeproj -scheme Maccy -configuration Debug
+          -destination 'platform=macOS' -derivedDataPath .build/xcode-derived
+          -only-testing:MaccyTests CODE_SIGNING_ALLOWED=NO test-without-building
+
+      - name: Upload Xcode test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maccy-xcode-test-result
+          path: .build/xcode-derived/Logs/Test/*.xcresult
+          if-no-files-found: ignore

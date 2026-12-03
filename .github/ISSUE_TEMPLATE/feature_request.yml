@@ -1,0 +1,27 @@
+---
+name: 💡 Feature Request
+description: Suggest an improvement or new feature for RiC
+labels: [enhancement]
+body:
+  - type: checkboxes
+    attributes:
+      label: Before Submitting Your Feature Request
+      options:
+        - label: I have checked that there isn't already a similar feature request.
+          required: false
+  - type: textarea
+    attributes:
+      label: Problem
+      description: Describe the workflow gap or problem you are trying to solve.
+      placeholder: |
+        Description
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposed Solution
+      description: Describe what you would like to happen. Screenshots or mockups are welcome.
+      placeholder: |
+        Short description
+    validations:
+      required: false

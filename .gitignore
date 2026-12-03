@@ -1,0 +1,24 @@
+xcuserdata/
+Maccy.xcodeproj/project.xcworkspace/xcshareddata
+.idea
+.DS_Store
+Maccy/.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad
+*.moved-aside
+*.hmap
+*.dSYM.zip
+*.dSYM
+*.profraw
+
+# span-site 生成产物与依赖（保留源码与 lockfile）
+span-site/node_modules/
+span-site/dist/
+span-site/tsconfig.tsbuildinfo
+
+# Orca / 本地代理工作区与临时检出
+.codebuddy/
+.codebuddy/worktrees/

@@ -1,0 +1,123 @@
+import AVFoundation
+import Foundation
+import Observation
+
+enum SpeechAccent: String, CaseIterable, Identifiable {
+  case us = "en-US"
+  case uk = "en-GB"
+
+  var id: String { rawValue }
+
+  var shortLabel: String {
+    switch self {
+    case .us: return NSLocalizedString("US", comment: "")
+    case .uk: return NSLocalizedString("UK", comment: "")
+    }
+  }
+
+  var displayName: String {
+    switch self {
+    case .us: return NSLocalizedString("US Pronunciation", comment: "")
+    case .uk: return NSLocalizedString("UK Pronunciation", comment: "")
+    }
+  }
+}
+
+/// 本地离线英文发音服务（基于系统 `AVSpeechSynthesizer`，不依赖网络，支持美/英音切换、语速控制与播放状态反馈）。
+@MainActor
+@Observable
+final class SpeechSynthesizerService: NSObject, AVSpeechSynthesizerDelegate {
+  static let shared = SpeechSynthesizerService()
+
+  static let normalRate: Float = 0.46
+  static let slowRate: Float = 0.36
+
+  var preferredAccent: SpeechAccent = .us
+  private(set) var isSpeaking: Bool = false
+  private(set) var activeToken: String? = nil
+
+  @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
+  @ObservationIgnored private var currentUtteranceId: ObjectIdentifier?
+
+  private override init() {
+    super.init()
+    synthesizer.delegate = self
+  }
+
+  func isPlaying(token: String) -> Bool {
+    isSpeaking && activeToken == token
+  }
+
+  func speak(
+    _ text: String,
+    language: String? = nil,
+    rate: Float = SpeechSynthesizerService.normalRate,
+    token: String? = nil
+  ) {
+    let resolvedAccent = language.flatMap(SpeechAccent.init(rawValue:)) ?? preferredAccent
+    speakInternal(text, language: language ?? resolvedAccent.rawValue, rate: rate, token: token)
+  }
+
+  func toggleSpeak(
+    _ text: String,
+    accent: SpeechAccent? = nil,
+    rate: Float = SpeechSynthesizerService.normalRate,
+    token: String
+  ) {
+    if isPlaying(token: token) {
+      stop()
+      return
+    }
+    let resolvedAccent = accent ?? preferredAccent
+    speakInternal(text, language: resolvedAccent.rawValue, rate: rate, token: token)
+  }
+
+  func stop() {
+    currentUtteranceId = nil
+    activeToken = nil
+    isSpeaking = false
+    if synthesizer.isSpeaking {
+      synthesizer.stopSpeaking(at: .immediate)
+    }
+  }
+
+  private func speakInternal(_ text: String, language: String, rate: Float, token: String?) {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return }
+
+    if synthesizer.isSpeaking {
+      synthesizer.stopSpeaking(at: .immediate)
+    }
+
+    let utterance = AVSpeechUtterance(string: trimmed)
+    utterance.voice = AVSpeechSynthesisVoice(language: language)
+    utterance.rate = rate
+
+    currentUtteranceId = ObjectIdentifier(utterance)
+    activeToken = token
+    isSpeaking = true
+    synthesizer.speak(utterance)
+  }
+
+  // MARK: - AVSpeechSynthesizerDelegate
+
+  nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    let finishedId = ObjectIdentifier(utterance)
+    Task { @MainActor [weak self] in
+      guard let self, self.currentUtteranceId == finishedId else { return }
+      self.currentUtteranceId = nil
+      self.activeToken = nil
+      self.isSpeaking = false
+    }
+  }
+
+  nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+    let cancelledId = ObjectIdentifier(utterance)
+    Task { @MainActor [weak self] in
+      guard let self, self.currentUtteranceId == cancelledId else { return }
+      self.currentUtteranceId = nil
+      self.activeToken = nil
+      self.isSpeaking = false
+    }
+  }
+}

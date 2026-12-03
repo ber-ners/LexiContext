@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiC — 把读到的英文留在语境里</title>
+  <meta name="description" content="RiC（Recall in Context）是本地优先的 macOS 菜单栏英语学习工具：在阅读中收录词句、离线匹配本地词库，并用 FSRS 在原句里复习。">
+  <meta name="theme-color" content="#181818">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="wrap header__inner">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">RiC</span>
+        <span class="brand__name">RiC</span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="#experience" aria-label="三步体验"><span class="nav-label-full">三步体验</span><span class="nav-label-short">三步</span></a>
+        <a href="#facts" aria-label="产品要点"><span class="nav-label-full">产品要点</span><span class="nav-label-short">要点</span></a>
+        <a class="nav-cta" href="https://github.com/ber-ners/LexiContext" target="_blank" rel="noopener noreferrer" aria-label="GitHub 源码（在新窗口打开）">GitHub <span class="nav-cta__label">源码</span> <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero__stage">
+        <div class="hero__intro">
+          <p class="eyebrow hero-entrance">本地优先 · 在语境里记忆</p>
+          <h1 class="hero-entrance" id="hero-title">把读到的英文，<br><em>留在语境里。</em></h1>
+          <div class="hero__actions hero-entrance">
+            <button type="button" class="btn btn--primary" id="hero-try">点词试试 <span aria-hidden="true">→</span></button>
+            <a class="btn btn--ghost" href="https://github.com/ber-ners/LexiContext" target="_blank" rel="noopener noreferrer" aria-label="查看 GitHub 源码（在新窗口打开）">GitHub 源码 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div class="demo hero-entrance" id="demo" aria-labelledby="demo-title">
+          <div class="demo__bar"><span id="demo-title">读一句，点一个词</span><span class="demo__cue">粉色下划线的词可点</span></div>
+          <div class="demo__samples" aria-label="英文样例">
+            <button type="button" class="demo__sample is-active" aria-pressed="true" data-sample="0">阅读短句</button>
+            <button type="button" class="demo__sample" aria-pressed="false" data-sample="1">短文片段</button>
+            <button type="button" class="demo__sample" aria-pressed="false" data-sample="2">技术文档</button>
+          </div>
+          <div class="demo__reading">
+            <div class="demo__text" id="demo-text" lang="en"></div>
+            <div class="demo__feedback" id="demo-panel" aria-live="polite">
+              <div class="demo__feedback-top"><strong id="demo-word">—</strong><span id="demo-phonetic"></span></div>
+              <p class="demo__meaning" id="demo-meaning"></p>
+              <p class="demo__dict" id="demo-dict"></p>
+              <div class="demo__meta" id="demo-meta"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="journey" id="experience" aria-labelledby="journey-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <h2 id="journey-title">从读到记，<em>三步走完</em></h2>
+          <p class="section-intro">跟着 <span lang="en">ephemeral</span> 看一次词句从阅读现场进入复习队列的过程。</p>
+        </header>
+
+        <div class="journey__layout">
+          <div class="steps reveal" aria-label="学习流程三步">
+            <a class="step-tab is-active" href="#journey-capture" id="tab-capture" data-step="capture">
+              <span class="step__body">
+                <span class="step__title">捕获</span>
+                <span class="step__summary">点选英文，原句与来源一并留存。</span>
+              </span>
+              <span class="step__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="step-tab" href="#journey-lookup" id="tab-lookup" data-step="lookup">
+              <span class="step__body">
+                <span class="step__title">离线查词</span>
+                <span class="step__summary">本地词库即时给出释义、搭配与笔记。</span>
+              </span>
+              <span class="step__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a class="step-tab" href="#journey-review" id="tab-review" data-step="review">
+              <span class="step__body">
+                <span class="step__title">FSRS 原句复习</span>
+                <span class="step__summary">四档评分，回到原句安排下次复习。</span>
+              </span>
+              <span class="step__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="journey__stage reveal" id="journey-stage" tabindex="0">
+            <div class="journey-figure ui-panel" id="journey-capture" data-step="capture">
+              <div class="popover">
+                <div class="popover__head">
+                  <span class="popover__brand"><i aria-hidden="true"></i>RiC</span>
+                  <span class="popover__state" id="capture-state">捕获中</span>
+                  <button type="button" class="popover__toggle" id="capture-toggle" aria-pressed="true" aria-label="切换捕获状态"><span></span></button>
+                </div>
+                <label class="popover__search"><span aria-hidden="true">⌕</span><input type="search" id="popover-search" placeholder="查询或收藏英文单词…" aria-label="查询最近捕获"></label>
+                <div class="popover__stats"><div><strong>5</strong><span>今日捕获</span></div><div><strong>5</strong><span>待复习</span></div><div><strong>10</strong><span>总词汇</span></div></div>
+                <p class="popover__section">最近捕获</p>
+                <ul class="popover__recent" id="popover-recent">
+                  <li><button type="button" class="popover__item" data-word="ephemeral"><span class="popover__item-top"><strong>ephemeral</strong><small>雅思核心词库 (IELTS)</small><em>Safari</em></span><span class="popover__item-sentence">The beauty of cherry blossoms is notoriously ephemeral in spring.</span></button></li>
+                  <li><button type="button" class="popover__item" data-word="serendipity"><span class="popover__item-top"><strong>serendipity</strong><small>雅思核心词库 (IELTS)</small><em>Safari</em></span><span class="popover__item-sentence">Finding that out-of-print edition in a tiny alley shop was pure serendipity.</span></button></li>
+                  <li><button type="button" class="popover__item" data-word="ubiquitous"><span class="popover__item-top"><strong>ubiquitous</strong><small>雅思核心词库 (IELTS)</small><em>Google Chrome</em></span><span class="popover__item-sentence">Smartphones have become ubiquitous in modern daily communication.</span></button></li>
+                  <li><button type="button" class="popover__item" data-word="ambiguous"><span class="popover__item-top"><strong>ambiguous</strong><small>大学英语六级 (CET-6)</small><em>VS Code</em></span><span class="popover__item-sentence">The contract clause remained ambiguous until both legal teams revised it.</span></button></li>
+                </ul>
+                <div class="popover__foot"><button type="button" class="btn btn--primary btn--small" data-go="lookup">打开学习窗口</button><button type="button" class="btn btn--ghost btn--small" data-go="review">开始复习</button><button type="button" class="icon-btn" id="popover-settings" aria-label="偏好设置" aria-expanded="false">⚙</button><button type="button" class="icon-btn" id="popover-power" aria-label="暂停捕获">⏻</button></div>
+                <div class="popover__settings" id="popover-settings-panel" hidden><label><input type="checkbox" id="setting-read" checked> 自动朗读</label><label><input type="checkbox" id="setting-lexicon-only"> 仅收录词库词</label></div>
+              </div>
+            </div>
+
+            <div class="journey-figure ui-panel" id="journey-lookup" data-step="lookup">
+              <div class="workbench">
+                <div class="workbench__nav" role="group" aria-label="工作台导航"><button type="button" class="is-active" data-view="words">词汇库</button><button type="button" data-view="review">原句复习 <i>55</i></button><button type="button" data-view="lexicons">词库管理</button><button type="button" data-view="stats">学习统计</button><button type="button" data-view="settings">偏好设置</button></div>
+                <div class="workbench__list">
+                  <div class="workbench__tabs"><button type="button" class="is-active" data-scope="day">按天</button><button type="button" data-scope="all">全部</button></div>
+                  <p class="workbench__date" id="workbench-date">‹　今天（5 词）　›</p>
+                  <label class="workbench__search"><span aria-hidden="true">⌕</span><input type="search" id="workbench-search" placeholder="搜索当日词汇、释义或原句…" aria-label="搜索词汇"></label>
+                  <div class="workbench__sort"><button type="button" id="workbench-filter" aria-label="按状态筛选">全部 ⌄</button><button type="button" id="workbench-sort" aria-label="排序方式">按时间 ⌄</button></div>
+                  <ul class="workbench__entries" id="workbench-list">
+                    <li><button type="button" class="workbench__entry is-active" data-word="ephemeral"><strong>ephemeral</strong><span>adj. 短暂的，转瞬即逝的；朝生暮死的</span><time>14:20</time></button></li>
+                    <li><button type="button" class="workbench__entry" data-word="serendipity"><strong>serendipity</strong><span>n. 意外发现珍奇事物的运气；机缘巧合</span><time>13:20</time></button></li>
+                    <li><button type="button" class="workbench__entry" data-word="ubiquitous"><strong>ubiquitous</strong><span>adj. 无处不在的，普遍存在的</span><time>11:20</time></button></li>
+                    <li><button type="button" class="workbench__entry" data-word="ambiguous"><strong>ambiguous</strong><span>adj. 模棱两可的；含糊不清的</span><time>10:20</time></button></li>
+                    <li><button type="button" class="workbench__entry" data-word="pragmatic"><strong>pragmatic</strong><span>adj. 务实的，讲究实际的；实用主义的</span><time>09:20</time></button></li>
+                  </ul>
+                </div>
+                <div class="workbench__detail" id="workbench-detail" aria-live="polite"></div>
+                <div class="workbench__extra" id="workbench-extra" hidden></div>
+              </div>
+            </div>
+
+            <div class="journey-figure ui-panel" id="journey-review" data-step="review">
+              <div class="review-ui" id="review-ui">
+                <div class="review-ui__top"><span id="review-count">第 1 / 5 词 · 本次已完成 0</span><div class="review-ui__seg" role="group" aria-label="复习范围"><button type="button" class="is-active" data-deck="all">全部</button><button type="button" data-deck="daily">日常</button><button type="button" data-deck="book">词书</button></div></div>
+                <div class="review-ui__bar"><i id="review-bar"></i></div>
+                <div class="flashcard" id="flashcard">
+                  <div class="flashcard__inner" id="flashcard-inner">
+                  <div class="flashcard__face flashcard__face--front" id="flashcard-front">
+                    <div class="flashcard__tags"><span>复习中</span><span>VS Code</span></div>
+                    <button type="button" class="flashcard__flip" id="flashcard-flip" aria-pressed="false">显示释义</button>
+                    <h3 id="flashcard-word">pragmatic <small>adj.</small></h3>
+                    <p class="flashcard__sentence" id="flashcard-sentence" lang="en">The team took a <mark>pragmatic</mark> approach to balancing latency and memory usage.</p>
+                  </div>
+                  <div class="flashcard__face flashcard__face--back" id="flashcard-back">
+                    <div class="flashcard__tags"><span>复习中</span><span>VS Code</span></div>
+                    <button type="button" class="flashcard__flip" id="flashcard-back-flip">返回原句</button>
+                    <p class="flashcard__phonetic" id="flashcard-phonetic">/ˈprægmætɪk/　大学英语六级 (CET-6)</p>
+                    <p class="flashcard__meaning" id="flashcard-meaning">adj. 务实的，讲究实际的；实用主义的</p>
+                    <p class="flashcard__note" id="flashcard-note">记法：pragm（做、行动）+ atic → 讲求实际效果的。</p>
+                  </div>
+                  </div>
+                </div>
+                <div class="review-ui__ratings">
+                  <button type="button" data-rating="1"><i>1</i><strong>忘记</strong><small>10 分钟</small></button>
+                  <button type="button" data-rating="2"><i>2</i><strong>困难</strong><small>19 天</small></button>
+                  <button type="button" data-rating="3"><i>3</i><strong>记得</strong><small>21 天</small></button>
+                  <button type="button" data-rating="4"><i>4</i><strong>简单</strong><small>26 天</small></button>
+                </div>
+                <div class="review-ui__foot"><span>空格翻面 · 1–4 评分</span><button type="button" id="review-master">标记已掌握 M</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only" id="journey-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="facts" id="facts" aria-labelledby="facts-title">
+      <div class="wrap">
+        <header class="section-head section-head--compact reveal">
+          <h2 id="facts-title">为长期阅读而做，<em>也为你自己的数据</em></h2>
+        </header>
+
+        <div class="stats-ui" id="stats-ui">
+          <div class="stats-ui__top"><span>今天</span><button type="button" class="stats-ui__record" id="stats-record" aria-pressed="false">计时与记录</button></div>
+          <div class="stats-strip" role="group" aria-label="今日指标">
+            <button type="button" data-metric="words" aria-pressed="false"><span>新词</span><strong>5</strong><small>/ 30</small></button>
+            <button type="button" data-metric="reviews" aria-pressed="false"><span>复习</span><strong>5</strong><small>/ 150</small></button>
+            <button type="button" data-metric="time" aria-pressed="false"><span>学习时长</span><strong>27 分钟</strong></button>
+            <button type="button" data-metric="month" aria-pressed="false"><span>本月学习时间</span><strong>5 小时 10 分</strong></button>
+            <button type="button" data-metric="due" aria-pressed="false"><span>今日待复习</span><strong>5 词</strong></button>
+          </div>
+          <div class="stats-row">
+            <div class="stats-card">
+              <div class="stats-card__head"><h3 id="trend-title">近 5 天学习趋势</h3><div class="range-switch" role="group" aria-label="趋势区间"><button type="button" class="is-active" data-range="5">5 天</button><button type="button" data-range="30">30 天</button><button type="button" data-range="90">90 天</button></div></div>
+              <div class="stats-legend" role="group" aria-label="趋势数据"><button type="button" data-series="time" aria-pressed="true"><i class="legend-line legend-line--time"></i>时长(分)</button><button type="button" data-series="words" aria-pressed="true"><i class="legend-line legend-line--words"></i>单词数</button></div>
+              <div class="trend-chart" id="trend-chart" aria-live="polite"></div>
+            </div>
+            <div class="stats-card">
+              <div class="stats-card__head"><h3>来源与词库</h3><span class="stats-card__meta">匹配 100% · 原句 100%</span></div>
+              <button type="button" class="source-row" data-source="Safari" aria-pressed="false"><span>Safari</span><div><i style="width:40%"></i></div><em>2 (40%)</em></button>
+              <button type="button" class="source-row" data-source="VS Code" aria-pressed="false"><span>VS Code</span><div><i style="width:40%"></i></div><em>2 (40%)</em></button>
+              <button type="button" class="source-row" data-source="Google Chrome" aria-pressed="false"><span>Google Chrome</span><div><i style="width:20%"></i></div><em>1 (20%)</em></button>
+              <p class="source-detail" id="source-detail" aria-live="polite"></p>
+              <p class="stats-card__sub">词库标签</p>
+              <div class="tag-row" role="group" aria-label="词库标签"><button type="button" data-tag="IELTS" aria-pressed="false">IELTS 4</button><button type="button" data-tag="CET6" aria-pressed="false">CET6 3</button><button type="button" data-tag="KY" aria-pressed="false">KY 1</button><button type="button" data-tag="GRE" aria-pressed="false">GRE 1</button></div>
+            </div>
+          </div>
+          <div class="stats-row stats-row--bottom">
+            <div class="stats-card">
+              <div class="stats-card__head"><h3>学习活动</h3><span class="stats-card__meta">6 月 – 11 月</span></div>
+              <div class="heatmap-ui" id="heatmap-ui" role="group" aria-label="活动热力图"></div>
+              <div class="heatmap-detail" id="heatmap-detail" aria-live="polite"></div>
+              <div class="heatmap-legend"><span>少</span><i></i><i></i><i></i><i></i><span>多</span></div>
+            </div>
+            <div class="stats-card stats-card--donut">
+              <div class="donut-switch" role="group" aria-label="环图区间"><button type="button" class="is-active" data-donut="today">Today</button><button type="button" data-donut="month">Month</button><button type="button" data-donut="7days">7 Days</button></div>
+              <div class="donut" id="donut"><span>15</span></div>
+              <div class="donut-legend" role="group" aria-label="环图分项"><button type="button" data-part="0" aria-pressed="false">新词 <b>5</b></button><button type="button" data-part="1" aria-pressed="false">复习 <b>5</b></button><button type="button" data-part="2" aria-pressed="false">捕获 <b>5</b></button><button type="button" data-part="3" aria-pressed="false">学习时长 <b>27 分钟</b></button></div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="facts__grid reveal">
+          <li class="fact">
+            <span class="fact__value">13</span>
+            <h3>套离线词库</h3>
+            <p>内置 ECDICT 词库，覆盖中高考、四六级、考研、雅思、托福、GRE、牛津 3000、医学与计算机英语等。</p>
+          </li>
+          <li class="fact">
+            <span class="fact__value">SQLite</span>
+            <h3>本地存储</h3>
+            <p>学习记录与词库索引分别存为 Learning.sqlite 和 Lexicon.sqlite，无需账号或 API 密钥。</p>
+          </li>
+          <li class="fact">
+            <span class="fact__value">统计</span>
+            <h3>学习统计</h3>
+            <p>追踪今日新词、复习量与有效时长，查看 5 天趋势、来源分布和活动热力图。</p>
+          </li>
+          <li class="fact">
+            <span class="fact__value">14+</span>
+            <h3>macOS 14（Sonoma）及以上</h3>
+            <p>菜单栏常驻，按 ⌘⇧E 打开学习窗口；按住 ⌥ 点击图标可暂停捕获。</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer__inner">
+      <div>
+        <p class="footer__brand">RiC</p>
+        <p class="footer__note">本地优先 · 在语境中记忆 · 基于 Maccy（MIT）· 页面截图均为应用真实界面</p>
+      </div>
+      <a class="footer__link" href="https://github.com/ber-ners/LexiContext" target="_blank" rel="noopener noreferrer" aria-label="访问 GitHub 仓库 ber-ners/LexiContext（在新窗口打开）">https://github.com/ber-ners/LexiContext <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

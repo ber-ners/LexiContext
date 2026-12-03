@@ -1,0 +1,97 @@
+# Privacy Policy / 隐私政策
+
+RiC is a local-first macOS menu bar app. This document describes exactly what data it reads, where it is stored, when it leaves the device, and how to turn each capability off. It applies to the releases built by this repository (v0.2.1 and later). RiC has no account system and no bundled telemetry.
+
+RiC 是一款本地优先的 macOS 菜单栏应用。本文逐项说明它读取哪些数据、存放在哪里、何时会离开本机，以及如何关闭每一项能力。适用于本仓库构建的发布版本（v0.2.1 及以后）。RiC 没有账号体系，也不内置遥测。
+
+## Data inventory / 数据清单
+
+| Data / 数据 | Source / 来源 | Storage / 存储位置 | Leaves device? / 是否外发 |
+| --- | --- | --- | --- |
+| Selected text and surrounding sentence / 选中的文本与所在原句 | macOS Accessibility (read-only) / 辅助功能（只读） | `Learning.sqlite` | Only if AI enrichment is triggered or enabled / 仅在触发或开启 AI 释义时 |
+| Clipboard text you copy / 你复制的剪贴板文本 | `NSPasteboard` polling / 剪贴板轮询 | `Learning.sqlite` | No / 否 |
+| Source app name / 来源应用名称 | Accessibility focused-element PID / 辅助功能焦点元素 | `Learning.sqlite` | Only with the enrichment request / 仅随释义请求 |
+| Lexicon entries, definitions, phonetics / 词条、释义、音标 | Bundled ECDICT or files you import / 内置 ECDICT 或你导入的文件 | `Lexicon.sqlite` | No / 否 |
+| FSRS state, review history, study time / FSRS 状态、复习记录、学习时长 | Generated locally / 本地生成 | `Learning.sqlite` | No / 否 |
+| DeepSeek API key / API 密钥 | Entered by you in Settings / 你在设置中输入 | macOS Keychain | Only as an `Authorization` header to your configured endpoint / 仅作为请求头发往你配置的接口 |
+| User preferences / 用户偏好 | Settings / 设置 | `UserDefaults` (local suite) / 本地偏好域 | No / 否 |
+
+## 1. Clipboard listening / 剪贴板监听
+
+- **Trigger:** when passive clipboard capture is enabled, RiC polls the system pasteboard `changeCount` and processes new plain-text copies. The polling interval is configurable. Captures performed by RiC itself are excluded to avoid loops.
+  **触发条件：** 开启被动剪贴板捕获后，RiC 轮询系统剪贴板的 `changeCount`，只处理新增的纯文本内容；轮询间隔可配置。RiC 自身的复制会被排除以防循环。
+- **Boundaries:** data is filtered by language/word rules, per-app allowlists/blocklists, regular expressions, and ignored pasteboard types. Text larger than 64 MiB is skipped. No screenshots, files, URLs-only copies, or non-text pasteboard flavors are stored.
+  **边界：** 数据会经过语言/词条规则、应用黑白名单、正则规则与忽略的剪贴板类型过滤。超过 64 MiB 的文本会被跳过。不保存截图、文件、纯链接复制或非文本类型。
+- **Processing:** matched text is saved locally as a capture together with the source app; it is never uploaded unless you trigger AI enrichment.
+  **处理：** 命中的文本连同来源应用作为收录项保存在本地；除你主动触发 AI 释义外不会上传。
+
+## 2. Accessibility selection reading / 辅助功能选区读取
+
+- **Trigger:** only when active selection capture is on and you invoke `⌘⇧L`, or automatically under your configured rules. macOS first requires you to grant RiC **System Settings → Privacy & Security → Accessibility**.
+  **触发条件：** 仅在开启划词捕获并使用 `⌘⇧L`，或按你配置的规则自动触发时。需先在「系统设置 → 隐私与安全性 → 辅助功能」中授权 RiC。
+- **Boundaries:** RiC reads the focused element's selected text, the surrounding sentence (when the app exposes it), and the focused window title to label the source. These reads are **read-only**; RiC does not log keystrokes, record the screen, or modify other apps' content.
+  **边界：** RiC 读取焦点元素的选中文本、所在原句（当应用提供时）以及窗口标题用于标注来源。这些访问是**只读**的；不记录键盘输入、不录屏、不修改其他应用内容。
+- **Clipboard fallback:** if Accessibility cannot expose the text, RiC may synthesize `⌘C`, read the new clipboard, and restore the exact previous clipboard snapshot. The fallback is skipped if the previous clipboard cannot be fully preserved or exceeds 64 MiB, and restoration is aborted if another clipboard change happened in between.
+  **剪贴板回退：** 若辅助功能无法读取文本，RiC 可能合成 `⌘C`、读取新剪贴板并原样恢复之前的快照。若无法完整保存旧剪贴板或其超过 64 MiB，则跳过回退；若期间检测到其他剪贴板变化，则放弃恢复。
+- **Control:** Option-click the menu bar icon to pause/resume capture, or disable active selection capture in Settings. Revoking the Accessibility permission stops these reads immediately.
+  **控制：** 按住 `⌥` 点击菜单栏图标可暂停/恢复捕获，也可在设置中关闭划词捕获。撤销辅助功能权限会立即停止此类读取。
+
+## 3. Local databases / 本地数据库
+
+Both databases live under `~/Library/Application Support/LexiContext/` and are plain local SQLite files. They are never synced to a cloud service by RiC.
+
+两个数据库都位于 `~/Library/Application Support/LexiContext/`，是普通的本地 SQLite 文件，RiC 不会将它们同步到任何云服务。
+
+- **`Learning.sqlite`** — captured words/phrases/sentences, original context, source app labels, personal notes, FSRS scheduling state, review history, and study-time statistics.
+  **`Learning.sqlite`** — 收录的词句与原文语境、来源应用标签、个人笔记、FSRS 排期状态、复习历史和学习时长统计。
+- **`Lexicon.sqlite`** — bundled and imported lexicon entries, indexes, and import/transition metadata.
+  **`Lexicon.sqlite`** — 内置与导入词库的词条、索引及导入/升级元数据。
+
+Backups created from **Settings → Review & Data** (`Learning.sqlite.manual-*`, `pre-restore-*`, `corrupted-*`) and exported vocab/review files stay on your disk. Only you decide where to move them.
+
+「设置 → 复习与数据」中生成的备份（`Learning.sqlite.manual-*`、`pre-restore-*`、`corrupted-*`）和导出的词条/复习文件同样只保存在本机，是否转移到其他位置完全由你决定。
+
+## 4. Keychain / 钥匙串
+
+- The optional DeepSeek API key is stored as a generic Keychain item (service `com.lexicontext.app`, account `deepseek_api_key`) with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`: it is not available before first unlock and is **not synced to other devices or iCloud**.
+  可选的 DeepSeek API 密钥以通用钥匙串条目保存（service `com.lexicontext.app`，account `deepseek_api_key`），访问级别为 `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`：首次解锁前不可用，且**不会同步到其他设备或 iCloud**。
+- The key is never written to the SQLite databases or preferences. A legacy obfuscated `.deepseek_api_key` file is migrated into the Keychain on first launch and then deleted.
+  密钥不会写入 SQLite 数据库或偏好设置。旧版的混淆文件 `.deepseek_api_key` 会在首次启动时迁移到钥匙串，随后删除。
+- You can change or clear the key at any time in Settings. Removing the app does not automatically remove the Keychain item; delete it manually with Keychain Access if you want it gone.
+  你可以随时在设置中修改或清空密钥。卸载应用不会自动删除钥匙串条目；如需彻底移除，请在「钥匙串访问」中手动删除。
+
+## 5. Outbound network requests / 外发网络请求
+
+| Request / 请求 | When / 何时触发 | Endpoint / 目标 | Payload / 内容 |
+| --- | --- | --- | --- |
+| AI enrichment (Chat Completions POST) / AI 释义请求 | Only when you explicitly request enrichment, or when optional automatic enrichment is enabled for new unmatched captures / 仅在你主动请求释义，或开启可选的自动补充释义后收录了未匹配词条时 | Your configured base URL, default `https://api.deepseek.com` (`/v1/chat/completions`) / 你配置的接口，默认为 `https://api.deepseek.com` | The word/phrase/sentence and available context sentence, the prompt text, model name, and the API key in the `Authorization` header / 词/短语/句子与可用原句、提示词、模型名，以及放在 `Authorization` 头中的 API 密钥 |
+| Connection test / 连通性测试 | Only when you press "Test" in AI settings / 仅在设置中点击「测试」时 | Same configured endpoint / 同一配置接口 | A minimal test request with the same key and endpoint / 使用相同密钥与接口的最小测试请求 |
+
+- Requests are retried on rate limits, 5xx responses, and transient network failures; nothing else is attached to them.
+  请求在限流、5xx 响应或临时网络故障时会重试；不会附加其他信息。
+- **v0.2.1 contains no telemetry, analytics, crash reporting, advertising SDK, or in-app automatic update check.** No request is made on launch or in the background unless you have enabled automatic AI enrichment.
+  **v0.2.1 不包含遥测、分析、崩溃上报、广告 SDK 或应用内自动更新检查。** 除你开启了自动 AI 释义外，启动时或后台不会发起任何网络请求。
+- Downloads and checksum verification happen in your browser / terminal against GitHub Releases (HTTPS), not inside the app. Promotional videos are hosted on the Releases page / project site instead of in the repository.
+  下载安装包与校验发生在浏览器/终端与 GitHub Releases（HTTPS）之间，不在应用内。宣传视频托管在 Releases 页面/项目官网，而非仓库中。
+
+## 6. What RiC does not do / RiC 不会做的事
+
+- No account, login, user ID, or device fingerprint. / 不需要账号、登录、用户 ID 或设备指纹。
+- No screen recording, microphone, camera, or location access. / 不申请录屏、麦克风、摄像头或定位权限。
+- No background upload of your vocabulary, clipboard, or databases. / 不在后台上传词库、剪贴板或数据库内容。
+- No third-party analytics or advertising trackers. / 不集成第三方分析或广告追踪。
+
+## 7. Your controls / 你的控制权
+
+1. Option-click the menu bar icon to pause capture; disable passive clipboard capture or active selection capture in Settings.
+  按住 `⌥` 点击菜单栏图标暂停捕获；可在设置中关闭被动剪贴板捕获或划词捕获。
+2. Leave the AI fields empty to keep every feature fully offline; turn off automatic enrichment if you only want on-demand requests.
+  AI 设置留空即可全离线使用；若只想按需请求，请关闭自动补充释义。
+3. Export your data and create local backups in **Settings → Review & Data**; revoke Accessibility in System Settings at any time.
+  在「设置 → 复习与数据」导出数据、创建本地备份；随时可在系统设置中撤销辅助功能权限。
+4. To remove RiC completely: quit the app, delete `~/Library/Application Support/LexiContext/`, and remove the Keychain item described above.
+  彻底移除：退出应用，删除 `~/Library/Application Support/LexiContext/`，并删除上述钥匙串条目。
+
+Questions or a privacy concern? Open an issue in this repository. If a future version adds a new data flow, this document will be updated in the same release.
+
+如有隐私相关问题，请在本仓库提 issue。若未来版本新增数据流，本文会在同一版本中同步更新。

@@ -1,0 +1,124 @@
+import Foundation
+import Testing
+@testable import LexiContextCore
+
+@Suite("App Update Service Tests")
+struct AppUpdateServiceTests {
+  @Test func semanticVersionParsingAndComparison() {
+    #expect(SemanticVersion.parse("v0.2.1") == SemanticVersion(major: 0, minor: 2, patch: 1))
+    #expect(SemanticVersion.parse("0.3.0") == SemanticVersion(major: 0, minor: 3, patch: 0))
+    #expect(SemanticVersion.parse("1.2") == SemanticVersion(major: 1, minor: 2, patch: 0))
+    #expect(SemanticVersion.parse("V1.2.3-beta.2")?.prerelease == "beta.2")
+    #expect(SemanticVersion.parse("1.0.0+build.5") == SemanticVersion(major: 1))
+    #expect(SemanticVersion.parse("v0.2.1")?.displayString == "0.2.1")
+    #expect(SemanticVersion.parse("abc") == nil)
+    #expect(SemanticVersion.parse("") == nil)
+    #expect(SemanticVersion.parse("1..2") == nil)
+    #expect(SemanticVersion.parse("v1.-2.0") == nil)
+
+    #expect(SemanticVersion(major: 0, minor: 2, patch: 1) < SemanticVersion(major: 0, minor: 3, patch: 0))
+    #expect(SemanticVersion(major: 1) > SemanticVersion(major: 0, minor: 9, patch: 9))
+    #expect(SemanticVersion(major: 1, minor: 0, patch: 0, prerelease: "beta.1") < SemanticVersion(major: 1))
+    #expect((SemanticVersion(major: 1, minor: 0, patch: 0, prerelease: "beta.2")
+      > SemanticVersion(major: 1, minor: 0, patch: 0, prerelease: "beta.10")) == false)
+    #expect(SemanticVersion(major: 1, minor: 0, patch: 0, prerelease: "beta.2")
+      < SemanticVersion(major: 1, minor: 0, patch: 0, prerelease: "beta.10"))
+  }
+
+  @Test func releaseParsingHandlesGitHubPayload() throws {
+    let json = """
+    {
+      "tag_name": "v0.3.0",
+      "body": "## 新增\\n- 应用内更新检查",
+      "html_url": "https://github.com/ber-ners/RiC/releases/tag/v0.3.0",
+      "published_at": "2026-11-20T08:00:00Z",
+      "assets": [
+        {
+          "name": "RiC-0.3.0.dmg",
+          "browser_download_url": "https://example.test/RiC-0.3.0.dmg",
+          "size": 123,
+          "content_type": "application/x-apple-diskimage"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "browser_download_url": "https://example.test/SHA256SUMS.txt",
+          "size": 100
+        },
+        {
+          "name": "source-code.zip",
+          "browser_download_url": null
+        }
+      ]
+    }
+    """
+    let release = try ReleaseParser.parse(Data(json.utf8))
+    #expect(release.tagName == "v0.3.0")
+    #expect(release.version == SemanticVersion(major: 0, minor: 3, patch: 0))
+    #expect(release.notes?.contains("应用内更新检查") == true)
+    #expect(release.htmlURL?.lastPathComponent == "v0.3.0")
+    #expect(release.assets.count == 2)
+    #expect(release.preferredInstallerAsset?.name == "RiC-0.3.0.dmg")
+    #expect(release.checksumsAsset?.name == "SHA256SUMS.txt")
+  }
+
+  @Test func releaseParsingReportsInvalidPayload() {
+    #expect(throws: AppUpdateError.self) {
+      try ReleaseParser.parse(Data(#"{"assets": [], "tag_name": ""}"#.utf8))
+    }
+    #expect(throws: AppUpdateError.self) {
+      try ReleaseParser.parse(Data("not json".utf8))
+    }
+  }
+
+  @Test func sha256VerificationAndChecksumManifest() {
+    let data = Data("RiC installer payload".utf8)
+    let digest = ChecksumVerifier.sha256Hex(data)
+    #expect(digest.count == 64)
+    #expect(ChecksumVerifier.isValidSHA256Hex(digest))
+    #expect(ChecksumVerifier.verify(data, matches: digest.uppercased()))
+    #expect(!ChecksumVerifier.verify(Data("tampered".utf8), matches: digest))
+    #expect(!ChecksumVerifier.isValidSHA256Hex("abc"))
+    #expect(!ChecksumVerifier.isValidSHA256Hex(String(repeating: "z", count: 64)))
+
+    let manifestText = """
+    # release checksums
+    \(digest)  RiC-0.3.0.dmg
+    \(digest.uppercased()) *nested/RiC-0.3.0.zip
+    invalid  broken.dmg
+    """
+    let manifest = SHA256ChecksumManifest.parse(manifestText)
+    #expect(manifest.digest(for: "RiC-0.3.0.dmg") == digest)
+    #expect(manifest.digest(for: "RiC-0.3.0.zip") == digest)
+    #expect(manifest.digest(for: "broken.dmg") == nil)
+
+    #expect(
+      AssetVerification.verify(assetName: "RiC-0.3.0.dmg", data: data, manifest: manifest)
+        == .verified(digest: digest)
+    )
+    #expect(
+      AssetVerification.verify(assetName: "RiC-0.3.0.dmg", data: Data("tampered".utf8), manifest: manifest)
+        == .mismatch(expected: digest, actual: ChecksumVerifier.sha256Hex(Data("tampered".utf8)))
+    )
+    #expect(
+      AssetVerification.verify(assetName: "unknown.dmg", data: data, manifest: manifest)
+        == .checksumUnavailable
+    )
+    #expect(
+      AssetVerification.verify(assetName: "RiC-0.3.0.dmg", data: data, manifest: nil)
+        == .checksumUnavailable
+    )
+  }
+
+  @Test func updateAvailabilityAvoidsStalePrompts() {
+    let installed = SemanticVersion(major: 0, minor: 2, patch: 1)
+    let older = AppRelease(tagName: "v0.2.0")
+    let same = AppRelease(tagName: "v0.2.1")
+    let newer = AppRelease(tagName: "v0.3.0")
+
+    #expect(UpdateAvailability.evaluate(latest: newer, installed: installed) == .updateAvailable(newer))
+    #expect(UpdateAvailability.evaluate(latest: same, installed: installed) == .upToDate)
+    #expect(UpdateAvailability.evaluate(latest: older, installed: installed) == .installedNewer)
+    #expect(UpdateAvailability.evaluate(latest: nil, installed: installed) == .upToDate)
+    #expect(UpdateAvailability.evaluate(latest: AppRelease(tagName: "invalid-tag"), installed: installed) == .upToDate)
+  }
+}
