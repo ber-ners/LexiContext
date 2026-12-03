@@ -4,7 +4,7 @@
 
 | Version | Supported / 是否支持 |
 | --- | --- |
-| v0.2.x (including v0.2.1) | Yes / 是 |
+| v0.2.x (including v0.2.2) | Yes / 是 |
 | v0.1.x and earlier / 更早版本 | No — please upgrade / 否，请升级 |
 
 ## Reporting a vulnerability / 报告漏洞
@@ -38,6 +38,8 @@ Please do not exploit a vulnerability against other users, and do not include re
   **本地存储。** `~/Library/Application Support/LexiContext/` 下的 `Learning.sqlite` 与 `Lexicon.sqlite` **未做静态加密**；能访问你的 macOS 账户或备份的人可以读取它们。如有需要，请启用 FileVault 并妥善设置文件权限。
 - **Release integrity.** Every release is produced by [`.github/workflows/release.yml`](.github/workflows/release.yml) on `macos-26` and ships with `SHA256SUMS.txt`. Verify downloads with `shasum -a 256 -c SHA256SUMS.txt` before opening them.
   **发布完整性。** 每个版本都由 [`release.yml`](.github/workflows/release.yml) 在 `macos-26` 上构建，并附带 `SHA256SUMS.txt`。打开前请用 `shasum -a 256 -c SHA256SUMS.txt` 校验。
+- **Update checks.** RiC never checks for updates automatically on launch or in the background. A check runs only when you press "Check for Updates" in Settings → Version & Update; it reads release metadata from `https://api.github.com/repos/ber-ners/LexiContext/releases/latest` over HTTPS. Downloading an installer is a second explicit action that fetches the `.dmg`/`.zip` and `SHA256SUMS.txt` from the GitHub Releases asset URLs over HTTPS and verifies SHA-256 before saving to Downloads. Neither request carries vocabulary, clipboard, or database content, and there is no telemetry.
+  **更新检查。** RiC 不会在启动或后台自动检查更新。只有在「设置 → 版本与更新」中点击「检查更新」时，才会通过 HTTPS 从 `https://api.github.com/repos/ber-ners/LexiContext/releases/latest` 读取发布信息。下载安装包是第二次显式操作，通过 HTTPS 从 GitHub Releases 资源地址获取 `.dmg`/`.zip` 与 `SHA256SUMS.txt`，校验 SHA-256 后才保存到「下载」文件夹。两个请求都不会携带词库、剪贴板或数据库内容，也没有遥测。
 - **Signing.** When the stable signing secrets (`MACOS_SIGN_P12_BASE64`, `MACOS_SIGN_P12_PASSWORD`) are configured, releases reuse the same Developer ID identity so macOS keeps previously granted Accessibility permission. Without them the workflow emits a `::warning::` and builds ad-hoc; ad-hoc builds may require re-authorizing Accessibility after an update.
   **签名。** 配置稳定签名密钥（`MACOS_SIGN_P12_BASE64`、`MACOS_SIGN_P12_PASSWORD`）后，发布版本复用同一 Developer ID 签名，从而保留已授予的辅助功能权限；未配置时工作流会发出 `::warning::` 并使用 ad-hoc 签名，更新后可能需要重新授权辅助功能。
 - **Third-party components.** RiC derives from Maccy and bundles ECDICT-based lexicons; see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) and [LICENSE](LICENSE).

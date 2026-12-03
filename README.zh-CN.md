@@ -19,7 +19,7 @@
 <br/><sub><i>划词收录 → 本地查词 → FSRS 原句复习</i></sub>
 
 <p align="center">
-  <a href="https://github.com/ber-ners/lexicontext/releases/latest">在 GitHub Releases / 项目官网观看完整演示视频</a>
+  <a href="https://github.com/ber-ners/LexiContext/releases/latest">在 GitHub Releases / 项目官网观看完整演示视频</a>
   · 仓库仅保留轻量截图，避免克隆体积膨胀
 </p>
 
@@ -48,7 +48,7 @@ RiC 是一款本地优先的 macOS 菜单栏英语学习工具。阅读时遇到
 <tr>
 <td width="58%" valign="top">
 
-1. **下载安装或源码构建**：从 [GitHub Releases](https://github.com/ber-ners/lexicontext/releases/latest) 下载最新 `.dmg` / `.zip` 安装包，或在 Xcode 中自行构建运行（参见[从源码构建](#从源码构建)）。Release 附带 `SHA256SUMS.txt`，可在下载目录运行 `shasum -a 256 -c SHA256SUMS.txt` 校验。
+1. **下载安装或源码构建**：从 [GitHub Releases](https://github.com/ber-ners/LexiContext/releases/latest) 下载最新 `.dmg` / `.zip` 安装包，或在 Xcode 中自行构建运行（参见[从源码构建](#从源码构建)）。Release 附带 `SHA256SUMS.txt`，可在下载目录运行 `shasum -a 256 -c SHA256SUMS.txt` 校验。
 2. **安装词库**：点击菜单栏图标或按 `⌘⇧E` 打开学习窗口，进入「词库管理」启用内置 ECDICT 词库或导入自定义词库。
 3. **阅读中捕获**：在其他应用中选中英文并按 `⌘⇧L` 划词收录（需在「系统设置 → 隐私与安全性 → 辅助功能」中授权 RiC）；也可直接按 `⌘C` 复制，符合过滤规则的文本会自动收录。
 4. **查词与复习**：从菜单栏弹窗随时快速查词，在「词汇库」查看释义与原句，或进入「原句复习」练习到期词条。按住 `⌥` 点击菜单栏图标可一键暂停或恢复捕获。

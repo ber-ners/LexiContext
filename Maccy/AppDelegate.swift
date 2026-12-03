@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   func applicationWillFinishLaunching(_ notification: Notification) {
     NSScrollView.suppressAllScrollbarsGlobally()
     SettingsMigrationV2.migrateIfNeeded()
+    setupSettingsShortcut()
 
     #if DEBUG
     if Storage.isPreview {
@@ -154,6 +155,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     openWindowHotKey = GlobalHotKey(name: .openLearningWindow) { [weak self] in
       self?.openMainWindow(section: .vocabulary)
     }
+  }
+
+  /// 纯菜单栏（LSUIElement）应用没有可见主菜单，但仍用标准主菜单项承载 `⌘,`。
+  /// 本地事件监听作为 SwiftUI / AppKit 在后续接管主菜单时的兜底，两者都走同一个幂等入口。
+  private func setupSettingsShortcut() {
+    let mainMenu = NSMenu()
+    let appMenuItem = NSMenuItem()
+    appMenuItem.title = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "RiC"
+    let appMenu = NSMenu()
+    let settingsItem = NSMenuItem(
+      title: NSLocalizedString("Settings…", comment: ""),
+      action: #selector(openSettings(_:)),
+      keyEquivalent: ","
+    )
+    settingsItem.keyEquivalentModifierMask = .command
+    settingsItem.target = self
+    appMenu.addItem(settingsItem)
+    appMenuItem.submenu = appMenu
+    mainMenu.addItem(appMenuItem)
+    NSApp.mainMenu = mainMenu
+
+    NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+      guard event.modifierFlags.contains(.command),
+            event.characters(byApplyingModifiers: []) == "," else { return event }
+      Task { @MainActor in self?.openMainWindow(section: .settings) }
+      return nil
+    }
+  }
+
+  @objc
+  private func openSettings(_ sender: Any?) {
+    openMainWindow(section: .settings)
   }
 
   private func updateStatusItemIcon(isPaused: Bool, highlight: Bool = false) {

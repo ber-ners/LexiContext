@@ -126,6 +126,10 @@ public actor LexiconStore {
     try Self.configureAndMigrate(db: raw)
   }
 
+  /// 记录于 SQLite `PRAGMA user_version` 的词库 schema 版本。
+  /// v1：词库基线 schema，包含 `lexicon_transitions.expected_imported_at`。
+  private static let currentSchemaVersion = 1
+
   private static func configureAndMigrate(db: OpaquePointer?) throws {
     try executeStatic(db: db, sql: "PRAGMA busy_timeout = 5000;")
     try executeStatic(db: db, sql: "PRAGMA journal_mode = WAL;")
@@ -166,9 +170,27 @@ public actor LexiconStore {
     );
     """
     try executeStatic(db: db, sql: schemaSQL)
+
+    // 未版本化的旧库（user_version = 0）可能已经建好两张表并带有
+    // `expected_imported_at` 列；迁移只做幂等的补列，不改写任何行数据，
+    // 随后把库标记为 v1。已标记库（含未来版本）直接跳过，重复打开保持幂等。
+    guard Self.userVersion(db: db) < Self.currentSchemaVersion else { return }
     if !Self.tableHasColumn(db: db, table: "lexicon_transitions", column: "expected_imported_at") {
       try executeStatic(db: db, sql: "ALTER TABLE lexicon_transitions ADD COLUMN expected_imported_at REAL;")
     }
+    try Self.setUserVersion(db: db, Self.currentSchemaVersion)
+  }
+
+  private static func userVersion(db: OpaquePointer?) -> Int {
+    var stmt: OpaquePointer?
+    defer { sqlite3_finalize(stmt) }
+    guard sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &stmt, nil) == SQLITE_OK,
+          sqlite3_step(stmt) == SQLITE_ROW else { return 0 }
+    return Int(sqlite3_column_int64(stmt, 0))
+  }
+
+  private static func setUserVersion(db: OpaquePointer?, _ version: Int) throws {
+    try executeStatic(db: db, sql: "PRAGMA user_version = \(version);")
   }
 
   private static func tableHasColumn(db: OpaquePointer?, table: String, column: String) -> Bool {

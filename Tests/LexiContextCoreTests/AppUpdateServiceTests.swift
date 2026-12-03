@@ -30,7 +30,7 @@ struct AppUpdateServiceTests {
     {
       "tag_name": "v0.3.0",
       "body": "## 新增\\n- 应用内更新检查",
-      "html_url": "https://github.com/ber-ners/RiC/releases/tag/v0.3.0",
+      "html_url": "https://github.com/ber-ners/LexiContext/releases/tag/v0.3.0",
       "published_at": "2026-11-20T08:00:00Z",
       "assets": [
         {

@@ -315,7 +315,7 @@ nonisolated public enum AppUpdateError: Error, LocalizedError, Sendable {
 /// GitHub Releases API 与安装包下载。纯逻辑判断均在上文，便于单元测试脱离网络。
 nonisolated public enum AppUpdateService {
   public static let latestReleaseURL = URL(
-    string: "https://api.github.com/repos/ber-ners/RiC/releases/latest"
+    string: "https://api.github.com/repos/ber-ners/LexiContext/releases/latest"
   )!
 
   public static func fetchLatestRelease(from url: URL = latestReleaseURL) async throws -> AppRelease {

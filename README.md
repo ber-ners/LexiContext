@@ -19,7 +19,7 @@
 <br/><sub><i>Capture in context → look up offline → review with FSRS</i></sub>
 
 <p align="center">
-  <a href="https://github.com/ber-ners/lexicontext/releases/latest">Watch the full video demo on GitHub Releases / the project site</a>
+  <a href="https://github.com/ber-ners/LexiContext/releases/latest">Watch the full video demo on GitHub Releases / the project site</a>
   · lightweight screenshots are kept in-repo so cloning stays small
 </p>
 
@@ -48,7 +48,7 @@ Both apps can read the macOS clipboard. When you copy an English phrase, Maccy c
 <tr>
 <td width="58%" valign="top">
 
-1. **Download or build** — grab the latest `.dmg` / `.zip` from [GitHub Releases](https://github.com/ber-ners/lexicontext/releases/latest), or build RiC from Xcode (see [Build from source](#build-from-source)). Release archives include `SHA256SUMS.txt`; run `shasum -a 256 -c SHA256SUMS.txt` in the download folder to verify them.
+1. **Download or build** — grab the latest `.dmg` / `.zip` from [GitHub Releases](https://github.com/ber-ners/LexiContext/releases/latest), or build RiC from Xcode (see [Build from source](#build-from-source)). Release archives include `SHA256SUMS.txt`; run `shasum -a 256 -c SHA256SUMS.txt` in the download folder to verify them.
 2. **Install a lexicon** — click the menu bar icon or press `⌘⇧E` to open the learning window, go to **Lexicons** (词库管理), and enable a bundled ECDICT lexicon or import your own.
 3. **Capture as you read** — select English text in any app and press `⌘⇧L` (requires **System Settings → Privacy & Security → Accessibility**), or copy with `⌘C` to capture clipboard text matching your filters.
 4. **Look up & review** — open the menu bar popover for instant offline lookup, inspect saved context in **Vocabulary** (词汇库), or practice due cards in **Review** (原句复习). Option-click (`⌥`-click) the menu bar icon to pause or resume capture.

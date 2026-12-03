@@ -1,8 +1,8 @@
 # Privacy Policy / 隐私政策
 
-RiC is a local-first macOS menu bar app. This document describes exactly what data it reads, where it is stored, when it leaves the device, and how to turn each capability off. It applies to the releases built by this repository (v0.2.1 and later). RiC has no account system and no bundled telemetry.
+RiC is a local-first macOS menu bar app. This document describes exactly what data it reads, where it is stored, when it leaves the device, and how to turn each capability off. It applies to the releases built by this repository (v0.2.2 and later). RiC has no account system and no bundled telemetry.
 
-RiC 是一款本地优先的 macOS 菜单栏应用。本文逐项说明它读取哪些数据、存放在哪里、何时会离开本机，以及如何关闭每一项能力。适用于本仓库构建的发布版本（v0.2.1 及以后）。RiC 没有账号体系，也不内置遥测。
+RiC 是一款本地优先的 macOS 菜单栏应用。本文逐项说明它读取哪些数据、存放在哪里、何时会离开本机，以及如何关闭每一项能力。适用于本仓库构建的发布版本（v0.2.2 及以后）。RiC 没有账号体系，也不内置遥测。
 
 ## Data inventory / 数据清单
 
@@ -66,13 +66,15 @@ Backups created from **Settings → Review & Data** (`Learning.sqlite.manual-*`,
 | --- | --- | --- | --- |
 | AI enrichment (Chat Completions POST) / AI 释义请求 | Only when you explicitly request enrichment, or when optional automatic enrichment is enabled for new unmatched captures / 仅在你主动请求释义，或开启可选的自动补充释义后收录了未匹配词条时 | Your configured base URL, default `https://api.deepseek.com` (`/v1/chat/completions`) / 你配置的接口，默认为 `https://api.deepseek.com` | The word/phrase/sentence and available context sentence, the prompt text, model name, and the API key in the `Authorization` header / 词/短语/句子与可用原句、提示词、模型名，以及放在 `Authorization` 头中的 API 密钥 |
 | Connection test / 连通性测试 | Only when you press "Test" in AI settings / 仅在设置中点击「测试」时 | Same configured endpoint / 同一配置接口 | A minimal test request with the same key and endpoint / 使用相同密钥与接口的最小测试请求 |
+| Manual update check / 手动检查更新 | Only when you press "Check for Updates" in Settings → Version & Update / 仅在「设置 → 版本与更新」中点击「检查更新」时 | `https://api.github.com/repos/ber-ners/LexiContext/releases/latest` (HTTPS) | No personal data — a standard GitHub API GET with an `Accept: application/vnd.github+json` header and a `RiC-App` User-Agent / 不含个人数据：标准 GitHub API GET，带 `Accept: application/vnd.github+json` 头与 `RiC-App` User-Agent |
+| Installer & checksum download / 安装包与校验清单下载 | Only when you press "Download & Verify" after a newer release is found / 仅在发现新版本后点击「下载并校验」时 | GitHub Releases asset URLs (`browser_download_url`, HTTPS) / GitHub Releases 资源地址（HTTPS） | None uploaded; the `.dmg`/`.zip` and `SHA256SUMS.txt` are fetched into memory, verified with SHA-256, and the installer is saved to your Downloads folder / 不上传任何内容：将 `.dmg`/`.zip` 与 `SHA256SUMS.txt` 下载到内存并做 SHA-256 校验，通过后把安装包保存到「下载」文件夹 |
 
 - Requests are retried on rate limits, 5xx responses, and transient network failures; nothing else is attached to them.
   请求在限流、5xx 响应或临时网络故障时会重试；不会附加其他信息。
-- **v0.2.1 contains no telemetry, analytics, crash reporting, advertising SDK, or in-app automatic update check.** No request is made on launch or in the background unless you have enabled automatic AI enrichment.
-  **v0.2.1 不包含遥测、分析、崩溃上报、广告 SDK 或应用内自动更新检查。** 除你开启了自动 AI 释义外，启动时或后台不会发起任何网络请求。
-- Downloads and checksum verification happen in your browser / terminal against GitHub Releases (HTTPS), not inside the app. Promotional videos are hosted on the Releases page / project site instead of in the repository.
-  下载安装包与校验发生在浏览器/终端与 GitHub Releases（HTTPS）之间，不在应用内。宣传视频托管在 Releases 页面/项目官网，而非仓库中。
+- **v0.2.2 contains no telemetry, analytics, crash reporting, advertising SDK, or in-app automatic update check.** No request is made on launch or in the background unless you have enabled automatic AI enrichment. The update check runs only when you explicitly press "Check for Updates", and the installer/checksum download only after you press "Download & Verify".
+  **v0.2.2 不包含遥测、分析、崩溃上报、广告 SDK 或应用内自动更新检查。** 除你开启了自动 AI 释义外，启动时或后台不会发起任何网络请求。更新检查仅在你主动点击「检查更新」时运行，安装包与校验清单的下载仅在你点击「下载并校验」后发生。
+- All update-related traffic goes to GitHub over HTTPS: release metadata from `api.github.com` and the installer/checksum from the GitHub Releases asset URLs. Opening the Release page uses your default browser. RiC never uploads your vocabulary, clipboard, or databases as part of an update check; promotional videos are hosted on the Releases page / project site instead of in the repository.
+  所有与更新相关的通信都通过 HTTPS 发往 GitHub：发布元数据来自 `api.github.com`，安装包与校验清单来自 GitHub Releases 资源地址。打开 Release 页面会调用你的默认浏览器。RiC 不会在更新检查中上传词库、剪贴板或数据库内容；宣传视频托管在 Releases 页面/项目官网，而非仓库中。
 
 ## 6. What RiC does not do / RiC 不会做的事
 

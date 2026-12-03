@@ -11,6 +11,17 @@ private func makeTempFile(name: String, content: String) throws -> URL {
   return url
 }
 
+private func sqliteUserVersion(of databaseURL: URL) throws -> Int {
+  var db: OpaquePointer?
+  defer { sqlite3_close(db) }
+  try #require(sqlite3_open(databaseURL.path, &db) == SQLITE_OK)
+  var stmt: OpaquePointer?
+  defer { sqlite3_finalize(stmt) }
+  try #require(sqlite3_prepare_v2(db, "PRAGMA user_version;", -1, &stmt, nil) == SQLITE_OK)
+  try #require(sqlite3_step(stmt) == SQLITE_ROW)
+  return Int(sqlite3_column_int64(stmt, 0))
+}
+
 @Suite("Lexicon Tests")
 struct LexiconTests {
   @Test func failedImportDoesNotLeavePartialRowsOrDeleteAnExistingSource() async throws {
@@ -267,6 +278,95 @@ struct LexiconTests {
     #expect(summary.importedCount == 200)
     #expect(try await store.entryCount(forSourceId: sourceId) == 200)
     #expect(try await store.findExact(normalizedWord: "word199", sourceId: sourceId) != nil)
+  }
+
+  @Test("fresh lexicon database is stamped schema version 1")
+  func freshDatabaseStartsAtSchemaVersionOne() async throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let databaseURL = directory.appending(path: "Lexicon.sqlite")
+
+    _ = try LexiconStore(databaseURL: databaseURL)
+
+    #expect(try sqliteUserVersion(of: databaseURL) == 1)
+  }
+
+  @Test("unversioned v0 database migrates to version 1 without data loss")
+  func unversionedDatabaseMigratesWithoutDataLoss() async throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let databaseURL = directory.appending(path: "Lexicon.sqlite")
+    let sourceID = UUID(uuidString: "0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0")!
+
+    // 模拟历史未版本化库：两张表与 `expected_imported_at` 列都已存在，并含一行数据。
+    do {
+      var db: OpaquePointer?
+      defer { sqlite3_close(db) }
+      try #require(sqlite3_open(databaseURL.path, &db) == SQLITE_OK)
+      let legacySQL = """
+      CREATE TABLE lexicon_entries (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        source_id TEXT NOT NULL,
+        word TEXT NOT NULL,
+        normalized_word TEXT NOT NULL,
+        lemma TEXT,
+        phonetic TEXT,
+        pos TEXT,
+        meaning TEXT,
+        tags TEXT,
+        example TEXT
+      );
+      CREATE TABLE lexicon_transitions (
+        source_id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        backup_id TEXT NOT NULL,
+        staged_id TEXT,
+        phase TEXT NOT NULL,
+        expected_count INTEGER NOT NULL DEFAULT 0,
+        expected_imported_at REAL,
+        created_at REAL NOT NULL
+      );
+      INSERT INTO lexicon_entries (source_id, word, normalized_word, meaning)
+        VALUES ('0F1E2D3C-4B5A-6978-8796-A5B4C3D2E1F0', 'legacy', 'legacy', 'legacy meaning');
+      PRAGMA user_version = 0;
+      """
+      try #require(sqlite3_exec(db, legacySQL, nil, nil, nil) == SQLITE_OK)
+    }
+    #expect(try sqliteUserVersion(of: databaseURL) == 0)
+
+    let store = try LexiconStore(databaseURL: databaseURL)
+
+    #expect(try sqliteUserVersion(of: databaseURL) == 1)
+    #expect(try await store.entryCount(forSourceId: sourceID) == 1)
+    let entry = try await store.findExact(normalizedWord: "legacy", sourceId: sourceID)
+    #expect(entry?.meaning == "legacy meaning")
+    #expect(entry?.word == "legacy")
+  }
+
+  @Test("reopening a migrated database stays at version 1 with data intact")
+  func reopeningMigratedDatabaseIsClean() async throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let databaseURL = directory.appending(path: "Lexicon.sqlite")
+    let sourceID = UUID()
+
+    do {
+      let store = try LexiconStore(databaseURL: databaseURL)
+      try await store.insertBatch([
+        LexiconEntry(sourceId: sourceID, word: "reopen", normalizedWord: "reopen")
+      ])
+      #expect(try sqliteUserVersion(of: databaseURL) == 1)
+    }
+
+    do {
+      let reopened = try LexiconStore(databaseURL: databaseURL)
+      #expect(try sqliteUserVersion(of: databaseURL) == 1)
+      #expect(try await reopened.entryCount(forSourceId: sourceID) == 1)
+      #expect(try await reopened.findExact(normalizedWord: "reopen", sourceId: sourceID) != nil)
+    }
   }
 
   // MARK: - 2. Capture Filter Pipeline, Window Offset Extraction & Deduplication Tests

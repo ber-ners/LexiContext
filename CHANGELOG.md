@@ -6,6 +6,22 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Standard macOS `⌘,` shortcut to open the main window directly on the Settings section (or switch to Settings when already open), wired through a hidden main-menu item plus a local key monitor for the `LSUIElement` menu-bar app.
+  新增标准 macOS `⌘,` 快捷键，可直接打开主窗口的「偏好设置」页（已打开时切换到该页）；通过隐藏主菜单项与本地按键监听兼容纯菜单栏应用。
+- `AGENTS.md` documenting RiC's non-negotiable identity / storage / SwiftData schema / Xcode-project-membership boundaries and the required verification commands for AI coding agents.
+  新增 `AGENTS.md`，记录 RiC 的标识、存储、SwiftData schema、工程文件成员关系等不可逾越的边界及必跑验证命令。
+
+### Changed
+
+- Unified every GitHub repository link on the canonical `ber-ners/LexiContext` slug (in-app update API, both READMEs, launch posts, and the release-payload test fixture).
+  统一所有 GitHub 仓库链接为规范名称 `ber-ners/LexiContext`（应用内更新 API、两份 README、发布文案与测试夹具）。
+- `PRIVACY.md` and `SECURITY.md` now document the user-triggered update check and installer/checksum download against `api.github.com` and GitHub Releases over HTTPS, move version references to v0.2.2, and reiterate that RiC performs no automatic update check on launch and sends no telemetry.
+  `PRIVACY.md` 与 `SECURITY.md` 补充用户主动触发的更新检查及安装包/校验清单下载（HTTPS 访问 `api.github.com` 与 GitHub Releases），版本引用更新为 v0.2.2，并再次明确 RiC 不在启动时自动检查更新、也不发送遥测。
+- `LexiconStore` now stamps SQLite `PRAGMA user_version` (starting at 1) and migrates legacy unversioned databases idempotently without rewriting existing rows.
+  `LexiconStore` 写入 SQLite `PRAGMA user_version`（从 1 开始），幂等迁移历史未版本化数据库且不改写既有数据。
+
 ## [v0.2.2] — 2026-12-03
 
 ### Added
