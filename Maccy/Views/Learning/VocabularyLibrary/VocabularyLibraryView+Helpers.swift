@@ -30,9 +30,8 @@ extension VocabularyLibraryView {
       .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .identity))
     } else {
       ContentUnavailableView(
-        NSLocalizedString("Select a word to see its definition and original sentence", comment: ""),
-        systemImage: "text.book.closed",
-        description: Text("Click an entry on the left to read its definition, hear US/UK pronunciation, or press ⌘N to quickly collect a new word.")
+        NSLocalizedString("Select a word", comment: ""),
+        systemImage: "text.book.closed"
       )
     }
   }

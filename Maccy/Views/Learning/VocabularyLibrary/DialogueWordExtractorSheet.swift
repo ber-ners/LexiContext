@@ -58,9 +58,6 @@ struct DialogueWordExtractorSheet: View {
         VStack(alignment: .leading, spacing: 3) {
           Text("Dialogue / Text Word Breakdown")
             .font(.headline)
-          Text("Automatically extracts key words from English dialogues or paragraphs (filtering function words and speaker labels), with definitions and original sentences for each.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         Spacer()
         Button("Paste from Clipboard") {
@@ -98,7 +95,7 @@ struct DialogueWordExtractorSheet: View {
           )
           .overlay(alignment: .topLeading) {
             if dialogueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-              Text("Paste an English conversation, chat log, article paragraph or subtitle, e.g.:\nAlice: How did the negotiation go?\nBob: We reached a compromise after an intense discussion.")
+              Text("Paste an English dialogue, e.g.:\nAlice: How did the negotiation go?\nBob: We reached a compromise.")
                 .font(.callout)
                 .foregroundStyle(.tertiary)
                 .padding(.horizontal, 13)
@@ -137,7 +134,7 @@ struct DialogueWordExtractorSheet: View {
             .controlSize(.small)
             .disabled(isAnalyzingAI || dialogueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           } else {
-            Text("Configure a DeepSeek API key to enable AI word-by-word breakdown")
+            Text("Configure a DeepSeek API key for AI breakdown")
               .font(.caption2)
               .foregroundStyle(.tertiary)
           }
@@ -155,15 +152,14 @@ struct DialogueWordExtractorSheet: View {
       Group {
         if dialogueText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
           ContentUnavailableView(
-            NSLocalizedString("Paste an English dialogue to extract words automatically", comment: ""),
-            systemImage: "text.word.spacing",
-            description: Text("It does not translate the dialogue word for word; instead it extracts each key word and shows its pronunciation, part of speech, contextual definition and original sentence.")
+            NSLocalizedString("Paste an English dialogue", comment: ""),
+            systemImage: "text.word.spacing"
           )
         } else if isExtractingLocal && items.isEmpty {
           HStack(spacing: 8) {
             ProgressView()
               .controlSize(.small)
-            Text("Identifying content words and searching local lexicons and the system dictionary…")
+            Text("Extracting words…")
               .font(.caption)
               .foregroundStyle(.secondary)
           }
@@ -171,8 +167,7 @@ struct DialogueWordExtractorSheet: View {
         } else if items.isEmpty {
           ContentUnavailableView(
             NSLocalizedString("No English content words extracted", comment: ""),
-            systemImage: "doc.text.magnifyingglass",
-            description: Text("Make sure the text contains English words worth learning.")
+            systemImage: "doc.text.magnifyingglass"
           )
         } else {
           List(items) { item in
@@ -226,7 +221,7 @@ struct DialogueWordExtractorSheet: View {
                     .foregroundStyle(.primary.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
                 } else {
-                  Text("Not in the local lexicon yet. Click “AI Word-by-Word Breakdown” above to generate a contextual explanation")
+                  Text("Not in the local lexicon")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                 }

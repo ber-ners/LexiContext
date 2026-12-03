@@ -84,6 +84,7 @@
 "A protective pre-restore snapshot of the current database will be created, then verified and safely replaced with “%@” at the next launch. Continue?" = "恢复前系统会自动为当前数据库创建一份保护快照（pre-restore），并在下次启动应用时验证并用「%@」安全替换。确认继续？";
 "AI Analysis" = "AI 解析";
 "AI Definition" = "AI 释义";
+"AI Definitions for Unmatched Words" = "未匹配词的 AI 释义";
 "AI Fill-In (%@)" = "AI 补全 (%@)";
 "AI Fill-In" = "AI 补全";
 "AI Practice Sentence" = "AI 练习例句";
@@ -99,6 +100,7 @@
 "About %@ words" = "约 %@ 词";
 "Accessibility Permission Required" = "需要辅助功能权限";
 "Accessibility permission is not granted, so global selection capture cannot read selections in other apps." = "未授予辅助功能权限，全局划词捕获无法读取其他应用选区。";
+"Accessibility permission is required to read selections in other apps." = "需要辅助功能权限才能读取其他应用中的选中文本。";
 "Action Buttons" = "操作按钮";
 "Actions" = "操作";
 "Active Indexed Entries" = "生效索引词条";
@@ -108,12 +110,14 @@
 "Add Original Sentence" = "添加原句";
 "Add Rule" = "添加规则";
 "Add UTI Identifier (e.g. com.example.secret)" = "添加 UTI 标识（如 com.example.secret）";
+"Add a sentence…" = "添加例句…";
 "Add from Running Apps" = "从运行中应用添加";
 "Add to Vocabulary" = "加入词汇库";
 "Add" = "添加";
 "Added" = "已加入";
 "Adopt as Core Definition" = "采纳为核心释义";
 "Advanced Options" = "高级选项";
+"Advanced Settings" = "高级设置";
 "After choosing a wordbook, new words are picked from it each day." = "选定词书后，这里每天会从书里挑出优先学习的新词。";
 "Again" = "忘记";
 "All Capture Paused" = "全部捕获已暂停";
@@ -121,6 +125,8 @@
 "All History" = "全部历史";
 "All Participate in Auto-Matching" = "全部参与自动匹配";
 "All apps are allowed by default; apps added to the list below (e.g. Terminal, code editors) are excluded." = "默认允许所有应用捕获；添加到下方列表的应用（如终端、代码编辑器）将被排除。";
+"All enabled" = "全部已启用";
+"All matched" = "全部已匹配";
 "All new words for today learned" = "今日新词已学完";
 "All new words have matched definitions" = "全部生词已匹配释义";
 "All unmatched phrases in the current scope have been sorted out." = "当前范围内的未匹配短语均已整理完毕。";
@@ -128,10 +134,12 @@
 "All-Caps Constant" = "全大写常量";
 "Allow Collection · %@" = "允许收录 · %@";
 "Allow RiC (Recall in Context) in System Settings → Privacy & Security → Accessibility to enable quiet global selection capture." = "请在「系统设置 → 隐私与安全性 → 辅助功能」中允许 RiC（Recall in Context），以启用全局静默划词捕获。";
+"Allowlist is empty — no app will be captured." = "白名单为空，不会捕获任何应用。";
 "Allowlist · %@ apps" = "白名单 · %@ 个应用";
 "Allowlist · Only Listed Apps" = "白名单 · 仅允许指定应用";
 "Alphabetical (A–Z)" = "按字母 A–Z";
 "Analyzing…" = "解析中…";
+"Anki TSV (Tab-Separated, Ready to Import)" = "Anki TSV（制表符分隔，可直接导入）";
 "App Scope" = "应用范围";
 "Appearance & Interface" = "外观与界面";
 "Appearance Theme" = "界面主题";
@@ -183,6 +191,7 @@
 "Cancel" = "取消";
 "Cancelled import of “%@”." = "已取消导入「%@」。";
 "Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review & Data tab." = "超出每日上限的候选词会保留在待学习队列中，不会丢失。到期复习上限请在「复习与数据」页独立配置。";
+"Candidate words, definitions, yesterday's captures, sentence excerpts and source app names only — no local database files or private information." = "仅发送候选词、释义、昨日捕获、句子片段和来源应用名称——不包含本地数据库文件或隐私信息。";
 "Capture Filter Pipeline Diagnostics" = "捕获过滤管线诊断";
 "Capture Mode" = "捕获方式";
 "Capture Paused" = "捕获已暂停";
@@ -192,6 +201,7 @@
 "Capture Sound" = "捕获提示音";
 "Capture Success Notifications" = "捕获成功通知";
 "Capture mode, smart collection rules, app allow/block lists and content filtering" = "捕获方式、智能收录规则、应用黑白名单与内容过滤";
+"Capture paused" = "捕获已暂停";
 "Capture" = "捕获";
 "Captured Today" = "今日捕获";
 "Captured entries go to the vocabulary library and learning queue first; they are not automatically added to today's tasks and do not consume the daily new-word quota." = "捕获词条会先进入词汇库与待学习队列，不等于自动进入今日学习任务，也不会直接消耗每日新词额度。";
@@ -245,6 +255,7 @@
 "Computer & Programming English (Computer English)" = "计算机与编程英语 (计算机英语)";
 "Computer English" = "计算机英语";
 "Configure CSV/TSV Column Mapping: %@" = "配置 CSV/TSV 列映射：%@";
+"Configure a DeepSeek API key for AI breakdown" = "配置 DeepSeek API Key 以启用 AI 逐词解析";
 "Configure a DeepSeek API key to enable AI word-by-word breakdown" = "配置 DeepSeek API Key 后可用 AI 逐词精讲";
 "Confirm Restore" = "确认恢复";
 "Connected — DeepSeek AI is available" = "连接成功，DeepSeek AI 当前可用";
@@ -255,6 +266,7 @@
 "Contextual Example" = "语境例句";
 "Contextual Examples (%@)" = "语境例句 (%@)";
 "Continue" = "继续";
+"Continues tomorrow" = "明日继续";
 "Controls how captured words, phrases and sentences enter the vocabulary, avoiding a flood of meaningless entries from a single copy." = "控制捕获到的单词、短语与句子如何进入词汇库，避免一次复制产生大量无意义词条。";
 "Controls the lightweight feedback shown after a capture completes." = "控制捕获完成后的轻量提示方式。";
 "Copy Entry & Primary Example" = "复制词条与主例句";
@@ -274,8 +286,10 @@
 "Customize workbench colors and information density; changes apply to the main window immediately." = "自定义工作台配色与页面信息密度，修改后立即应用到主窗口。";
 "Daily Due Review Limit" = "每日到期复习上限";
 "Daily First-Learn Limit (Vocabulary Words)" = "每日首次学习上限（词汇库新词）";
+"Daily First-Learn Limit" = "每日初学上限";
 "Daily Limit: %@ words" = "每日上限 %@ 词";
 "Daily New Word Limit (Wordbook Study)" = "每日新词上限（词书学习）";
+"Daily New Word Limit" = "每日新词上限";
 "Daily Review" = "日常复习";
 "Daily Study Time Goal" = "每日学习时长目标";
 "Daily Wordbook" = "每日词书";
@@ -287,6 +301,7 @@
 "DeepSeek API Key 无效或已过期（HTTP 401）。" = "DeepSeek API Key 无效或已过期（HTTP 401）。";
 "DeepSeek API key is invalid or has expired (HTTP 401)." = "DeepSeek API Key 无效或已过期（HTTP 401）。";
 "DeepSeek Configured" = "DeepSeek 已配置";
+"DeepSeek Ready" = "DeepSeek 已就绪";
 "DeepSeek account balance is insufficient (HTTP 402)." = "DeepSeek 账户余额不足（HTTP 402）。";
 "DeepSeek hit its output length limit. Shorten the input or switch models and try again." = "DeepSeek 的回复达到输出长度上限，请缩短输入或切换模型后重试。";
 "DeepSeek ranks candidates using reading context (falls back to on-device rules when unavailable)" = "由 DeepSeek 结合阅读语境进行综合精排（不可用时自动回退本机规则）";
@@ -334,9 +349,11 @@
 "Duration" = "时长";
 "Easy" = "简单";
 "Edit" = "编辑";
+"Empty" = "空";
 "Enable Local Dictionary Definitions" = "启用本地词典释义";
 "Enable Local Lexicon" = "启用本地词库";
 "Enable a lexicon to fill in definitions with one tap" = "启用词库后可一键补全";
+"Enable a lexicon to fill in definitions" = "启用词库以补全释义";
 "Enabled Lexicons" = "已启用词库";
 "End of Queue" = "当前队列结束";
 "Enter any text to test (e.g. https://example.com, PROJ-1024 or serendipity)" = "输入任意文本测试（如 https://example.com、PROJ-1024 或 serendipity）";
@@ -351,16 +368,20 @@
 "Export Format" = "导出格式";
 "Export Lexicon & Learning History" = "导出词库与学习记录";
 "Export all entries, definitions, original sentence context and FSRS progress to a local file" = "导出所有词条、释义、原句语境与 FSRS 复习进度到本地文件";
+"Export entries, definitions, original sentence context and FSRS progress; Anki TSV imports directly into Anki and Markdown groups review notes by lexicon" = "导出词条、释义、原句语境与 FSRS 复习进度；Anki TSV 可直接导入 Anki，Markdown 为按词库分组的复习笔记";
 "Export failed: %@" = "导出失败：%@";
 "Exported %@ lexicon entries and study records." = "已导出 %@ 条词库与学习记录。";
 "Export…" = "导出…";
 "Extract & Collect" = "拆词收录";
+"Extract Content Words from Phrases" = "从短语中提取实词";
 "Extract Words & Explain" = "提取单词并解释";
 "Extract Words from Phrase" = "从短语提取单词";
 "Extract Words…" = "提取单词…";
+"Extract individual words from the passage." = "从段落中提取单词。";
 "Extract individual words with explanations rather than storing or translating the whole passage." = "建议拆出单词并逐词解释，而非整段直接入库或直译。";
 "Extracted %@ words from phrase: %@%@" = "已从短语提取 %@ 词: %@%@";
 "Extracting keywords and looking up local/AI definitions…" = "正在提取关键词并检索本地/AI 释义…";
+"Extracting words…" = "正在提取单词…";
 "FSRS review scheduling, in-app study timer, local backups and data export" = "FSRS 复习计划、应用内学习计时、本地备份与数据导出";
 "Failed to Save Data" = "数据保存失败";
 "Failed to schedule restore: %@" = "预约恢复失败：%@";
@@ -411,6 +432,7 @@
 "Global selection capture is off. Enable it in Settings → Capture." = "全局划词捕获已关闭，可在「设置 → 捕获」中开启";
 "Global selection capture reads the current selection and its sentence via macOS Accessibility (falling back to a seamless clipboard snapshot when the app does not support it). Clipboard monitoring passively watches English text you copy with ⌘C and does not require a shortcut." = "全局划词捕获通过 macOS 辅助功能读取当前选中文本及所在原句（若应用不支持则自动采用无痕剪贴板快照回退）；剪贴板监听则被动监听你日常 ⌘C 复制的纯英文文本，不依赖主动按快捷键。";
 "Go to Lexicon Management" = "去词库管理";
+"Goal: %@ min" = "目标：%@ 分钟";
 "Goal: %@ minutes (adjust on the Learn tab)" = "目标 %@ 分钟（可在「学习」页调整）";
 "Good" = "记得";
 "Grant Access" = "前往授权";
@@ -435,6 +457,7 @@
 "Includes the learning database (Learning.sqlite) and lexicon index (Lexicon.sqlite)" = "包含学习业务库（Learning.sqlite）与词库索引（Lexicon.sqlite）";
 "Indexing “%@”…" = "正在索引「%@」…";
 "Install or import a wordbook first, then click “Set as Wordbook” to begin." = "先安装或导入词书，再点「设为词书」开始。";
+"Install or import a wordbook to begin." = "安装或导入词库后开始。";
 "Install “%@”" = "安装「%@」";
 "Installed and enabled “%@”; indexed %@ words%@." = "已安装并启用「%@」，共索引 %@ 词%@。";
 "Instant Offline Lookup" = "离线即时检索";
@@ -449,6 +472,7 @@
 "Keep Original Sentence Context" = "保留原句语境";
 "Keep in the queue and continue tomorrow or after the limit is raised" = "保留在队列中，次日或提额后继续";
 "Last Backup Time" = "上次备份时间";
+"Last Backup" = "最近备份";
 "Last Captured" = "最近捕获时间";
 "Launch at Login" = "登录时自动启动";
 "Learn New Words" = "开始学习新词";
@@ -467,6 +491,7 @@
 "Local Data & Backups" = "本地数据与备份";
 "Local Database Size" = "本地数据库占用";
 "Local Dictionary Only (AI Not Configured)" = "仅本地词典（AI 未配置）";
+"Local Dictionary Only" = "仅本地词典";
 "Local Lexicon" = "本地词库";
 "Log Time Manually" = "补录时长";
 "Look Up & Add to Vocabulary" = "查词并收录到词汇库";
@@ -486,6 +511,7 @@
 "Manually Added Words" = "手动添加的词";
 "Many" = "多";
 "Mark as Mastered" = "标记已掌握";
+"Markdown (Review Notes Grouped by Lexicon)" = "Markdown（按词库分组的复习笔记）";
 "Markdown / HTML Tags" = "Markdown / HTML 标签";
 "Mastered" = "已掌握";
 "Match / Switch Lexicon…" = "匹配 / 切换词库…";
@@ -535,10 +561,12 @@
 "No apps added to the allow list" = "尚未添加允许捕获的应用";
 "No backup created yet" = "尚未创建备份";
 "No backup files yet. Click “Back Up Now” to create the first integrity-verified, restorable backup." = "暂无备份文件，点击「立即备份」即可生成第一份经过完整性校验的可恢复备份。";
+"No backups yet." = "暂无备份。";
 "No custom regex rules yet. Enter one below to add it." = "暂无自定义正则规则，可在下方输入并添加。";
 "No deferred entries right now" = "当前无积压顺延词条";
 "No definition yet" = "暂无释义";
 "No definition yet. Click “Edit” at the top right to add one." = "暂无释义，点击右上角「编辑」补充。";
+"No definition yet." = "暂无释义。";
 "No excluded apps; capture is allowed in all apps" = "暂无排除的应用，所有应用均允许捕获";
 "No extractable English content words detected" = "未识别到可提取的英文实词";
 "No extractable English words detected" = "未检测到可提取的英文单词";
@@ -549,7 +577,10 @@
 "No local lexicon is enabled; words can be collected directly." = "当前未启用本地词库，可以直接收录。";
 "No local lexicon match; the word can be collected directly." = "本地词库暂无匹配，可以直接收录。";
 "No local study database file found." = "尚未找到本地学习数据库文件。";
+"No match — collect directly" = "无匹配，可直接收录";
 "No original sentence captured yet. Click “+ Add Sentence” at the top right to record one manually." = "暂无捕获原句，可点击右上角「+ 补充原句」手动记录。";
+"No original sentence captured" = "尚未捕获原句";
+"No rules yet." = "暂无规则。";
 "No running apps available to add" = "当前没有可添加的运行中应用";
 "No selected English text detected" = "未检测到选中的英文文本";
 "No study records for this period" = "该时段暂无学习记录";
@@ -559,17 +590,21 @@
 "No wordbook installed. Enable or import one in Lexicon Management first." = "尚未安装词书，请先前往「词库管理」启用或导入词书";
 "No words due for review right now" = "现在没有待复习的词";
 "Non-English Text" = "非英文文本";
+"None" = "无";
 "Not Authorized" = "未授权";
 "Not Installed" = "未安装";
 "Not authorized; active selection capture and original-sentence extraction in some apps will be limited" = "未授权，主动划词捕获与部分应用的原句提取将受限";
 "Not in the local lexicon yet. Click “AI Word-by-Word Breakdown” above to generate a contextual explanation" = "本地词库未收录，可点击上方「AI 逐词精讲」生成语境解释";
 "Not in the local lexicon yet. Click “AI Word-by-Word Breakdown” at the top right for a contextual definition" = "本地词库暂未收录，可点击右上角「AI 逐词精讲」获取语境释义";
+"Not in the local lexicon" = "本地词库中未收录";
 "Not reviewed yet" = "尚未复习";
+"Nothing captured yet" = "暂无捕获";
 "Nothing captured yet. Copy an English word to collect it." = "暂无捕获。复制英文单词即可收录。";
 "Nothing captured; quiet capture is paused." = "暂无捕获，静默捕获已暂停。";
 "Notifications & Feedback" = "通知与反馈";
 "Numbers or Punctuation Only" = "纯数字或标点符号";
 "Offline Translation" = "离线翻译";
+"Offline lookup ready" = "可离线查词";
 "On a lexicon miss, the macOS system dictionary and local phrase breakdown are used as offline fallbacks (no network required)" = "词库未命中时，自动调用 macOS 系统词典与本地短语拆词兜底（纯离线、无需网络）";
 "One-Cleanup (%@ items → %@ words, %@ matched)" = "一键整理 (%@ 条 → %@ 词，%@ 命中)";
 "One-Tap Bind" = "一键绑定";
@@ -588,6 +623,7 @@
 "Original Wordbook Order" = "按词书原顺序";
 "Originally due %@" = "原定 %@ 复习";
 "Over Limit — Due" = "超出上限待复习";
+"Over Limit" = "超出上限";
 "Overall Activity" = "综合活跃";
 "Oxford 3000 Core (Oxford 3000)" = "牛津 3000 核心 (Oxford 3000)";
 "Part of Speech Column" = "词性列";
@@ -595,9 +631,12 @@
 "Past Year" = "近一年";
 "Paste an English conversation, chat log, article paragraph or subtitle, e.g.:\nAlice: How did the negotiation go?\nBob: We reached a compromise after an intense discussion." = "粘贴一段英文对话、聊天记录、文章段落或字幕，例如：\nAlice: How did the negotiation go?\nBob: We reached a compromise after an intense discussion.";
 "Paste an English dialogue to extract words automatically" = "粘贴英文对话即可自动提取单词";
+"Paste an English dialogue" = "粘贴英文对话";
+"Paste an English dialogue, e.g.:\\nAlice: How did the negotiation go?\\nBob: We reached a compromise." = "粘贴英文对话，例如：\\nAlice: How did the negotiation go?\\nBob: We reached a compromise.";
 "Paste from Clipboard" = "从剪贴板粘贴";
 "Paste or enter a sentence containing this word…" = "粘贴或输入包含该词的原句…";
 "Paste sample text to see real filter pipeline output (lemmatization / POS / skip reasons)" = "粘贴样本文本查看真实过滤管线输出（词形还原 / 词性 / 跳过原因）";
+"Paste sample text to test" = "粘贴样本文本测试";
 "Pause All Capture" = "暂停全部捕获";
 "Pause Quiet Capture" = "暂停静默捕获";
 "Pause When Idle" = "待机暂停";
@@ -644,6 +683,7 @@
 "Read Sentence" = "读句子";
 "Reading Relevance" = "阅读关联度";
 "Ready to review now" = "可立即开始复习";
+"Ready" = "就绪";
 "Reason code: %@" = "原因代码：%@";
 "Recent Activity" = "近期记录";
 "Recent Captures" = "最近捕获";
@@ -677,10 +717,12 @@
 "Review Due Words" = "开始复习到期词";
 "Review Only" = "仅复习";
 "Review Plan" = "复习计划";
+"Review Queue" = "待复习队列";
 "Review in %@" = "%@后复习";
 "Review" = "复习";
 "Reviewing" = "复习中";
 "Reviews Completed Today" = "今日已完成复习";
+"Reviews Today" = "今日复习";
 "RiC – Silent English Learning Assistant" = "RiC 静默英语学习助手";
 "Rule Note (Optional)" = "规则备注（可选）";
 "S %.1f → %.1f days" = "S %.1f → %.1f 天";
@@ -701,9 +743,12 @@
 "Search today's words, definitions or sentences…" = "搜索当日词汇、释义或原句…";
 "Searching local lexicon candidates and offline breakdown…" = "正在检索本地词库候选与离线拆解…";
 "Searching local lexicons…" = "正在检索本地词库…";
+"Searching local lexicon…" = "正在搜索本地词库…";
 "Select All (%@)" = "全选 (%@)";
 "Select All" = "全选";
 "Select a word to see its definition and original sentence" = "选择一个单词查看释义与原句";
+"Select a word" = "选择一个单词";
+"Select text and press ⌘⇧L to collect." = "选中文本后按 ⌘⇧L 收录。";
 "Selected date: %@" = "选择日期：%@";
 "Selects words entirely on this Mac using the priority order above and reading context; no network access." = "完全在本机按上方优先级顺序结合阅读语境选词，不访问网络。";
 "Send a light macOS notification after quietly collecting a word or appending a sentence" = "静默收录新词或追加原句后，发送轻量 macOS 系统通知";
@@ -712,6 +757,7 @@
 "Sentence or dialogue detected (%@ core words can be extracted)" = "检测到句子或对话（可提取 %@ 个核心单词）";
 "Sentence" = "句子";
 "Sentence: %@" = "原句：%@";
+"Set a wordbook to supply daily new words." = "设置词库以提供每日新词。";
 "Set as Daily Wordbook" = "设为每日词书";
 "Set as Primary Example" = "设为主例句";
 "Set as Wordbook" = "设为词书";
@@ -797,6 +843,7 @@
 "Terminal Command" = "终端命令";
 "Test Connection" = "测试连接";
 "Test Filter Rules Live" = "实时测试过滤规则";
+"Test Rules" = "测试规则";
 "Testing connection…" = "正在测试连接…";
 "Text Is Empty or Too Short" = "文本为空或过短";
 "The allowlist is empty, so no app is captured. Add your reading apps or switch to blocklist mode." = "白名单列表为空，当前不会从任何应用捕获。请添加常用阅读应用，或切换为黑名单模式。";
@@ -829,6 +876,7 @@
 "Too many DeepSeek requests. Please retry later (HTTP 429)." = "DeepSeek 请求过于频繁，请稍后重试（HTTP 429）。";
 "Total Encounters" = "累计遇到";
 "Total Words" = "总词汇";
+"Track Study Time" = "记录学习时长";
 "Translating…" = "翻译中…";
 "Trigger with the shortcut after selecting text; the full original sentence is extracted first without touching the clipboard" = "选中文本后按快捷键触发，优先提取所在完整原句（不污染剪贴板）";
 "Try clearing the search term or changing the status filter." = "尝试清空搜索关键词或切换状态筛选。";
@@ -914,6 +962,7 @@
 "Yesterday's Topic" = "昨日主题";
 "Yesterday's Words" = "昨日词";
 "Yesterday's copy topic: %@" = "昨日复制主题：%@";
+"You can still add it to your vocabulary." = "仍可将其添加到词汇库。";
 "You can still click “Add to Vocabulary” at the bottom right. Definitions can be filled in or a lexicon bound later." = "仍可直接点击右下角「加入词汇库」，后续可手动补充释义或绑定词库。";
 "You just chose “Again”" = "刚才选了「忘记」";
 "Zhongkao English Core (Zhongkao)" = "中考英语核心 (中考)";
@@ -989,7 +1038,3 @@
 "通用" = "通用";
 "阅读关联度" = "阅读关联度";
 "高强度" = "高强度";
-
-"Anki TSV (Tab-Separated, Ready to Import)" = "Anki TSV（制表符分隔，可直接导入）";
-"Markdown (Review Notes Grouped by Lexicon)" = "Markdown（按词库分组的复习笔记）";
-"Export entries, definitions, original sentence context and FSRS progress; Anki TSV imports directly into Anki and Markdown groups review notes by lexicon" = "导出词条、释义、原句语境与 FSRS 复习进度；Anki TSV 可直接导入 Anki，Markdown 为按词库分组的复习笔记";

@@ -161,6 +161,245 @@ nonisolated private struct StreamingCSVParser {
   }
 }
 
+/// 增量读取 JSON 根数组/根对象的顶层元素：滚动缓冲只保留当前元素及一小段预读数据，
+/// 避免把整份 JSON 文件、`[[String: Any]]` 对象图和完整词条数组同时放在内存里。
+nonisolated private struct StreamingJSONElementReader {
+  enum Element {
+    case object(Data)
+    case keyValue(key: String, value: Data)
+  }
+
+  private enum State {
+    case root
+    case betweenElements
+    case key
+    case colon
+    case value
+  }
+
+  private let handle: FileHandle
+  private let chunkSize: Int
+  private var buffer = Data()
+  private var cursor = 0
+  private var scanIndex = 0
+  private var state: State = .root
+  private var isArrayRoot = false
+  private var elementStart = 0
+  private var depth = 0
+  private var inString = false
+  private var escaped = false
+  private var pendingKey: String?
+  private var exhausted = false
+  private var consumedOffset = 0
+
+  var readOffset: Int { consumedOffset + cursor }
+
+  init(handle: FileHandle, chunkSize: Int) {
+    self.handle = handle
+    self.chunkSize = max(8_192, chunkSize)
+  }
+
+  mutating func next() throws -> Element? {
+    while true {
+      switch state {
+      case .root:
+        try ensureBytes(at: cursor)
+        while cursor < buffer.count, isWhitespace(buffer[cursor]) { cursor += 1 }
+        if cursor + 2 < buffer.count, buffer[cursor] == 0xEF, buffer[cursor + 1] == 0xBB, buffer[cursor + 2] == 0xBF {
+          cursor += 3
+          continue
+        }
+        guard cursor < buffer.count else {
+          if exhausted { throw LexiconImportError.invalidJSONStructure }
+          continue
+        }
+        switch buffer[cursor] {
+        case 0x5B: // '['
+          isArrayRoot = true
+          cursor += 1
+          state = .betweenElements
+        case 0x7B: // '{'
+          isArrayRoot = false
+          cursor += 1
+          state = .betweenElements
+        default:
+          throw LexiconImportError.invalidJSONStructure
+        }
+
+      case .betweenElements:
+        try ensureBytes(at: cursor)
+        while cursor < buffer.count, isWhitespace(buffer[cursor]) || buffer[cursor] == 0x2C { cursor += 1 }
+        guard cursor < buffer.count else {
+          if exhausted { return nil }
+          continue
+        }
+        if buffer[cursor] == (isArrayRoot ? 0x5D : 0x7D) {
+          exhausted = true
+          return nil
+        }
+        scanIndex = cursor
+        elementStart = cursor
+        depth = 0
+        inString = false
+        escaped = false
+        state = isArrayRoot ? .value : .key
+
+      case .key:
+        guard try scanKey() else { continue }
+        state = .colon
+
+      case .colon:
+        try ensureBytes(at: scanIndex)
+        while scanIndex < buffer.count, isWhitespace(buffer[scanIndex]) { scanIndex += 1 }
+        guard scanIndex < buffer.count else {
+          if exhausted { throw LexiconImportError.invalidJSONStructure }
+          continue
+        }
+        guard buffer[scanIndex] == 0x3A else { throw LexiconImportError.invalidJSONStructure } // ':'
+        scanIndex += 1
+        while scanIndex < buffer.count, isWhitespace(buffer[scanIndex]) { scanIndex += 1 }
+        elementStart = scanIndex
+        depth = 0
+        inString = false
+        escaped = false
+        state = .value
+
+      case .value:
+        guard let element = try scanValue() else { continue }
+        compactIfPossible()
+        return element
+      }
+    }
+  }
+
+  private mutating func ensureBytes(at index: Int) throws {
+    guard index >= buffer.count, !exhausted else { return }
+    guard let chunk = try handle.read(upToCount: chunkSize), !chunk.isEmpty else {
+      exhausted = true
+      return
+    }
+    buffer.append(chunk)
+  }
+
+  private mutating func scanKey() throws -> Bool {
+    while scanIndex < buffer.count {
+      let byte = buffer[scanIndex]
+      if inString {
+        if escaped {
+          escaped = false
+        } else if byte == 0x5C { // '\'
+          escaped = true
+        } else if byte == 0x22 { // closing quote
+          let keyData = buffer[elementStart...scanIndex]
+          guard let raw = try? JSONSerialization.jsonObject(with: keyData, options: [.fragmentsAllowed]),
+                let key = raw as? String else {
+            throw LexiconImportError.invalidJSONStructure
+          }
+          pendingKey = key
+          cursor = scanIndex + 1
+          scanIndex = cursor
+          return true
+        }
+      } else if byte == 0x22 {
+        inString = true
+      } else if byte == 0x7D { // '}' — empty object root
+        exhausted = true
+        cursor = scanIndex
+        return false
+      }
+      scanIndex += 1
+    }
+    if exhausted { throw LexiconImportError.invalidJSONStructure }
+    try ensureBytes(at: buffer.count)
+    return false
+  }
+
+  private mutating func scanValue() throws -> Element? {
+    while scanIndex < buffer.count {
+      let byte = buffer[scanIndex]
+      if inString {
+        if escaped {
+          escaped = false
+        } else if byte == 0x5C {
+          escaped = true
+        } else if byte == 0x22 {
+          inString = false
+        }
+        scanIndex += 1
+        continue
+      }
+
+      switch byte {
+      case 0x22:
+        inString = true
+      case 0x7B, 0x5B: // '{' or '['
+        depth += 1
+      case 0x7D, 0x5D: // '}' or ']'
+        if depth == 0 {
+          let value = trimmed(Data(buffer[elementStart..<scanIndex]))
+          let element = makeElement(value)
+          if isArrayRoot {
+            cursor = scanIndex // 让 betweenElements 识别根数组结束
+            exhausted = true
+          } else {
+            cursor = scanIndex + 1
+          }
+          state = .betweenElements
+          return element
+        }
+        depth -= 1
+      case 0x2C: // ','
+        if depth == 0 {
+          let value = trimmed(Data(buffer[elementStart..<scanIndex]))
+          cursor = scanIndex + 1
+          let element = makeElement(value)
+          state = .betweenElements
+          return element
+        }
+      default:
+        break
+      }
+      scanIndex += 1
+    }
+    if exhausted {
+      guard scanIndex > elementStart else { return nil }
+      let value = trimmed(Data(buffer[elementStart..<scanIndex]))
+      cursor = scanIndex
+      let element = makeElement(value)
+      state = .betweenElements
+      return element
+    }
+    try ensureBytes(at: buffer.count)
+    return nil
+  }
+
+  private func makeElement(_ value: Data) -> Element {
+    isArrayRoot ? .object(value) : .keyValue(key: pendingKey ?? "", value: value)
+  }
+
+  private mutating func compactIfPossible() {
+    // 按块而非按元素压缩滚动缓冲，避免每个词条都做一次大范围内存拷贝。
+    guard cursor >= 16_384 || (exhausted && cursor > 0) else { return }
+    consumedOffset += cursor
+    buffer = Data(buffer[cursor...])
+    scanIndex = max(0, scanIndex - cursor)
+    elementStart = max(0, elementStart - cursor)
+    cursor = 0
+  }
+
+  private func isWhitespace(_ byte: UInt8) -> Bool {
+    byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D
+  }
+
+  private func trimmed(_ data: Data) -> Data {
+    var start = data.startIndex
+    var end = data.endIndex
+    while start < end, isWhitespace(data[start]) { start += 1 }
+    while end > start, isWhitespace(data[end - 1]) { end -= 1 }
+    return Data(data[start..<end])
+  }
+}
+
 /// 支持 ECDICT CSV / 自定义 CSV & TSV / JSON / TXT 的后台分块流式批量词库导入器。
 nonisolated public struct LexiconImporter: Sendable {
   public let store: LexiconStore
@@ -416,6 +655,7 @@ nonisolated public struct LexiconImporter: Sendable {
       importedEntries: importedCount,
       estimatedFraction: 1.0
     ))
+    await store.releaseMemory()
 
     return LexiconImportSummary(
       sourceId: sourceId,
@@ -524,6 +764,7 @@ nonisolated public struct LexiconImporter: Sendable {
       importedEntries: importedCount,
       estimatedFraction: 1.0
     ))
+    await store.releaseMemory()
 
     return LexiconImportSummary(
       sourceId: sourceId,
@@ -540,71 +781,81 @@ nonisolated public struct LexiconImporter: Sendable {
     sourceId: UUID,
     onProgress: (@Sendable (LexiconImportProgress) -> Void)?
   ) async throws -> LexiconImportSummary {
-    let data: Data
+    let handle: FileHandle
     do {
-      data = try Data(contentsOf: url)
+      handle = try FileHandle(forReadingFrom: url)
     } catch {
       throw LexiconImportError.fileUnreadable(url.lastPathComponent)
     }
+    defer { try? handle.close() }
 
-    let rawObject = try JSONSerialization.jsonObject(with: data, options: [])
-    var parsedEntries: [LexiconEntry] = []
+    let totalBytes = max(1, (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? 1)
+    var reader = StreamingJSONElementReader(handle: handle, chunkSize: chunkSize)
+    var batch: [LexiconEntry] = []
+    batch.reserveCapacity(batchSize)
+    var importedCount = 0
     var skippedCount = 0
+    var processedRows = 0
 
-    if let array = rawObject as? [[String: Any]] {
-      parsedEntries.reserveCapacity(array.count)
-      for item in array {
-        try Task.checkCancellation()
-        if let entry = Self.entryFromJSONDictionary(item, explicitWord: nil, sourceId: sourceId) {
-          parsedEntries.append(entry)
-        } else {
-          skippedCount += 1
-        }
-      }
-    } else if let dictionary = rawObject as? [String: Any] {
-      parsedEntries.reserveCapacity(dictionary.count)
-      for (key, value) in dictionary {
-        try Task.checkCancellation()
-        if let dict = value as? [String: Any],
-           let entry = Self.entryFromJSONDictionary(dict, explicitWord: key, sourceId: sourceId) {
-          parsedEntries.append(entry)
-        } else if let meaning = value as? String {
-          let normalized = Self.normalizeKey(key)
-          guard !normalized.isEmpty else {
+    while let element = try reader.next() {
+      try Task.checkCancellation()
+      processedRows += 1
+      // 每个元素一个释放池：JSONSerialization 的桥接临时对象不会在整次导入期间累积。
+      autoreleasepool {
+        switch element {
+        case .object(let value):
+          guard let dict = try? JSONSerialization.jsonObject(with: value, options: [.fragmentsAllowed]) as? [String: Any],
+                let entry = Self.entryFromJSONDictionary(dict, explicitWord: nil, sourceId: sourceId) else {
             skippedCount += 1
-            continue
+            return
           }
-          parsedEntries.append(LexiconEntry(
-            sourceId: sourceId,
-            word: key,
-            normalizedWord: normalized,
-            lemma: normalized,
-            meaning: meaning.trimmingCharacters(in: .whitespacesAndNewlines)
-          ))
-        } else {
-          skippedCount += 1
+          batch.append(entry)
+
+        case .keyValue(let key, let value):
+          if let dict = try? JSONSerialization.jsonObject(with: value, options: [.fragmentsAllowed]) as? [String: Any],
+             let entry = Self.entryFromJSONDictionary(dict, explicitWord: key, sourceId: sourceId) {
+            batch.append(entry)
+          } else if let meaning = try? JSONSerialization.jsonObject(with: value, options: [.fragmentsAllowed]) as? String {
+            let normalized = Self.normalizeKey(key)
+            guard !normalized.isEmpty else {
+              skippedCount += 1
+              return
+            }
+            batch.append(LexiconEntry(
+              sourceId: sourceId,
+              word: key,
+              normalizedWord: normalized,
+              lemma: normalized,
+              meaning: meaning.trimmingCharacters(in: .whitespacesAndNewlines)
+            ))
+          } else {
+            skippedCount += 1
+          }
         }
       }
-    } else {
-      throw LexiconImportError.invalidJSONStructure
+
+      if batch.count >= batchSize {
+        try await store.insertBatch(batch)
+        importedCount += batch.count
+        batch.removeAll(keepingCapacity: true)
+        onProgress?(LexiconImportProgress(
+          processedRows: processedRows,
+          importedEntries: importedCount,
+          estimatedFraction: min(0.99, Double(reader.readOffset) / Double(totalBytes))
+        ))
+      }
     }
 
-    var importedCount = 0
-    let total = max(1, parsedEntries.count)
-    var offset = 0
-    while offset < parsedEntries.count {
-      try Task.checkCancellation()
-      let end = min(offset + batchSize, parsedEntries.count)
-      let slice = Array(parsedEntries[offset..<end])
-      try await store.insertBatch(slice)
-      importedCount += slice.count
-      offset = end
+    if !batch.isEmpty {
+      try await store.insertBatch(batch)
+      importedCount += batch.count
       onProgress?(LexiconImportProgress(
-        processedRows: offset,
+        processedRows: processedRows,
         importedEntries: importedCount,
-        estimatedFraction: Double(offset) / Double(total)
+        estimatedFraction: 1
       ))
     }
+    await store.releaseMemory()
 
     return LexiconImportSummary(
       sourceId: sourceId,

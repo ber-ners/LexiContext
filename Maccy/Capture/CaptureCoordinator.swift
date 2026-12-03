@@ -342,10 +342,10 @@ final class CaptureCoordinator {
     lastCaptureBanner = text
     isShowingTransientFeedback = true
     feedbackClearTask?.cancel()
-    feedbackClearTask = Task { @MainActor in
+    feedbackClearTask = Task { @MainActor [weak self] in
       try? await Task.sleep(for: .seconds(3.5))
       if !Task.isCancelled {
-        self.isShowingTransientFeedback = false
+        self?.isShowingTransientFeedback = false
       }
     }
   }

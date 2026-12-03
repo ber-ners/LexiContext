@@ -60,12 +60,10 @@ struct LearningSettingsPage: View {
     let selectedBookID = books.first { $0.id.uuidString == activeWordbookId }?.id
 
     return SettingsSectionCard(
-      NSLocalizedString("Study Sources", comment: ""),
-      subtitle: NSLocalizedString("Captured entries go to the vocabulary library and learning queue first; they are not automatically added to today's tasks and do not consume the daily new-word quota.", comment: "")
+      NSLocalizedString("Study Sources", comment: "")
     ) {
       SettingsToggleRow(
         title: NSLocalizedString("Words Captured While Reading", comment: ""),
-        subtitle: NSLocalizedString("Include English words captured by selection or clipboard as daily study and review sources", comment: ""),
         isOn: $learningSourceCapturedEnabled
       )
 
@@ -73,16 +71,12 @@ struct LearningSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Preset Wordbooks", comment: ""),
-        subtitle: NSLocalizedString("Pick daily new words from installed wordbooks (CET-6, IELTS, TOEFL, etc.) that have not been collected yet", comment: ""),
         isOn: $learningSourceWordbookEnabled
       )
 
       if learningSourceWordbookEnabled {
         SettingsRow(
-          title: NSLocalizedString("Current Wordbook", comment: ""),
-          subtitle: books.isEmpty
-            ? NSLocalizedString("No wordbook installed. Enable or import one in Lexicon Management first.", comment: "")
-            : NSLocalizedString("Switching wordbooks regenerates today's new-word candidate queue", comment: "")
+          title: NSLocalizedString("Current Wordbook", comment: "")
         ) {
           Picker("Current Wordbook", selection: Binding(
             get: { selectedBookID },
@@ -102,7 +96,6 @@ struct LearningSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Manually Added Words", comment: ""),
-        subtitle: NSLocalizedString("Include words you added manually in the vocabulary library or dialogue extraction in the daily learning queue", comment: ""),
         isOn: $learningSourceManualEnabled
       )
     }
@@ -118,8 +111,7 @@ struct LearningSettingsPage: View {
     let remainingFirstNew = max(0, dailyNewWordLimit - usage.firstReviews)
 
     return SettingsSectionCard(
-      NSLocalizedString("Today's Study Plan", comment: ""),
-      subtitle: NSLocalizedString("Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review & Data tab.", comment: "")
+      NSLocalizedString("Today's Study Plan", comment: "")
     ) {
       if let onStartWordbook {
         Button("Learn New Words", action: onStartWordbook)
@@ -128,8 +120,7 @@ struct LearningSettingsPage: View {
       }
     } content: {
       SettingsStepperRow(
-        title: NSLocalizedString("Daily New Word Limit (Wordbook Study)", comment: ""),
-        subtitle: NSLocalizedString("Maximum number of new words picked daily from the current wordbook", comment: ""),
+        title: NSLocalizedString("Daily New Word Limit", comment: ""),
         value: Binding(
           get: { dailyWordbookWordLimit },
           set: { repository.updateDailyWordbookLimit($0) }
@@ -143,8 +134,8 @@ struct LearningSettingsPage: View {
       SettingsRowDivider()
 
       SettingsStepperRow(
-        title: NSLocalizedString("Daily First-Learn Limit (Vocabulary Words)", comment: ""),
-        subtitle: String(format: "%@ words studied today · %@ slots remaining (words over the limit stay in the learning queue)", String(describing: usage.firstReviews), String(describing: remainingFirstNew)),
+        title: NSLocalizedString("Daily First-Learn Limit", comment: ""),
+        subtitle: String(format: "%@ studied today · %@ left", String(describing: usage.firstReviews), String(describing: remainingFirstNew)),
         value: $dailyNewWordLimit,
         range: 5...200,
         step: 5,
@@ -155,7 +146,6 @@ struct LearningSettingsPage: View {
 
       SettingsStepperRow(
         title: NSLocalizedString("Daily Study Time Goal", comment: ""),
-        subtitle: NSLocalizedString("Used to calculate today's study progress rings on Statistics and Review & Data", comment: ""),
         value: $dailyStudyMinutesGoal,
         range: 5...180,
         step: 5,
@@ -170,9 +160,7 @@ struct LearningSettingsPage: View {
     let ordered = WordSelectionPriority.normalized(wordSelectionPriorities)
 
     return SettingsSectionCard(
-      NSLocalizedString("Word Selection Priority", comment: ""),
-      subtitle: NSLocalizedString("Drag or use the up/down buttons to reorder; today's wordbook candidates are recalled and sorted strictly in this order.", comment: ""),
-      infoText: NSLocalizedString("Changing the priority immediately clears today's unlearned wordbook cache and reselects words in the new order when Today's New Words is next loaded. Words already completed today stay unchanged.", comment: "")
+      NSLocalizedString("Word Selection Priority", comment: "")
     ) {
       if ordered != WordSelectionPriority.defaultOrder {
         Button("Restore Default Order") {
@@ -207,8 +195,7 @@ struct LearningSettingsPage: View {
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Wordbook Ranking Engine", comment: ""),
-        subtitle: wordbookSelectionDetails
+        title: NSLocalizedString("Wordbook Ranking Engine", comment: "")
       ) {
         Picker("Wordbook Ranking Engine", selection: $wordbookSelectionMode) {
           ForEach(WordbookSelectionMode.allCases, id: \.self) { mode in
@@ -217,11 +204,12 @@ struct LearningSettingsPage: View {
         }
         .labelsHidden()
         .frame(width: 220)
+        .help(wordbookSelectionDetails)
       }
 
       if wordbookSelectionMode == .contextWithAI {
         DisclosureGroup(NSLocalizedString("Data Sent to DeepSeek", comment: "")) {
-          Text("Only candidate words, wordbook definitions, words captured yesterday, sentence excerpts and source app names are sent. No local database files or private information.")
+          Text("Candidate words, definitions, yesterday's captures, sentence excerpts and source app names only — no local database files or private information.")
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -253,19 +241,13 @@ struct LearningSettingsPage: View {
           Circle().fill(LearningTheme.accentBadgeFill(for: visualStyle))
         )
 
-      VStack(alignment: .leading, spacing: 2) {
-        HStack(spacing: 6) {
-          Text(item.title)
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(.primary)
-          if aiUnavailableNote {
-            SubtleTagPill("No Key Configured · Falls Back to On-Device", tint: LearningTheme.amber)
-          }
+      HStack(spacing: 6) {
+        Text(item.title)
+          .font(.system(size: 13, weight: .medium))
+          .foregroundStyle(.primary)
+        if aiUnavailableNote {
+          SubtleTagPill("No API Key", tint: LearningTheme.amber)
         }
-        Text(item.detail)
-          .font(.caption2)
-          .foregroundStyle(.secondary)
-          .lineLimit(2)
       }
 
       Spacer(minLength: 8)
@@ -345,25 +327,22 @@ struct LearningSettingsPage: View {
     let aiAvailable = apiKeyStore.hasConfiguredKey
 
     return SettingsSectionCard(
-      NSLocalizedString("Definitions & AI", comment: ""),
-      subtitle: NSLocalizedString("The local dictionary provides zero-latency offline definitions first; when DeepSeek is unavailable or unconfigured, it falls back to the local dictionary automatically.", comment: "")
+      NSLocalizedString("Definitions & AI", comment: "")
     ) {
       SettingsStatusPill(
-        text: aiAvailable ? NSLocalizedString("DeepSeek Configured", comment: "") : NSLocalizedString("Local Dictionary Only (AI Not Configured)", comment: ""),
+        text: aiAvailable ? NSLocalizedString("DeepSeek Ready", comment: "") : NSLocalizedString("Local Dictionary Only", comment: ""),
         tone: aiAvailable ? .positive : .neutral
       )
     } content: {
       SettingsToggleRow(
         title: NSLocalizedString("Enable Local Dictionary Definitions", comment: ""),
-        subtitle: NSLocalizedString("On a lexicon miss, the macOS system dictionary and local phrase breakdown are used as offline fallbacks (no network required)", comment: ""),
         isOn: $localDictionaryFallbackEnabled
       )
 
       SettingsRowDivider()
 
       SettingsRow(
-        title: "DeepSeek API Key",
-        subtitle: NSLocalizedString("Stored encrypted in the macOS Keychain — never written to disk or logs in plain text", comment: "")
+        title: "DeepSeek API Key"
       ) {
         SecureField("", text: $apiKeyStore.apiKey, prompt: Text("sk-..."))
           .labelsHidden()
@@ -377,8 +356,7 @@ struct LearningSettingsPage: View {
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Model Selection", comment: ""),
-        subtitle: NSLocalizedString("deepseek-chat balances speed and cost; choose deepseek-reasoner for deeper analysis", comment: "")
+        title: NSLocalizedString("Model Selection", comment: "")
       ) {
         Picker("Model", selection: $deepSeekModel) {
           Text("deepseek-chat (Recommended)").tag("deepseek-chat")
@@ -394,8 +372,7 @@ struct LearningSettingsPage: View {
       SettingsRowDivider()
 
       SettingsRow(
-        title: "API Base URL",
-        subtitle: NSLocalizedString("Defaults to https://api.deepseek.com; OpenAI-compatible proxy endpoints are supported", comment: "")
+        title: "API Base URL"
       ) {
         HStack(spacing: 8) {
           TextField("", text: $deepSeekBaseURL, prompt: Text("https://api.deepseek.com"))
@@ -421,8 +398,7 @@ struct LearningSettingsPage: View {
       SettingsRowDivider()
 
       SettingsToggleRow(
-        title: NSLocalizedString("Generate Fallback Definitions for Unmatched Entries", comment: ""),
-        subtitle: NSLocalizedString("When the local lexicon has no match, DeepSeek is called automatically to generate a contextual definition and word breakdown from the original sentence", comment: ""),
+        title: NSLocalizedString("AI Definitions for Unmatched Words", comment: ""),
         isOn: $autoEnrichUnmatchedWithAI,
         isDisabled: !aiAvailable
       )
@@ -454,10 +430,6 @@ struct LearningSettingsPage: View {
           .font(.caption)
           .foregroundStyle(status.ok ? Color(red: 0.34, green: 0.72, blue: 0.52) : LearningTheme.coral)
           .fixedSize(horizontal: false, vertical: true)
-        } else {
-          Text(aiAvailable ? "Click to test whether the current key and endpoint are reachable." : "Without an API key, local dictionary definitions are used automatically.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
 
         Spacer()

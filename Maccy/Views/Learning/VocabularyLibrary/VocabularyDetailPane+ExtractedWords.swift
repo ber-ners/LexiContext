@@ -88,7 +88,7 @@ extension VocabularyDetailPane {
         HStack(spacing: 6) {
           ProgressView()
             .controlSize(.small)
-          Text("Extracting keywords and looking up local/AI definitions…")
+          Text("Extracting words…")
             .font(.caption)
             .foregroundStyle(.secondary)
         }
@@ -301,7 +301,7 @@ private struct PhraseBreakdownRow: View {
             .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)
         } else {
-          Text("Not in the local lexicon yet. Click “AI Word-by-Word Breakdown” at the top right for a contextual definition")
+          Text("Not in the local lexicon")
             .font(.caption)
             .foregroundStyle(Color.primary.opacity(0.48))
         }

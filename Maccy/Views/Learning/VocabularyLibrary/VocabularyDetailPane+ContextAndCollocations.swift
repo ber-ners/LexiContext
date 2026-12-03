@@ -37,7 +37,7 @@ extension VocabularyDetailPane {
       }
 
       if sortedCaptures.isEmpty {
-        Text("No original sentence captured yet. Click “+ Add Sentence” at the top right to record one manually.")
+        Text("No original sentence captured")
           .font(.caption)
           .foregroundStyle(.tertiary)
           .padding(.vertical, 2)

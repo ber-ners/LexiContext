@@ -152,6 +152,8 @@ struct StatisticsDashboardView: View {
     .onDisappear {
       trendPulseTask?.cancel()
       trendPulseTask = nil
+      // 统计页关闭后丢弃全量投影缓存，菜单栏模式只保留界面快照。
+      repository.clearAnalyticsCaches()
     }
     .task(id: currentCacheKey) {
       let key = currentCacheKey

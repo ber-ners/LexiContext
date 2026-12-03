@@ -83,7 +83,7 @@ struct QuickCaptureWordSheet: View {
             Text(String(format: "Sentence or dialogue detected (%@ core words can be extracted)", String(describing: detectedMultiWordTokens.count)))
               .font(.caption.weight(.semibold))
               .foregroundStyle(.primary)
-            Text("Extract individual words with explanations rather than storing or translating the whole passage.")
+            Text("Extract individual words from the passage.")
               .font(.caption2)
               .foregroundStyle(.secondary)
           }
@@ -129,8 +129,7 @@ struct QuickCaptureWordSheet: View {
         if wordInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
           ContentUnavailableView(
             NSLocalizedString("Type English to start looking up words", comment: ""),
-            systemImage: "character.book.closed",
-            description: Text("Search enabled local lexicons in real time, with pronunciation preview and one-tap add to today's learning list.")
+            systemImage: "character.book.closed"
           )
         } else if isSearching && results.isEmpty {
           HStack(spacing: 8) {
@@ -145,7 +144,7 @@ struct QuickCaptureWordSheet: View {
           ContentUnavailableView(
             NSLocalizedString("No Local Lexicon Match", comment: ""),
             systemImage: "doc.text.magnifyingglass",
-            description: Text("You can still click “Add to Vocabulary” at the bottom right. Definitions can be filled in or a lexicon bound later.")
+            description: Text("You can still add it to your vocabulary.")
           )
         } else {
           List(results, id: \.entry.id) { item in

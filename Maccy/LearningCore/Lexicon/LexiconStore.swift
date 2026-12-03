@@ -130,7 +130,12 @@ public actor LexiconStore {
     try executeStatic(db: db, sql: "PRAGMA busy_timeout = 5000;")
     try executeStatic(db: db, sql: "PRAGMA journal_mode = WAL;")
     try executeStatic(db: db, sql: "PRAGMA synchronous = NORMAL;")
-    try executeStatic(db: db, sql: "PRAGMA temp_store = MEMORY;")
+    // 菜单栏应用常驻：限制页面缓存到 2 MiB，临时排序落到磁盘而非常驻堆，
+    // 关闭内存映射以避免大词库把地址空间与脏页长期挂在进程里。
+    try executeStatic(db: db, sql: "PRAGMA cache_size = -2048;")
+    try executeStatic(db: db, sql: "PRAGMA temp_store = FILE;")
+    try executeStatic(db: db, sql: "PRAGMA mmap_size = 0;")
+    try executeStatic(db: db, sql: "PRAGMA wal_autocheckpoint = 1000;")
 
     let schemaSQL = """
     CREATE TABLE IF NOT EXISTS lexicon_entries (
@@ -388,6 +393,11 @@ public actor LexiconStore {
     return result
   }
 
+  /// 在批量导入/选词等一次性重操作后主动归还 SQLite 缓存页，降低空闲常驻内存。
+  public func releaseMemory() {
+    _ = sqlite3_db_release_memory(db)
+  }
+
   /// 删除指定词库的所有词条。
   public func deleteEntries(forSourceId sourceId: UUID) throws {
     let sql = "DELETE FROM lexicon_entries WHERE source_id = ?;"
@@ -615,8 +625,21 @@ public actor LexiconStore {
   }
 
   /// 语境选词阶段只读取评分所需列；入选后再按 id 补齐例句与音标。
-  public func fetchCandidates(forSourceId sourceId: UUID) throws -> [LexiconCandidate] {
-    let sql = """
+  /// `maxEntries` 用等距抽样把超大词库的候选池限制在有界范围内，避免整本词库进入内存。
+  public func fetchCandidates(forSourceId sourceId: UUID, maxEntries: Int? = nil) throws -> [LexiconCandidate] {
+    var sampled = false
+    var stride = 1
+    if let maxEntries, maxEntries > 0 {
+      let total = try entryCount(forSourceId: sourceId)
+      if total > maxEntries {
+        stride = max(1, total / maxEntries)
+        sampled = true
+      }
+    }
+    let sql = sampled ? """
+    SELECT id, source_id, word, normalized_word, lemma, pos, meaning, tags
+    FROM lexicon_entries WHERE source_id = ? AND (id % ?) = 0 ORDER BY id ASC LIMIT ?;
+    """ : """
     SELECT id, source_id, word, normalized_word, lemma, pos, meaning, tags
     FROM lexicon_entries WHERE source_id = ? ORDER BY id ASC;
     """
@@ -626,6 +649,10 @@ public actor LexiconStore {
     }
     defer { sqlite3_finalize(stmt) }
     bindText(stmt, index: 1, value: sourceId.uuidString)
+    if sampled {
+      sqlite3_bind_int(stmt, 2, Int32(stride))
+      sqlite3_bind_int(stmt, 3, Int32(maxEntries ?? 0))
+    }
 
     var results: [LexiconCandidate] = []
     while sqlite3_step(stmt) == SQLITE_ROW {

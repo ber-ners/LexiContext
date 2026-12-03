@@ -3,6 +3,8 @@ import Foundation
 import SwiftData
 
 nonisolated private let wordbookFetchPageSize = 100
+/// 语境精排的候选池上限：在数十万词条的词书里只做等距抽样，避免峰值内存随词库大小线性增长。
+nonisolated private let wordbookCandidateSampleLimit = 20_000
 
 /// 每日词书计划领域服务：基于昨日捕获锚点生成每日背诵清单并懒实例化新词。
 @MainActor
@@ -242,7 +244,10 @@ final class WordbookService {
           entries = paged
         } else {
           // 语境精排只用评分列，入选后再 hydrate 例句与音标。
-          let candidates = try? await store.fetchCandidates(forSourceId: sourceId)
+          let candidates = try? await store.fetchCandidates(
+            forSourceId: sourceId,
+            maxEntries: wordbookCandidateSampleLimit
+          )
           entries = candidates?.map(\.asEntry)
         }
         guard !Task.isCancelled, let entries else { return nil }
@@ -310,6 +315,7 @@ final class WordbookService {
             )
           }
         }
+        await store.releaseMemory()
         return DailyWordbookGenerationResult(
           items: finalItems,
           usedAI: usedAI,

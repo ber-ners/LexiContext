@@ -4,7 +4,7 @@ import KeyboardShortcuts
 import SwiftUI
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   nonisolated static let isTesting = CommandLine.arguments.contains("enable-testing")
 
   private var statusItem: NSStatusItem!
@@ -115,6 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let panel = NSPopover()
     panel.behavior = .transient
     panel.animates = true
+    panel.delegate = self
     panel.appearance = Self.windowAppearance(for: Defaults[.learningVisualStyle])
     panel.contentViewController = NSHostingController(
       rootView: MenuBarPopoverView(
@@ -242,6 +243,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   private static func windowAppearance(for style: LearningVisualStyle) -> NSAppearance? {
     NSAppearance(named: style.isDarkCanvas ? .darkAqua : .aqua)
+  }
+}
+
+extension AppDelegate {
+  func popoverDidClose(_ notification: Notification) {
+    // 面板隐藏后释放整棵 SwiftUI 视图树及其查词/统计缓存，回到纯菜单栏的常驻内存基线。
+    guard (notification.object as? NSPopover) === popover else { return }
+    popover?.contentViewController = nil
+    popover = nil
   }
 }
 

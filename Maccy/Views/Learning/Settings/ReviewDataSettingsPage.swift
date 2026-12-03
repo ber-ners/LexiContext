@@ -81,8 +81,7 @@ struct ReviewDataSettingsPage: View {
     let loadProgress = dailyReviewLimit > 0 ? min(1.0, Double(usedRepeat) / Double(dailyReviewLimit)) : 0
 
     return SettingsSectionCard(
-      NSLocalizedString("Review Plan", comment: ""),
-      subtitle: NSLocalizedString("Due reviews and daily new-word learning are independent. Adjust the daily new-word limit on the Learning tab.", comment: "")
+      NSLocalizedString("Review Plan", comment: "")
     ) {
       if let onStartReview {
         Button("Review Due Words", action: onStartReview)
@@ -91,7 +90,6 @@ struct ReviewDataSettingsPage: View {
     } content: {
       SettingsStepperRow(
         title: NSLocalizedString("Daily Due Review Limit", comment: ""),
-        subtitle: NSLocalizedString("Unit: reviews per day. Once the limit is reached, remaining due words stay in the review queue and are not lost", comment: ""),
         value: $dailyReviewLimit,
         range: 20...500,
         step: 10,
@@ -100,24 +98,19 @@ struct ReviewDataSettingsPage: View {
 
       SettingsRowDivider()
 
-      VStack(alignment: .leading, spacing: 8) {
-        HStack {
-          Text("Study Intensity (FSRS-5 Desired Retention)")
-            .font(.system(size: 13, weight: .medium))
-          Spacer()
-          Picker("Study Intensity", selection: $reviewIntensity) {
-            ForEach(ReviewIntensity.allCases) { level in
-              Text(level.displayName).tag(level)
-            }
+      HStack {
+        Text("Study Intensity")
+          .font(.system(size: 13, weight: .medium))
+        Spacer()
+        Picker("Study Intensity", selection: $reviewIntensity) {
+          ForEach(ReviewIntensity.allCases) { level in
+            Text(level.displayName).tag(level)
           }
-          .labelsHidden()
-          .pickerStyle(.segmented)
-          .frame(width: 210)
         }
-
-        Text(reviewIntensity.summary)
-          .font(.caption)
-          .foregroundStyle(.secondary)
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .frame(width: 210)
+        .help(reviewIntensity.summary)
       }
       .padding(.vertical, 8)
 
@@ -127,21 +120,21 @@ struct ReviewDataSettingsPage: View {
       VStack(alignment: .leading, spacing: 10) {
         HStack(spacing: 12) {
           metricBox(
-            label: NSLocalizedString("Reviews Completed Today", comment: ""),
-            value: String(format: "%@ / %@ reviews", String(describing: usedRepeat), String(describing: dailyReviewLimit)),
-            detail: String(format: "%@ reviews remaining", String(describing: remainingRepeat))
+            label: NSLocalizedString("Reviews Today", comment: ""),
+            value: String(format: "%@ / %@", String(describing: usedRepeat), String(describing: dailyReviewLimit)),
+            detail: String(format: "%@ left", String(describing: remainingRepeat))
           )
 
           metricBox(
-            label: NSLocalizedString("Current Review Queue", comment: ""),
+            label: NSLocalizedString("Review Queue", comment: ""),
             value: String(format: "%@ words", String(describing: plan.cards.count)),
-            detail: plan.cards.isEmpty ? NSLocalizedString("Queue is empty", comment: "") : NSLocalizedString("Ready to review now", comment: "")
+            detail: plan.cards.isEmpty ? NSLocalizedString("Empty", comment: "") : NSLocalizedString("Ready", comment: "")
           )
 
           metricBox(
-            label: NSLocalizedString("Over Limit — Due", comment: ""),
+            label: NSLocalizedString("Over Limit", comment: ""),
             value: String(format: "%@ words", String(describing: plan.deferredCount)),
-            detail: plan.deferredCount > 0 ? NSLocalizedString("Keep in the queue and continue tomorrow or after the limit is raised", comment: "") : NSLocalizedString("No deferred entries right now", comment: ""),
+            detail: plan.deferredCount > 0 ? NSLocalizedString("Continues tomorrow", comment: "") : NSLocalizedString("None", comment: ""),
             highlightWarning: plan.deferredCount > 0
           )
         }
@@ -158,7 +151,6 @@ struct ReviewDataSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Auto-Speak Review Cards", comment: ""),
-        subtitle: NSLocalizedString("Automatically speak the current English word when a new review card appears", comment: ""),
         isOn: $autoSpeakOnReviewCard
       )
     }
@@ -210,8 +202,7 @@ struct ReviewDataSettingsPage: View {
     let percentage = Int(round(progress * 100))
 
     return SettingsSectionCard(
-      NSLocalizedString("Study Timer", comment: ""),
-      subtitle: NSLocalizedString("Only genuinely active study inside the app is counted (vocabulary library, reviews, lexicon management and popover lookups). Background residency or locked-screen idle time does not count as study time.", comment: "")
+      NSLocalizedString("Study Timer", comment: "")
     ) {
       SettingsStatusPill(
         text: studyTracker.autoStatusLabel,
@@ -219,20 +210,18 @@ struct ReviewDataSettingsPage: View {
       )
     } content: {
       SettingsToggleRow(
-        title: NSLocalizedString("Automatically track active study time in the app", comment: ""),
-        subtitle: NSLocalizedString("When on, time is tracked automatically while studying in the foreground; no manual start or stop is needed", comment: ""),
+        title: NSLocalizedString("Track Study Time", comment: ""),
         isOn: $autoTrackInAppStudyTime
       )
 
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Auto-Pause After Inactivity", comment: ""),
-        subtitle: NSLocalizedString("Auto-pause the timer after a period with no keyboard/mouse activity and no speech (speech playback prevents pausing)", comment: "")
+        title: NSLocalizedString("Auto-Pause After Inactivity", comment: "")
       ) {
         Picker("Auto-Pause After Inactivity", selection: $autoStudyIdleThresholdSeconds) {
           Text("60 sec").tag(60)
-          Text("90 sec (recommended)").tag(90)
+          Text("90 sec").tag(90)
           Text("120 sec").tag(120)
           Text("180 sec").tag(180)
         }
@@ -249,7 +238,7 @@ struct ReviewDataSettingsPage: View {
           VStack(alignment: .leading, spacing: 2) {
             Text("Study Time Today")
               .font(.system(size: 13, weight: .medium))
-            Text(String(format: "Goal: %@ minutes (adjust on the Learn tab)", String(describing: dailyStudyMinutesGoal)))
+            Text(String(format: "Goal: %@ min", String(describing: dailyStudyMinutesGoal)))
               .font(.caption2)
               .foregroundStyle(.secondary)
           }
@@ -302,8 +291,7 @@ struct ReviewDataSettingsPage: View {
 
   private var localDataAndBackupSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Local Data & Backups", comment: ""),
-      subtitle: NSLocalizedString("Stored entirely in local SQLite. Back Up Now runs an online verified SQLite backup, and a protective snapshot is created before restore.", comment: "")
+      NSLocalizedString("Local Data & Backups", comment: "")
     ) {
       SettingsRow(
         title: NSLocalizedString("Data Storage Location", comment: ""),
@@ -317,7 +305,7 @@ struct ReviewDataSettingsPage: View {
 
       SettingsRowDivider()
 
-      SettingsRow(title: NSLocalizedString("Local Database Size", comment: ""), subtitle: NSLocalizedString("Includes the learning database (Learning.sqlite) and lexicon index (Lexicon.sqlite)", comment: "")) {
+      SettingsRow(title: NSLocalizedString("Local Database Size", comment: "")) {
         Text(Storage.shared.size)
           .font(.system(size: 13, weight: .semibold).monospacedDigit())
           .foregroundStyle(.primary)
@@ -325,7 +313,7 @@ struct ReviewDataSettingsPage: View {
 
       SettingsRowDivider()
 
-      SettingsRow(title: NSLocalizedString("Last Backup Time", comment: ""), subtitle: String(format: "%@ restorable backups available locally", String(describing: availableBackups.count))) {
+      SettingsRow(title: NSLocalizedString("Last Backup", comment: ""), subtitle: String(format: "%@ backups", String(describing: availableBackups.count))) {
         Text(latestBackupDateText)
           .font(.caption.monospacedDigit())
           .foregroundStyle(.secondary)
@@ -396,7 +384,7 @@ struct ReviewDataSettingsPage: View {
       if isBackupListExpanded {
         VStack(alignment: .leading, spacing: 6) {
           if availableBackups.isEmpty {
-            Text("No backup files yet. Click “Back Up Now” to create the first integrity-verified, restorable backup.")
+            Text("No backups yet.")
               .font(.caption)
               .foregroundStyle(.secondary)
               .padding(.vertical, 6)
@@ -413,8 +401,7 @@ struct ReviewDataSettingsPage: View {
 
       // 导出词库与学习记录
       SettingsRow(
-        title: NSLocalizedString("Export Lexicon & Learning History", comment: ""),
-        subtitle: NSLocalizedString("Export entries, definitions, original sentence context and FSRS progress; Anki TSV imports directly into Anki and Markdown groups review notes by lexicon", comment: "")
+        title: NSLocalizedString("Export Lexicon & Learning History", comment: "")
       ) {
         HStack(spacing: 8) {
           Picker("Export Format", selection: $exportFormat) {

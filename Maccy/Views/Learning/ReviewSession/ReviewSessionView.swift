@@ -103,8 +103,6 @@ struct ReviewSessionView: View {
       if scope == .wordbook && !hasActiveWordbook {
         ContentUnavailableView {
           Label("Choose a Wordbook", systemImage: "book.pages")
-        } description: {
-          Text("After choosing a wordbook, new words are picked from it each day.")
         } actions: {
           if let onChooseWordbook {
             Button("Go to Lexicon Management", action: onChooseWordbook)
@@ -513,7 +511,7 @@ struct ReviewSessionView: View {
             }
             FormattedMeaningText(meaning: meaning, font: .body, lineSpacing: 4)
           } else {
-            Text("No lexicon definition yet. Add one in the vocabulary library or bind a lexicon.")
+            Text("No definition yet.")
               .font(.callout)
               .foregroundStyle(.secondary)
           }
@@ -527,9 +525,6 @@ struct ReviewSessionView: View {
                !original.isEmpty, original != sentenceText, original != planned.copiedSentence {
               labeledSentence(NSLocalizedString("Wordbook Original Example", comment: ""), text: original, item: item, font: .body)
             }
-            Text("Rate how well you remembered it; the word is added to your vocabulary and scheduled for the next review.")
-              .font(.caption)
-              .foregroundStyle(.secondary)
           }
 
           // 可选展开「个人笔记」区域

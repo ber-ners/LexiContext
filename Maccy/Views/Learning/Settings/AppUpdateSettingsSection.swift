@@ -117,17 +117,14 @@ struct AppUpdateSettingsSection: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      SettingsRow(title: "当前版本", subtitle: "本机安装的 RiC 版本") {
+      SettingsRow(title: "当前版本") {
         Text(AppUpdateViewModel.installedVersion.displayString)
           .font(.system(size: 13, weight: .semibold).monospacedDigit())
           .foregroundStyle(.primary)
       }
 
       if let release = model.release {
-        SettingsRow(
-          title: "最新版本",
-          subtitle: release.tagName
-        ) {
+        SettingsRow(title: "最新版本") {
           Text(release.version?.displayString ?? "未知")
             .font(.system(size: 13, weight: .semibold).monospacedDigit())
             .foregroundStyle(.primary)

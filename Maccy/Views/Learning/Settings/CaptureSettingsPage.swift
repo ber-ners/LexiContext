@@ -80,9 +80,7 @@ struct CaptureSettingsPage: View {
 
   private var captureMethodsSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Capture Mode", comment: ""),
-      subtitle: NSLocalizedString("The two methods can be toggled independently: shortcut selection capture is best for precise words and original sentences, while clipboard monitoring automatically collects English text you copy with ⌘C.", comment: ""),
-      infoText: NSLocalizedString("Global selection capture reads the current selection and its sentence via macOS Accessibility (falling back to a seamless clipboard snapshot when the app does not support it). Clipboard monitoring passively watches English text you copy with ⌘C and does not require a shortcut.", comment: "")
+      NSLocalizedString("Capture Mode", comment: "")
     ) {
       SettingsStatusPill(
         text: ignoreEvents ? NSLocalizedString("All Capture Paused", comment: "") : NSLocalizedString("Capture Running", comment: ""),
@@ -91,16 +89,13 @@ struct CaptureSettingsPage: View {
     } content: {
       SettingsToggleRow(
         title: NSLocalizedString("Pause All Capture", comment: ""),
-        subtitle: NSLocalizedString("Temporarily pause shortcut capture and clipboard monitoring; stays in sync with the sidebar and menu bar status", comment: ""),
         isOn: $ignoreEvents
       )
 
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Global Selection Capture", comment: ""),
-        subtitle: NSLocalizedString("Trigger with the shortcut after selecting text; the full original sentence is extracted first without touching the clipboard", comment: ""),
-        infoText: NSLocalizedString("Workflow: Tier 1 reads the selection and its sentence directly via Accessibility → Tier 2 reads the selection → Tier 3 quietly simulates ⌘C and restores the original clipboard afterwards.", comment: "")
+        title: NSLocalizedString("Global Selection Capture", comment: "")
       ) {
         HStack(spacing: 8) {
           if let shortcut = KeyboardShortcuts.getShortcut(for: .captureSelection) {
@@ -125,7 +120,7 @@ struct CaptureSettingsPage: View {
 
       if activeSelectionCaptureEnabled && !isAccessibilityTrusted {
         HStack(spacing: 8) {
-          Text("Accessibility permission is not granted, so global selection capture cannot read selections in other apps.")
+          Text("Accessibility permission is required to read selections in other apps.")
             .font(.caption)
             .foregroundStyle(LearningTheme.amber)
           Spacer()
@@ -142,7 +137,6 @@ struct CaptureSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Clipboard Monitoring", comment: ""),
-        subtitle: NSLocalizedString("Copying English text in a reading app (⌘C) automatically runs the filter and collection flow, skipping copies made within the app itself and non-text data", comment: ""),
         isOn: $passiveClipboardCaptureEnabled,
         isDisabled: ignoreEvents
       )
@@ -153,28 +147,20 @@ struct CaptureSettingsPage: View {
 
   private var intakeRulesSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Collection Rules", comment: ""),
-      subtitle: NSLocalizedString("Controls how captured words, phrases and sentences enter the vocabulary, avoiding a flood of meaningless entries from a single copy.", comment: "")
+      NSLocalizedString("Collection Rules", comment: "")
     ) {
-      VStack(alignment: .leading, spacing: 8) {
-        HStack {
-          Text("Detection Mode")
-            .font(.system(size: 13, weight: .medium))
-          Spacer()
-          Picker("Detection Mode", selection: $captureIntakeMode) {
-            ForEach(CaptureIntakeMode.allCases) { mode in
-              Text(mode == .smart ? "Smart Detection (Recommended)" : mode.displayName).tag(mode)
-            }
+      HStack {
+        Text("Detection Mode")
+          .font(.system(size: 13, weight: .medium))
+        Spacer()
+        Picker("Detection Mode", selection: $captureIntakeMode) {
+          ForEach(CaptureIntakeMode.allCases) { mode in
+            Text(mode == .smart ? "Smart Detection (Recommended)" : mode.displayName).tag(mode)
           }
-          .labelsHidden()
-          .pickerStyle(.segmented)
-          .frame(maxWidth: 360)
         }
-
-        Text(captureIntakeMode.summary)
-          .font(.caption)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .frame(maxWidth: 360)
       }
       .padding(.vertical, 8)
 
@@ -182,15 +168,13 @@ struct CaptureSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Keep Original Sentence Context", comment: ""),
-        subtitle: NSLocalizedString("Full-sentence selections and long text keep the complete sentence and link it to recognized entries (duplicates are merged automatically)", comment: ""),
         isOn: $captureWholeSentenceOnTier2
       )
 
       SettingsRowDivider()
 
       SettingsToggleRow(
-        title: NSLocalizedString("Automatically extract content words from phrases and sentences", comment: ""),
-        subtitle: NSLocalizedString("When off, phrases are kept intact by default instead of being split into separate entries. When on, function words are filtered out and content words are extracted automatically.", comment: ""),
+        title: NSLocalizedString("Extract Content Words from Phrases", comment: ""),
         isOn: $autoExtractWordsFromPhrases,
         isDisabled: captureIntakeMode == .wordOnly
       )
@@ -199,7 +183,6 @@ struct CaptureSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Only words in enabled lexicons", comment: ""),
-        subtitle: NSLocalizedString("When on, only English entries found in installed local lexicons are collected; unmatched entries are skipped", comment: ""),
         isOn: Binding(
           get: { capturePolicyMode == .lexiconOnly },
           set: { capturePolicyMode = $0 ? .lexiconOnly : .allEnglishWords }
@@ -216,8 +199,7 @@ struct CaptureSettingsPage: View {
 
   private var appScopeSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("App Scope", comment: ""),
-      subtitle: NSLocalizedString("Blocklist and allowlist are saved separately; switching modes never loses your configured apps.", comment: "")
+      NSLocalizedString("App Scope", comment: "")
     ) {
       SettingsStatusPill(
         text: ignoreAllAppsExceptListed
@@ -226,28 +208,18 @@ struct CaptureSettingsPage: View {
         tone: ignoreAllAppsExceptListed && whitelistedApps.isEmpty ? .warning : .accent
       )
     } content: {
-      VStack(alignment: .leading, spacing: 8) {
-        Picker("Working Mode", selection: $ignoreAllAppsExceptListed) {
-          Text("Blocklist · Exclude Listed Apps").tag(false)
-          Text("Allowlist · Only Listed Apps").tag(true)
-        }
-        .labelsHidden()
-        .pickerStyle(.segmented)
-
-        Text(
-          ignoreAllAppsExceptListed
-            ? NSLocalizedString("Only apps in the list below may trigger selection and clipboard capture; all other apps are ignored.", comment: "")
-            : NSLocalizedString("All apps are allowed by default; apps added to the list below (e.g. Terminal, code editors) are excluded.", comment: "")
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
+      Picker("Working Mode", selection: $ignoreAllAppsExceptListed) {
+        Text("Blocklist · Exclude Listed Apps").tag(false)
+        Text("Allowlist · Only Listed Apps").tag(true)
       }
+      .labelsHidden()
+      .pickerStyle(.segmented)
       .padding(.vertical, 8)
 
       if ignoreAllAppsExceptListed && whitelistedApps.isEmpty {
         LearningBanner(
           kind: .warning,
-          message: NSLocalizedString("The allowlist is empty, so no app is captured. Add your reading apps or switch to blocklist mode.", comment: "")
+          message: NSLocalizedString("Allowlist is empty — no app will be captured.", comment: "")
         )
         .padding(.bottom, 8)
       }
@@ -372,8 +344,7 @@ struct CaptureSettingsPage: View {
 
   private var contentFilterSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Content Filtering", comment: ""),
-      subtitle: NSLocalizedString("Built-in filter rules and custom regular expressions are managed separately. Text matching any enabled rule is skipped.", comment: "")
+      NSLocalizedString("Content Filtering", comment: "")
     ) {
       // 1. 内置过滤规则
       VStack(alignment: .leading, spacing: 0) {
@@ -385,31 +356,26 @@ struct CaptureSettingsPage: View {
 
         SettingsToggleRow(
           title: NSLocalizedString("URLs & Emails", comment: ""),
-          subtitle: NSLocalizedString("Filter http(s) links, domains and email addresses", comment: ""),
           isOn: $filterURLsAndEmails
         )
         SettingsRowDivider()
         SettingsToggleRow(
           title: NSLocalizedString("File Path", comment: ""),
-          subtitle: NSLocalizedString("Filter Unix / Windows paths and file references with extensions", comment: ""),
           isOn: $filterFilePaths
         )
         SettingsRowDivider()
         SettingsToggleRow(
           title: NSLocalizedString("Terminal Command", comment: ""),
-          subtitle: NSLocalizedString("Filter shell prompts, package-manager commands and terminal error logs", comment: ""),
           isOn: $filterTerminalCommands
         )
         SettingsRowDivider()
         SettingsToggleRow(
           title: NSLocalizedString("Code Snippet", comment: ""),
-          subtitle: NSLocalizedString("Filter code syntax, snake_case/camelCase identifiers and CLI arguments", comment: ""),
           isOn: $filterCodeTokens
         )
         SettingsRowDivider()
         SettingsToggleRow(
           title: NSLocalizedString("Sensitive Information", comment: ""),
-          subtitle: NSLocalizedString("Filter password prompts, auth errors and clipboard content flagged by password managers", comment: ""),
           isOn: $filterSensitiveInfo
         )
       }
@@ -449,7 +415,7 @@ struct CaptureSettingsPage: View {
         }
 
         if customRegexRules.isEmpty {
-          Text("No custom regex rules yet. Enter one below to add it.")
+          Text("No rules yet.")
             .font(.caption)
             .foregroundStyle(.tertiary)
             .padding(.vertical, 4)
@@ -495,14 +461,14 @@ struct CaptureSettingsPage: View {
         // 实时测试区
         VStack(alignment: .leading, spacing: 6) {
           HStack(spacing: 8) {
-            Text("Test Filter Rules Live")
+            Text("Test Rules")
               .font(.caption.weight(.semibold))
               .foregroundStyle(.secondary)
             Spacer()
             regexTestResultBadge
           }
 
-          TextField("Enter any text to test (e.g. https://example.com, PROJ-1024 or serendipity)", text: $regexTestSample)
+          TextField("Paste sample text to test", text: $regexTestSample)
             .textFieldStyle(.roundedBorder)
         }
         .padding(.top, 4)
@@ -563,9 +529,7 @@ struct CaptureSettingsPage: View {
   private var regexTestResultBadge: some View {
     let trimmed = regexTestSample.trimmingCharacters(in: .whitespacesAndNewlines)
     if trimmed.isEmpty {
-      Text("Type text to see matching results instantly")
-        .font(.caption2)
-        .foregroundStyle(.tertiary)
+      EmptyView()
     } else if let matchedRule = firstMatchedCustomRule(for: trimmed) {
       let label = matchedRule.name.isEmpty ? NSLocalizedString("Custom Rules", comment: "") : matchedRule.name
       SettingsStatusPill(text: String(format: "Blocked · Matched %@", String(describing: label)), tone: .warning, systemImage: "nosign")
@@ -591,7 +555,7 @@ struct CaptureSettingsPage: View {
   // MARK: - E. 高级选项（默认折叠）
 
   private var advancedOptionsSection: some View {
-    SettingsSectionCard(NSLocalizedString("Advanced Options", comment: ""), subtitle: NSLocalizedString("Low-level clipboard settings, privacy type exemptions and filter pipeline diagnostics.", comment: "")) {
+    SettingsSectionCard(NSLocalizedString("Advanced Options", comment: "")) {
       DisclosureGroup(isExpanded: $isAdvancedExpanded) {
         VStack(alignment: .leading, spacing: 12) {
           // 1. 剪贴板轮询间隔
@@ -605,9 +569,6 @@ struct CaptureSettingsPage: View {
                 .foregroundStyle(.secondary)
             }
             Slider(value: $clipboardCheckInterval, in: 0.2...2.0, step: 0.1)
-            Text("Shorter intervals respond faster; the default 0.5 s balances responsiveness with minimal CPU usage.")
-              .font(.caption2)
-              .foregroundStyle(.secondary)
           }
 
           SettingsRowDivider()
@@ -675,11 +636,11 @@ struct CaptureSettingsPage: View {
         .padding(.bottom, 4)
       } label: {
         HStack {
-          Text(isAdvancedExpanded ? "Collapse Advanced Settings & Diagnostics" : "Expand clipboard detection settings, privacy types and filter diagnostics")
+          Text("Advanced Settings")
             .font(.callout)
             .foregroundStyle(.secondary)
           Spacer()
-          SubtleTagPill(String(format: "%@ · %@ privacy filters", String(describing: String(format: "%.1fs", clipboardCheckInterval)), String(describing: ignoredPasteboardTypes.count)))
+          SubtleTagPill(String(format: "%.1fs · %@ filters", clipboardCheckInterval, String(describing: ignoredPasteboardTypes.count)))
         }
         .padding(.vertical, 4)
       }

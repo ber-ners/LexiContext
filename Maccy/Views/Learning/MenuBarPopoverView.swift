@@ -136,9 +136,18 @@ struct MenuBarPopoverView: View {
     }
     .onDisappear {
       lookupTask?.cancel()
+      lookupTask = nil
       statusClearTask?.cancel()
+      statusClearTask = nil
       reloadTask?.cancel()
       reloadTask = nil
+      // 面板关闭时丢弃一次性的查词与概览快照，避免隐藏期间继续占用常驻内存。
+      lookupResults = []
+      recentCaptures = []
+      stats = StatisticsService.MenuCounts(captures: 0, due: 0, vocabulary: 0)
+      statusMessage = nil
+      optionalSentence = ""
+      showSentenceField = false
       StudyTimeTracker.shared.setPopoverVisible(false)
     }
     .onChange(of: lookupQuery) { _, newValue in
@@ -213,7 +222,7 @@ struct MenuBarPopoverView: View {
 
       if showSentenceField && hasLookupQuery {
         let sentenceShape = RoundedRectangle(cornerRadius: LearningTheme.itemCornerRadius, style: .continuous)
-        TextField("Optional: paste or enter a sentence containing this word…", text: $optionalSentence)
+        TextField("Add a sentence…", text: $optionalSentence)
           .textFieldStyle(.plain)
           .font(.caption)
           .padding(.horizontal, 10)
@@ -276,7 +285,7 @@ struct MenuBarPopoverView: View {
           .font(.caption)
           .foregroundStyle(.secondary)
       } else if lookupResults.isEmpty {
-        Text(hasEnabledLexicons ? "No local lexicon match; the word can be collected directly." : "No local lexicon is enabled; words can be collected directly.")
+        Text("No match — collect directly")
           .font(.caption)
           .foregroundStyle(.secondary)
         if !hasEnabledLexicons {
@@ -345,7 +354,7 @@ struct MenuBarPopoverView: View {
       sectionTitle(NSLocalizedString("Recent Captures", comment: ""))
 
       if recentCaptures.isEmpty {
-        Text(capturePaused ? "Nothing captured; quiet capture is paused." : "Nothing captured yet. Copy an English word to collect it.")
+        Text(capturePaused ? "Capture paused" : "Nothing captured yet")
           .font(.caption)
           .foregroundStyle(.secondary)
           .frame(maxWidth: .infinity, alignment: .leading)

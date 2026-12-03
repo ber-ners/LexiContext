@@ -39,8 +39,7 @@ struct GeneralSettingsPage: View {
 
   private var appearanceSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Appearance & Interface", comment: ""),
-      subtitle: NSLocalizedString("Customize workbench colors and information density; changes apply to the main window immediately.", comment: "")
+      NSLocalizedString("Appearance & Interface", comment: "")
     ) {
       VStack(alignment: .leading, spacing: 10) {
         Text("Appearance Theme")
@@ -58,10 +57,7 @@ struct GeneralSettingsPage: View {
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Interface Layout", comment: ""),
-        subtitle: layoutDensity == .standard
-          ? NSLocalizedString("Standard padding and group spacing for comfortable reading on larger screens", comment: "")
-          : NSLocalizedString("Tighter card padding and row height to fit more settings on screen", comment: "")
+        title: NSLocalizedString("Interface Layout", comment: "")
       ) {
         Picker("Interface Layout", selection: $layoutDensity) {
           ForEach(LearningLayoutDensity.allCases) { density in
@@ -85,50 +81,44 @@ struct GeneralSettingsPage: View {
         visualStyle = style
       }
     } label: {
-      VStack(alignment: .leading, spacing: 8) {
-        themeSwatch(for: style)
-          .frame(height: 36)
-          .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-          .overlay(
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-              .strokeBorder(Color.white.opacity(style.isDarkCanvas ? 0.12 : 0.18), lineWidth: 0.75)
-          )
-
-        HStack(spacing: 6) {
-          Text(style.displayName)
-            .font(.system(size: 12.5, weight: isSelected ? .semibold : .medium))
-            .foregroundStyle(.primary)
-            .lineLimit(1)
-
-          Spacer(minLength: 4)
-
+      themeSwatch(for: style)
+        .frame(height: 46)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(
+          RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .strokeBorder(Color.white.opacity(style.isDarkCanvas ? 0.12 : 0.18), lineWidth: 0.75)
+        )
+        .overlay(alignment: .topTrailing) {
           if isSelected {
             Image(systemName: "checkmark.circle.fill")
               .font(.system(size: 13))
               .foregroundStyle(accent)
+              .shadow(radius: 1)
+              .padding(5)
           }
         }
-      }
-      .padding(10)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .background(
-        shape.fill(
-          isSelected
-            ? LearningTheme.accentBadgeFill(for: currentStyle)
-            : LearningTheme.nestedSurfaceFill(for: currentStyle)
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+          shape.fill(
+            isSelected
+              ? LearningTheme.accentBadgeFill(for: currentStyle)
+              : LearningTheme.nestedSurfaceFill(for: currentStyle)
+          )
         )
-      )
-      .overlay(
-        shape.strokeBorder(
-          isSelected
-            ? accent.opacity(0.65)
-            : LearningTheme.nestedSurfaceBorder(for: currentStyle),
-          lineWidth: isSelected ? 1.25 : 0.75
+        .overlay(
+          shape.strokeBorder(
+            isSelected
+              ? accent.opacity(0.65)
+              : LearningTheme.nestedSurfaceBorder(for: currentStyle),
+            lineWidth: isSelected ? 1.25 : 0.75
+          )
         )
-      )
-      .contentShape(shape)
+        .contentShape(shape)
     }
     .buttonStyle(.plain)
+    .help(style.displayName)
+    .accessibilityLabel(style.displayName)
   }
 
   @ViewBuilder
@@ -179,12 +169,10 @@ struct GeneralSettingsPage: View {
 
   private var shortcutsSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Global Shortcut", comment: ""),
-      subtitle: NSLocalizedString("Click Record to set a new shortcut, or the clear button on the right to remove it. Changes take effect immediately.", comment: "")
+      NSLocalizedString("Global Shortcut", comment: "")
     ) {
       SettingsRow(
-        title: NSLocalizedString("Quiet Selection Capture", comment: ""),
-        subtitle: NSLocalizedString("Press after selecting English text in any app to quietly collect the word and its original sentence", comment: "")
+        title: NSLocalizedString("Quiet Selection Capture", comment: "")
       ) {
         KeyboardShortcuts.Recorder(for: .captureSelection) { _ in
           refreshShortcutConflict()
@@ -195,8 +183,7 @@ struct GeneralSettingsPage: View {
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Open Main Learning Window", comment: ""),
-        subtitle: NSLocalizedString("Quickly summon or focus the main window from any workspace", comment: "")
+        title: NSLocalizedString("Open Main Learning Window", comment: "")
       ) {
         KeyboardShortcuts.Recorder(for: .openLearningWindow) { _ in
           refreshShortcutConflict()
@@ -226,14 +213,10 @@ struct GeneralSettingsPage: View {
 
   private var systemIntegrationSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("System Integration", comment: ""),
-      subtitle: NSLocalizedString("Manage macOS Accessibility authorization and launch-at-login.", comment: "")
+      NSLocalizedString("System Integration", comment: "")
     ) {
       SettingsRow(
-        title: NSLocalizedString("macOS Accessibility Permission", comment: ""),
-        subtitle: isAccessibilityTrusted
-          ? NSLocalizedString("Authorized for selection reading, original-sentence context extraction and safe keystroke fallback", comment: "")
-          : NSLocalizedString("Not authorized; active selection capture and original-sentence extraction in some apps will be limited", comment: "")
+        title: NSLocalizedString("macOS Accessibility Permission", comment: "")
       ) {
         HStack(spacing: 8) {
           SettingsStatusPill(
@@ -270,8 +253,7 @@ struct GeneralSettingsPage: View {
       SettingsRowDivider()
 
       SettingsRow(
-        title: NSLocalizedString("Launch at Login", comment: ""),
-        subtitle: NSLocalizedString("Resides in the menu bar after login, ready for quiet capture", comment: "")
+        title: NSLocalizedString("Launch at Login", comment: "")
       ) {
         LaunchAtLogin.Toggle("")
           .labelsHidden()
@@ -285,12 +267,10 @@ struct GeneralSettingsPage: View {
 
   private var notificationsSection: some View {
     SettingsSectionCard(
-      NSLocalizedString("Notifications & Feedback", comment: ""),
-      subtitle: NSLocalizedString("Controls the lightweight feedback shown after a capture completes.", comment: "")
+      NSLocalizedString("Notifications & Feedback", comment: "")
     ) {
       SettingsToggleRow(
         title: NSLocalizedString("Capture Success Notifications", comment: ""),
-        subtitle: NSLocalizedString("Send a light macOS notification after quietly collecting a word or appending a sentence", comment: ""),
         isOn: $silentNotificationsEnabled
       )
 
@@ -298,7 +278,6 @@ struct GeneralSettingsPage: View {
 
       SettingsToggleRow(
         title: NSLocalizedString("Capture Sound", comment: ""),
-        subtitle: NSLocalizedString("Play a very soft sound with capture-success notifications (requires capture notifications to be enabled)", comment: ""),
         isOn: $captureSoundEnabled,
         isDisabled: !silentNotificationsEnabled
       )
@@ -308,10 +287,7 @@ struct GeneralSettingsPage: View {
   // MARK: - E. 版本与更新
 
   private var updateSection: some View {
-    SettingsSectionCard(
-      "版本与更新",
-      subtitle: "检查 GitHub Release 新版本，下载安装包后用 SHA-256 摘要校验完整性。"
-    ) {
+    SettingsSectionCard("版本与更新") {
       AppUpdateSettingsSection()
     }
   }

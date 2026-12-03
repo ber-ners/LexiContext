@@ -183,6 +183,11 @@ final class Clipboard {
   }
 
   func checkForChangesInPasteboard() {
+    // 轮询每秒多次，显式池化可及时回收 NSPasteboard/NSRunningApplication 的 Objective-C 临时对象。
+    autoreleasepool { checkForChangesInPasteboardImpl() }
+  }
+
+  private func checkForChangesInPasteboardImpl() {
     guard !isInternalCaptureInProgress else { return }
     guard let currentApp = sourceApp, currentApp.processIdentifier == sampledSourcePID else {
       discardChangesAcrossAppSwitch()

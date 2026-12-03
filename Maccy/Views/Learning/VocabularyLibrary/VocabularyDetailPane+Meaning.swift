@@ -136,7 +136,7 @@ extension VocabularyDetailPane {
             .foregroundStyle(LearningTheme.coral)
         }
       } else if vocabulary.resolvedMatchStatus != .unmatched {
-        Text("No definition yet. Click “Edit” at the top right to add one.")
+        Text("No definition yet")
           .font(.callout)
           .foregroundStyle(.tertiary)
       }
@@ -276,7 +276,7 @@ extension VocabularyDetailPane {
         HStack(spacing: 6) {
           ProgressView()
             .controlSize(.small)
-          Text("Searching local lexicon candidates and offline breakdown…")
+          Text("Searching local lexicon…")
             .font(.caption)
             .foregroundStyle(.secondary)
         }

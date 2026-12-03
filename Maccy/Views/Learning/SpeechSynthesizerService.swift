@@ -36,12 +36,12 @@ final class SpeechSynthesizerService: NSObject, AVSpeechSynthesizerDelegate {
   private(set) var isSpeaking: Bool = false
   private(set) var activeToken: String? = nil
 
-  @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
+  /// 延迟创建：只在真正发音时才分配合成器及其音频缓冲，空闲菜单栏模式不持有。
+  @ObservationIgnored private var synthesizer: AVSpeechSynthesizer?
   @ObservationIgnored private var currentUtteranceId: ObjectIdentifier?
 
   private override init() {
     super.init()
-    synthesizer.delegate = self
   }
 
   func isPlaying(token: String) -> Bool {
@@ -76,7 +76,7 @@ final class SpeechSynthesizerService: NSObject, AVSpeechSynthesizerDelegate {
     currentUtteranceId = nil
     activeToken = nil
     isSpeaking = false
-    if synthesizer.isSpeaking {
+    if let synthesizer, synthesizer.isSpeaking {
       synthesizer.stopSpeaking(at: .immediate)
     }
   }
@@ -85,6 +85,7 @@ final class SpeechSynthesizerService: NSObject, AVSpeechSynthesizerDelegate {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return }
 
+    let synthesizer = ensureSynthesizer()
     if synthesizer.isSpeaking {
       synthesizer.stopSpeaking(at: .immediate)
     }
@@ -97,6 +98,14 @@ final class SpeechSynthesizerService: NSObject, AVSpeechSynthesizerDelegate {
     activeToken = token
     isSpeaking = true
     synthesizer.speak(utterance)
+  }
+
+  private func ensureSynthesizer() -> AVSpeechSynthesizer {
+    if let synthesizer { return synthesizer }
+    let created = AVSpeechSynthesizer()
+    created.delegate = self
+    synthesizer = created
+    return created
   }
 
   // MARK: - AVSpeechSynthesizerDelegate

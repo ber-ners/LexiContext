@@ -103,7 +103,7 @@ struct LexiconManagementView: View {
           dailyWordbookStrip(for: activeWordbook)
         } else {
           Label(
-            sources.isEmpty ? NSLocalizedString("Install or import a wordbook first, then click “Set as Wordbook” to begin.", comment: "") : NSLocalizedString("Click “Set as Wordbook” below to choose which book supplies your daily new words.", comment: ""),
+            sources.isEmpty ? NSLocalizedString("Install or import a wordbook to begin.", comment: "") : NSLocalizedString("Set a wordbook to supply daily new words.", comment: ""),
             systemImage: "book.closed"
           )
             .font(.callout)
@@ -111,9 +111,6 @@ struct LexiconManagementView: View {
         }
         summaryStrip
         feedbackBanners
-        Text("“Look Up” finds definitions for your saved words. “Set as Wordbook” chooses which book supplies new words.")
-          .font(.caption)
-          .foregroundStyle(.secondary)
         bookshelfSection
       }
       .padding(24)
@@ -237,7 +234,7 @@ struct LexiconManagementView: View {
         value: "\(enabledSourcesCount) / \(sources.count)",
         subtitle: sources.isEmpty
           ? NSLocalizedString("No lexicon installed", comment: "")
-          : (disabledCount > 0 ? String(format: "%@ more are disabled", String(describing: disabledCount)) : NSLocalizedString("All Participate in Auto-Matching", comment: "")),
+          : (disabledCount > 0 ? String(format: "%@ disabled", String(describing: disabledCount)) : NSLocalizedString("All enabled", comment: "")),
         icon: "books.vertical.fill",
         tint: enabledSourcesCount > 0 ? LearningTheme.softBlue : .secondary
       )
@@ -247,7 +244,7 @@ struct LexiconManagementView: View {
         value: activeEntriesCount.formatted(),
         subtitle: totalEntriesCount > activeEntriesCount
           ? String(format: "%@ entries installed in total", String(describing: totalEntriesCount.formatted()))
-          : NSLocalizedString("Instant Offline Lookup", comment: ""),
+          : NSLocalizedString("Offline lookup ready", comment: ""),
         icon: "text.magnifyingglass",
         tint: activeEntriesCount > 0 ? LearningTheme.indigo : .secondary
       )
@@ -266,7 +263,7 @@ struct LexiconManagementView: View {
             .font(LearningFont.metricLarge)
             .monospacedDigit()
             .foregroundStyle(unmatchedVocabularyCount > 0 ? LearningTheme.amber : .primary)
-          Text(unmatchedVocabularyCount > 0 ? "Enable a lexicon to fill in definitions with one tap" : "All new words have matched definitions")
+          Text(unmatchedVocabularyCount > 0 ? "Enable a lexicon to fill in definitions" : "All matched")
             .font(.caption2)
             .foregroundStyle(.tertiary)
             .lineLimit(1)
@@ -335,9 +332,6 @@ struct LexiconManagementView: View {
           Text(book.name)
             .font(.headline)
             .lineLimit(1)
-          Text(wordbookSelectionMode.planDescription)
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         Spacer(minLength: 4)
         if let onStartWordbook {
@@ -350,7 +344,7 @@ struct LexiconManagementView: View {
 
       HStack(spacing: 12) {
         if let progress = activeProgress {
-          Text(String(format: "%@ / %@ words collected in this book", String(describing: progress.learned.formatted()), String(describing: progress.total.formatted())))
+          Text(String(format: "%@ / %@ collected", String(describing: progress.learned.formatted()), String(describing: progress.total.formatted())))
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
         }

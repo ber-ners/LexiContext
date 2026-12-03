@@ -18,6 +18,11 @@ class ApplicationImage {
     self.image = image
   }
 
+  /// 缓存淘汰或应用退出时关闭图标监听的文件描述符，避免长期累积内核句柄。
+  deinit {
+    eventSource?.cancel()
+  }
+
   var isFallback: Bool {
     nsImage === Self.fallbackImage
   }

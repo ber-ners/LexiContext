@@ -97,9 +97,6 @@ struct BatchExtractPhrasesSheet: View {
         VStack(alignment: .leading, spacing: 3) {
           Text("Batch Sort Unmatched Phrases")
             .font(.headline)
-          Text("Automatically filters function words and extracts content words; matched local lexicon entries link back to the original phrase as a contextual example.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
         Spacer()
         Button("Close") {
@@ -130,7 +127,7 @@ struct BatchExtractPhrasesSheet: View {
           HStack(spacing: 8) {
             ProgressView()
               .controlSize(.small)
-            Text("Identifying content words and pre-matching local lexicons…")
+            Text("Extracting words…")
               .font(.caption)
               .foregroundStyle(.secondary)
           }
@@ -138,8 +135,7 @@ struct BatchExtractPhrasesSheet: View {
         } else if previews.isEmpty {
           ContentUnavailableView(
             NSLocalizedString("No unmatched phrases with extractable words", comment: ""),
-            systemImage: "checkmark.circle",
-            description: Text("All unmatched phrases in the current scope have been sorted out.")
+            systemImage: "checkmark.circle"
           )
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {

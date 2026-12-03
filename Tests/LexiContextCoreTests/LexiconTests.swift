@@ -210,6 +210,65 @@ struct LexiconTests {
     #expect(Set(lookups.map { "\($0.queryValue)|\($0.sourceId.uuidString)" }).count == 3)
   }
 
+  @Test("语境候选池有界且仍覆盖整本词书")
+  func candidateSampleIsBoundedAndSpread() async throws {
+    let store = try LexiconStore(inMemory: true)
+    let sourceId = UUID()
+    let entries = (0..<5_000).map { index in
+      LexiconEntry(sourceId: sourceId, word: "word\(index)", normalizedWord: "word\(index)")
+    }
+    try await store.insertBatch(entries)
+
+    let all = try await store.fetchCandidates(forSourceId: sourceId)
+    let sampled = try await store.fetchCandidates(forSourceId: sourceId, maxEntries: 100)
+    #expect(all.count == 5_000)
+    #expect(sampled.count <= 100)
+    #expect(sampled.count >= 90)
+    // 等距抽样覆盖词书首尾，而不是只取前 100 条。
+    #expect(sampled.first?.normalizedWord.hasPrefix("word") == true)
+    #expect(sampled.last?.normalizedWord.hasPrefix("word") == true)
+    #expect(sampled.last?.normalizedWord != sampled.first?.normalizedWord)
+  }
+
+  @Test("流式 JSON 导入支持键值根对象并跳过非词条值")
+  func streamedKeyValueJSONImport() async throws {
+    let store = try LexiconStore(inMemory: true)
+    let importer = LexiconImporter(store: store, batchSize: 2)
+    let sourceId = UUID()
+    let json = """
+    {
+      "resilient": {"meaning": "有韧性", "tags": ["IELTS"]},
+      "ubiquitous": "无处不在的",
+      "ignoredNumber": 42
+    }
+    """
+    let url = try makeTempFile(name: "keyed.json", content: json)
+    let summary = try await importer.importFile(at: url, sourceId: sourceId)
+
+    #expect(summary.importedCount == 2)
+    #expect(summary.skippedCount == 1)
+    #expect(try await store.findExact(normalizedWord: "resilient", sourceId: sourceId)?.meaning == "有韧性")
+    #expect(try await store.findExact(normalizedWord: "ubiquitous", sourceId: sourceId)?.meaning == "无处不在的")
+  }
+
+  @Test("流式 JSON 导入跨越预读分块仍保留全部词条")
+  func streamedJSONImportAcrossChunkBoundaries() async throws {
+    let store = try LexiconStore(inMemory: true)
+    let importer = LexiconImporter(store: store, batchSize: 7)
+    let sourceId = UUID()
+    // 每条约 90 字节，总量远大于 8 KiB 预读块，强制多次滚动缓冲压缩。
+    let entries = (0..<200).map { index in
+      "{\"word\": \"word\(index)\", \"meaning\": \"释义编号\(index) 填充填充填充填充填充填充填充填充填充填充填充填充填充\"}"
+    }
+    let json = "[\n" + entries.joined(separator: ",\n") + "\n]"
+    let url = try makeTempFile(name: "large.json", content: json)
+    let summary = try await importer.importFile(at: url, sourceId: sourceId)
+
+    #expect(summary.importedCount == 200)
+    #expect(try await store.entryCount(forSourceId: sourceId) == 200)
+    #expect(try await store.findExact(normalizedWord: "word199", sourceId: sourceId) != nil)
+  }
+
   // MARK: - 2. Capture Filter Pipeline, Window Offset Extraction & Deduplication Tests
 
 }

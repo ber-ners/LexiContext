@@ -112,7 +112,9 @@ final class ActiveSelectionCapture {
         throw ActiveCaptureError.clipboardCannotBePreserved
       }
       if !clipboard.shouldIgnore(types: Set(pasteboard.types ?? [])),
-         let text = pasteboard.string(forType: .string) {
+         let data = pasteboard.data(forType: .string) {
+        // 与被动捕获一致，只解码有限前缀，防止超大剪贴板文本在降级路径整段驻留。
+        let text = CaptureTextBound.decodedPrefix(from: data)
         capturedText = CaptureFilterPipeline.collapseWhitespace(text)
       }
       guard originalSnapshot.restore(to: pasteboard, ifUnchangedSince: currentChangeCount) else {

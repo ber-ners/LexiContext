@@ -475,6 +475,8 @@ final class LearningRepository {
 
   func menuCounts() -> StatisticsService.MenuCounts { statisticsService.menuCounts() }
 
+  func clearAnalyticsCaches() { statisticsService.clearCaches() }
+
   func computeAnalytics(
     trendDays: Int,
     heatmapSpan: HeatmapSpan,

@@ -91,7 +91,7 @@ struct SettingsSectionCard<Trailing: View, Content: View>: View {
       }
       .padding(.horizontal, density.cardPadding)
       .padding(.top, density.cardPadding)
-      .padding(.bottom, density == .compact ? 10 : 12)
+      .padding(.bottom, density == .compact ? 8 : 10)
 
       SettingsCardDivider()
 
@@ -163,7 +163,7 @@ struct SettingsRow<Control: View>: View {
   @ViewBuilder let control: () -> Control
 
   var body: some View {
-    HStack(alignment: .center, spacing: 16) {
+    HStack(alignment: .center, spacing: 14) {
       VStack(alignment: .leading, spacing: 2.5) {
         HStack(spacing: 5) {
           Text(title)

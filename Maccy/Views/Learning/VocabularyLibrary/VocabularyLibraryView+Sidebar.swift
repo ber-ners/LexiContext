@@ -421,10 +421,6 @@ extension VocabularyLibraryView {
       if hasSearchOrFilter {
         Text("No Matching Words")
           .font(.subheadline.weight(.semibold))
-        Text("Try clearing the search term or changing the status filter.")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
         Button("Reset Filters") {
           searchText = ""
           selectedFilter = .all
@@ -435,7 +431,7 @@ extension VocabularyLibraryView {
         let dayLabel = calendar.isDateInToday(day) ? NSLocalizedString("Today", comment: "") : Self.shortDayTitle(for: day, calendar: calendar)
         Text(String(format: "%@No captured words", String(describing: dayLabel)))
           .font(.subheadline.weight(.semibold))
-        Text("Press ⌘⇧L on selected text in any app, or copy English text, to collect it automatically.")
+        Text("Select text and press ⌘⇧L to collect.")
           .font(.caption)
           .foregroundStyle(.secondary)
           .multilineTextAlignment(.center)
@@ -478,7 +474,7 @@ extension VocabularyLibraryView {
       } else {
         Text("Vocabulary is empty")
           .font(.subheadline.weight(.semibold))
-        Text("Press ⌘⇧L on a selection to capture it quietly, or click the top-right button to collect the first word manually.")
+        Text("Select text and press ⌘⇧L to collect.")
           .font(.caption)
           .foregroundStyle(.secondary)
           .multilineTextAlignment(.center)
