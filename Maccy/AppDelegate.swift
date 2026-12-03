@@ -20,7 +20,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   func applicationWillFinishLaunching(_ notification: Notification) {
     NSScrollView.suppressAllScrollbarsGlobally()
     SettingsMigrationV2.migrateIfNeeded()
-    setupSettingsShortcut()
 
     #if DEBUG
     if Storage.isPreview {
@@ -34,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     setupStatusItem()
     if !Self.isTesting {
       setupHotKeys()
+      setupSettingsShortcut()
       CaptureCoordinator.shared.start()
       StudyTimeTracker.shared.startBackend()
 
@@ -157,28 +157,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
   }
 
-  /// 纯菜单栏（LSUIElement）应用没有可见主菜单，但仍用标准主菜单项承载 `⌘,`。
-  /// 本地事件监听作为 SwiftUI / AppKit 在后续接管主菜单时的兜底，两者都走同一个幂等入口。
+  /// 纯菜单栏（LSUIElement）应用的 `⌘,` 入口。绝不替换 `NSApp.mainMenu`，
+  /// 否则会丢掉 SwiftUI 的 Edit / Quit 等标准菜单；只在已有应用菜单里补一项。
+  /// 本地事件监听覆盖 `.accessory` 模式以及 SwiftUI 尚未建立主菜单的情况。
   private func setupSettingsShortcut() {
-    let mainMenu = NSMenu()
-    let appMenuItem = NSMenuItem()
-    appMenuItem.title = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "RiC"
-    let appMenu = NSMenu()
-    let settingsItem = NSMenuItem(
-      title: NSLocalizedString("Settings…", comment: ""),
-      action: #selector(openSettings(_:)),
-      keyEquivalent: ","
-    )
-    settingsItem.keyEquivalentModifierMask = .command
-    settingsItem.target = self
-    appMenu.addItem(settingsItem)
-    appMenuItem.submenu = appMenu
-    mainMenu.addItem(appMenuItem)
-    NSApp.mainMenu = mainMenu
+    if let appMenu = NSApp.mainMenu?.items.first?.submenu,
+       !appMenu.items.contains(where: { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask.contains(.command) }) {
+      let settingsItem = NSMenuItem(
+        title: NSLocalizedString("Settings…", comment: ""),
+        action: #selector(openSettings(_:)),
+        keyEquivalent: ","
+      )
+      settingsItem.keyEquivalentModifierMask = .command
+      settingsItem.target = self
+      appMenu.addItem(settingsItem)
+    }
 
     NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-      guard event.modifierFlags.contains(.command),
-            event.characters(byApplyingModifiers: []) == "," else { return event }
+      guard event.modifierFlags.intersection([.command, .option, .control, .shift]) == [.command],
+            event.charactersIgnoringModifiers == "," else { return event }
       Task { @MainActor in self?.openMainWindow(section: .settings) }
       return nil
     }
