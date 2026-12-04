@@ -87,55 +87,10 @@ private struct LearningVisualStyleKey: EnvironmentKey {
   static let defaultValue: LearningVisualStyle = .darkPink
 }
 
-/// 界面布局密度（标准布局 / 紧凑布局），控制设置卡片与工作台面板间距。
-nonisolated enum LearningLayoutDensity: String, CaseIterable, Identifiable, Codable, Sendable {
-  case standard
-  case compact
-
-  var id: String { rawValue }
-
-  var displayName: String {
-    switch self {
-    case .standard: return NSLocalizedString("Standard Layout", comment: "")
-    case .compact: return NSLocalizedString("Compact Layout", comment: "")
-    }
-  }
-
-  var cardPadding: CGFloat {
-    switch self {
-    case .standard: return 16
-    case .compact: return 12
-    }
-  }
-
-  var sectionSpacing: CGFloat {
-    switch self {
-    case .standard: return 16
-    case .compact: return 11
-    }
-  }
-
-  var rowVerticalPadding: CGFloat {
-    switch self {
-    case .standard: return 8
-    case .compact: return 5
-    }
-  }
-}
-
-private struct LearningLayoutDensityKey: EnvironmentKey {
-  static let defaultValue: LearningLayoutDensity = .standard
-}
-
 extension EnvironmentValues {
   var learningVisualStyle: LearningVisualStyle {
     get { self[LearningVisualStyleKey.self] }
     set { self[LearningVisualStyleKey.self] = newValue }
-  }
-
-  var learningLayoutDensity: LearningLayoutDensity {
-    get { self[LearningLayoutDensityKey.self] }
-    set { self[LearningLayoutDensityKey.self] = newValue }
   }
 }
 

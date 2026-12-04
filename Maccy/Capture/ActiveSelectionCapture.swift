@@ -97,9 +97,6 @@ final class ActiveSelectionCapture {
           NSWorkspace.shared.frontmostApplication?.processIdentifier == sourcePID else {
       throw ActiveCaptureError.clipboardCannotBePreserved
     }
-    clipboard.isInternalCaptureInProgress = true
-    defer { clipboard.isInternalCaptureInProgress = false }
-
     clipboard.simulateCopyKeystroke()
 
     var capturedText: String?
@@ -120,7 +117,6 @@ final class ActiveSelectionCapture {
       guard originalSnapshot.restore(to: pasteboard, ifUnchangedSince: currentChangeCount) else {
         throw ActiveCaptureError.clipboardCannotBePreserved
       }
-      clipboard.syncChangeCount()
       break
     }
 
@@ -130,7 +126,6 @@ final class ActiveSelectionCapture {
 
     let wordCount = text.split(whereSeparator: \.isWhitespace).count
     let isSentence = wordCount > 4
-    clipboard.isInternalCaptureInProgress = false
     let probed = await Accessibility.probeContextSentence(forWord: text, sourcePID: sourcePID)
 
     let contextSentence = isSentence ? text : probed.sentence

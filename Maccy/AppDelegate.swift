@@ -34,14 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     if !Self.isTesting {
       setupHotKeys()
       setupSettingsShortcut()
-      CaptureCoordinator.shared.start()
       StudyTimeTracker.shared.startBackend()
-
-      Task {
-        for await _ in Defaults.updates(.clipboardCheckInterval, initial: false) {
-          Clipboard.shared.restart()
-        }
-      }
     }
 
     #if DEBUG

@@ -27,6 +27,12 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
   更新信任模型对齐 KuroCat：只有 GitHub Release 是权威来源；`tag_name` 在拼进 URL 前校验，下载地址由固定常量加校验过的 tag 重建，JSON 中的地址一律忽略；自动安装要求 REST `asset.digest`，`SHA256SUMS.txt` 不再作为安装授权。未引入镜像、Appcast 或额外后端。
 - `PRIVACY.md` and `SECURITY.md` now document the opt-in automatic check, 403 cooldown, digest-pinned verification, code-signature check and no-privilege-escalation fallback.
   `PRIVACY.md` 与 `SECURITY.md` 已补充可选自动检查、403 冷却、摘要绑定校验、代码签名校验与不提权的降级方案。
+- Capture now starts only from `⌘⇧L` selection capture; passive clipboard monitoring (the "Clipboard Monitoring" toggle and its polling timer) was removed as redundant. The `passiveClipboardCaptureEnabled` / `clipboardCheckInterval` preferences, the poll-interval slider, and the clipboard-only polling test were dropped. The clipboard is still read transiently in the selection-capture `⌘C` fallback and restored afterwards; no clipboard history is stored.
+  捕获现在仅由 `⌘⇧L` 划词触发；被动剪贴板监听（「剪贴板监听」开关及轮询定时器）因功能重复被移除。相应的 `passiveClipboardCaptureEnabled` / `clipboardCheckInterval` 偏好、轮询间隔滑块与轮询测试一并删除。划词捕获的 `⌘C` 降级路径仍会临时读取并还原剪贴板，不保存剪贴板历史。
+- Removed the Interface Layout switcher (standard/compact) from Settings; RiC now always uses the standard layout. The local `learningLayoutDensity` preference was dropped along with its unused localization strings.
+  移除设置中的「界面布局」切换器（标准 / 紧凑），RiC 现固定使用标准布局；同时删除本地 `learningLayoutDensity` 偏好及其不再使用的本地化字符串。
+- Preferences now uses a fixed, vertically centered icon-only tab rail between the sidebar and the main content; pages scroll independently while the four tabs (设置 / 捕获 / 词库 / 复习计划) stay in place, reusing the existing segmented control with no state-logic changes.
+  偏好设置改为左侧边栏与主内容区之间固定垂直居中的纯图标导航；四个页签（设置 / 捕获 / 词库 / 复习计划）始终悬浮原位、主内容独立滚动，复用现有分段控件且不改动状态与切换逻辑。
 - Unified every GitHub repository link on the canonical `ber-ners/LexiContext` slug (in-app update API, both READMEs, launch posts, and the release-payload test fixture).
   统一所有 GitHub 仓库链接为规范名称 `ber-ners/LexiContext`（应用内更新 API、两份 README、发布文案与测试夹具）。
 - `PRIVACY.md` and `SECURITY.md` now document the user-triggered update check and installer/checksum download against `api.github.com` and GitHub Releases over HTTPS, move version references to v0.2.2, and reiterate that RiC performs no automatic update check on launch and sends no telemetry.

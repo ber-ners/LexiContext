@@ -116,10 +116,13 @@ private struct LearningPrimaryCTAButtonBody: View {
 // MARK: - Reusable Unified Components
 
 /// 全站统一分段控制器（内置 `matchedGeometryEffect` 弹簧滑块，适配双风格）。
+/// 同一组件支持横向文字标签与纵向纯图标两种排列，复用选中态、动画与主题样式。
 struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
   let options: [Option]
   @Binding var selection: Option
   let titleForOption: (Option) -> String
+  let imageForOption: ((Option) -> String?)?
+  let isVertical: Bool
 
   @Environment(\.learningVisualStyle) private var visualStyle
   @Environment(\.colorScheme) private var colorScheme
@@ -129,53 +132,29 @@ struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
   init(
     options: [Option],
     selection: Binding<Option>,
-    title: @escaping (Option) -> String
+    title: @escaping (Option) -> String,
+    image: ((Option) -> String?)? = nil,
+    vertical: Bool = false
   ) {
     self.options = options
     self._selection = selection
     self.titleForOption = title
+    self.imageForOption = image
+    self.isVertical = vertical
   }
 
   var body: some View {
     let outerShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-    let thumbShape = RoundedRectangle(cornerRadius: 6, style: .continuous)
 
-    HStack(spacing: 2) {
-      ForEach(options) { option in
-        let isSelected = selection == option
-        Button {
-          withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
-            selection = option
-          }
-        } label: {
-          Text(titleForOption(option))
-            .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
-            .foregroundStyle(isSelected ? .primary : .secondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4.5)
-            .background {
-              if isSelected {
-                thumbShape
-                  .fill(visualStyle.isDarkCanvas ? LearningTheme.controlSurfaceFill(for: visualStyle, isHovered: true) : Color.white)
-                  .overlay(
-                    thumbShape
-                      .strokeBorder(
-                        visualStyle.isDarkCanvas ? Color.white.opacity(0.10) : Color.black.opacity(0.06),
-                        lineWidth: 0.5
-                      )
-                  )
-                  .shadow(
-                    color: LearningTheme.cardShadowColor(for: colorScheme),
-                    radius: 2,
-                    x: 0,
-                    y: 1
-                  )
-                  .matchedGeometryEffect(id: "LearningSegmentedThumb", in: thumbNamespace)
-              }
-            }
-            .contentShape(thumbShape)
+    Group {
+      if isVertical {
+        VStack(spacing: 2) {
+          ForEach(options) { segment(for: $0) }
         }
-        .buttonStyle(.plain)
+      } else {
+        HStack(spacing: 2) {
+          ForEach(options) { segment(for: $0) }
+        }
       }
     }
     .padding(3)
@@ -188,6 +167,63 @@ struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
         .strokeBorder(LearningTheme.controlSurfaceBorder(for: visualStyle), lineWidth: 0.75)
     )
     .fixedSize()
+  }
+
+  @ViewBuilder
+  private func segment(for option: Option) -> some View {
+    let isSelected = selection == option
+    let thumbShape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+
+    Button {
+      withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
+        selection = option
+      }
+    } label: {
+      segmentLabel(for: option, isSelected: isSelected)
+        .background {
+          if isSelected {
+            thumbShape
+              .fill(visualStyle.isDarkCanvas ? LearningTheme.controlSurfaceFill(for: visualStyle, isHovered: true) : Color.white)
+              .overlay(
+                thumbShape
+                  .strokeBorder(
+                    visualStyle.isDarkCanvas ? Color.white.opacity(0.10) : Color.black.opacity(0.06),
+                    lineWidth: 0.5
+                  )
+              )
+              .shadow(
+                color: LearningTheme.cardShadowColor(for: colorScheme),
+                radius: 2,
+                x: 0,
+                y: 1
+              )
+              .matchedGeometryEffect(id: "LearningSegmentedThumb", in: thumbNamespace)
+          }
+        }
+        .contentShape(thumbShape)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text(titleForOption(option)))
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+
+  @ViewBuilder
+  private func segmentLabel(for option: Option, isSelected: Bool) -> some View {
+    if let imageName = imageForOption?(option), !imageName.isEmpty {
+      Image(systemName: imageName)
+        .font(.system(size: 15, weight: isSelected ? .semibold : .medium))
+        .foregroundStyle(isSelected ? LearningTheme.sectionAccent(for: visualStyle) : .secondary)
+        .frame(width: 24, height: 24)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
+        .help(titleForOption(option))
+    } else {
+      Text(titleForOption(option))
+        .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
+        .foregroundStyle(isSelected ? .primary : .secondary)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4.5)
+    }
   }
 }
 

@@ -190,7 +190,7 @@
 "Cancel Schedule" = "Cancel Schedule";
 "Cancel" = "Cancel";
 "Cancelled import of “%@”." = "Cancelled import of “%@”.";
-"Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review & Data tab." = "Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review & Data tab.";
+"Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review Plan tab." = "Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review Plan tab.";
 "Candidate words, definitions, yesterday's captures, sentence excerpts and source app names only — no local database files or private information." = "Candidate words, definitions, yesterday's captures, sentence excerpts and source app names only — no local database files or private information.";
 "Capture Filter Pipeline Diagnostics" = "Capture Filter Pipeline Diagnostics";
 "Capture Mode" = "Capture Mode";
@@ -221,8 +221,6 @@
 "Click to Pronounce" = "Click to Pronounce";
 "Click to test whether the current key and endpoint are reachable." = "Click to test whether the current key and endpoint are reachable.";
 "Click “Set as Wordbook” below to choose which book supplies your daily new words." = "Click “Set as Wordbook” below to choose which book supplies your daily new words.";
-"Clipboard Monitoring" = "Clipboard Monitoring";
-"Clipboard Poll Interval" = "Clipboard Poll Interval";
 "Clipboard" = "Clipboard";
 "Close" = "Close";
 "Cloze Typing" = "Cloze Typing";
@@ -251,7 +249,6 @@
 "Collection Rules" = "Collection Rules";
 "Collins High-Frequency Words 3–5 Stars (Collins)" = "Collins High-Frequency Words 3–5 Stars (Collins)";
 "Combines yesterday's reading with DeepSeek ranking; falls back to on-device priority rules when DeepSeek is unavailable." = "Combines yesterday's reading with DeepSeek ranking; falls back to on-device priority rules when DeepSeek is unavailable.";
-"Compact Layout" = "Compact Layout";
 "Computer & Programming English (Computer English)" = "Computer & Programming English (Computer English)";
 "Computer English" = "Computer English";
 "Configure CSV/TSV Column Mapping: %@" = "Configure CSV/TSV Column Mapping: %@";
@@ -430,7 +427,6 @@
 "Global Selection Capture" = "Global Selection Capture";
 "Global Shortcut" = "Global Shortcut";
 "Global selection capture is off. Enable it in Settings → Capture." = "Global selection capture is off. Enable it in Settings → Capture.";
-"Global selection capture reads the current selection and its sentence via macOS Accessibility (falling back to a seamless clipboard snapshot when the app does not support it). Clipboard monitoring passively watches English text you copy with ⌘C and does not require a shortcut." = "Global selection capture reads the current selection and its sentence via macOS Accessibility (falling back to a seamless clipboard snapshot when the app does not support it). Clipboard monitoring passively watches English text you copy with ⌘C and does not require a shortcut.";
 "Go to Lexicon Management" = "Go to Lexicon Management";
 "Goal: %@ min" = "Goal: %@ min";
 "Goal: %@ minutes (adjust on the Learn tab)" = "Goal: %@ minutes (adjust on the Learn tab)";
@@ -462,7 +458,6 @@
 "Installed and enabled “%@”; indexed %@ words%@." = "Installed and enabled “%@”; indexed %@ words%@.";
 "Instant Offline Lookup" = "Instant Offline Lookup";
 "Integrated Close-Reading Workbench" = "Integrated Close-Reading Workbench";
-"Interface Layout" = "Interface Layout";
 "Invalid DeepSeek endpoint. Check the Base URL in Preferences." = "Invalid DeepSeek endpoint. Check the Base URL in Preferences.";
 "Invalid regular expression: %@" = "Invalid regular expression: %@";
 "Invalid syntax: %@" = "Invalid syntax: %@";
@@ -549,7 +544,7 @@
 "Next Due" = "Next Due";
 "Next Month" = "Next Month";
 "Next word review · %@" = "Next word review · %@";
-"No DeepSeek API key configured. Add one in Preferences → General & Capture." = "No DeepSeek API key configured. Add one in Preferences → General & Capture.";
+"尚未配置 DeepSeek API Key，请前往「偏好设置」填写。" = "No DeepSeek API key configured. Add one in Preferences.";
 "No English content words extracted" = "No English content words extracted";
 "No Key Configured · Falls Back to On-Device" = "No Key Configured · Falls Back to On-Device";
 "No Local Lexicon Match" = "No Local Lexicon Match";
@@ -712,7 +707,6 @@
 "Resume Quiet Capture" = "Resume Quiet Capture";
 "Reveal in Finder" = "Reveal in Finder";
 "Reveal" = "Reveal";
-"Review & Data" = "Review & Data";
 "Review / Forgot" = "Review / Forgot";
 "Review Due Words" = "Review Due Words";
 "Review Only" = "Review Only";
@@ -790,8 +784,6 @@
 "Splitting and matching against local lexicons…" = "Splitting and matching against local lexicons…";
 "Stability S" = "Stability S";
 "Stage" = "Stage";
-"Standard Layout" = "Standard Layout";
-"Standard padding and group spacing for comfortable reading on larger screens" = "Standard padding and group spacing for comfortable reading on larger screens";
 "Standard" = "Standard";
 "Start Focus Timer" = "Start Focus Timer";
 "Start Import" = "Start Import";
@@ -839,7 +831,6 @@
 "TOEFL Core Vocabulary (TOEFL)" = "TOEFL Core Vocabulary (TOEFL)";
 "TXT Word List" = "TXT Word List";
 "Tag Column" = "Tag Column";
-"Temporarily pause shortcut capture and clipboard monitoring; stays in sync with the sidebar and menu bar status" = "Temporarily pause shortcut capture and clipboard monitoring; stays in sync with the sidebar and menu bar status";
 "Terminal Command" = "Terminal Command";
 "Test Connection" = "Test Connection";
 "Test Filter Rules Live" = "Test Filter Rules Live";
@@ -854,11 +845,10 @@
 "The local database could not be opened. Original data is preserved at %@. Changes will not be saved; quit and reopen RiC." = "The local database could not be opened. Original data is preserved at %@. Changes will not be saved; quit and reopen RiC.";
 "The local dictionary provides zero-latency offline definitions first; when DeepSeek is unavailable or unconfigured, it falls back to the local dictionary automatically." = "The local dictionary provides zero-latency offline definitions first; when DeepSeek is unavailable or unconfigured, it falls back to the local dictionary automatically.";
 "The local study database was corrupted and could not be rebuilt. Switched to temporary in-memory mode. The original backup is at %@." = "The local study database was corrupted and could not be rebuilt. Switched to temporary in-memory mode. The original backup is at %@.";
-"The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review & Data." = "The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review & Data.";
-"The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review & Data." = "The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review & Data.";
+"The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review Plan." = "The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review Plan.";
+"The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review Plan." = "The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review Plan.";
 "The study database is corrupted and a complete backup could not be created. The original file is preserved. Free up disk space or check directory permissions." = "The study database is corrupted and a complete backup could not be created. The original file is preserved. Free up disk space or check directory permissions.";
 "The study database is temporarily unavailable; changes were not saved." = "The study database is temporarily unavailable; changes were not saved.";
-"The two methods can be toggled independently: shortcut selection capture is best for precise words and original sentences, while clipboard monitoring automatically collects English text you copy with ⌘C." = "The two methods can be toggled independently: shortcut selection capture is best for precise words and original sentences, while clipboard monitoring automatically collects English text you copy with ⌘C.";
 "The word column (word) was not found in the header." = "The word column (word) was not found in the header.";
 "This built-in lexicon is being updated." = "This built-in lexicon is being updated.";
 "This regular expression is already in the list" = "This regular expression is already in the list";
@@ -906,7 +896,6 @@
 "Unsupported file format “.%@”. Import a CSV, TSV, JSON or TXT lexicon file." = "Unsupported file format “.%@”. Import a CSV, TSV, JSON or TXT lexicon file.";
 "Update to the ECDICT Lexicon" = "Update to the ECDICT Lexicon";
 "Used for word lookup and definition matching" = "Used for word lookup and definition matching";
-"Used to calculate today's study progress rings on Statistics and Review & Data" = "Used to calculate today's study progress rings on Statistics and Review & Data";
 "Verdict: Passed (%@)" = "Verdict: Passed (%@)";
 "Verdict: Skipped (%@)" = "Verdict: Skipped (%@)";
 "View All Historical Words (%@)" = "View All Historical Words (%@)";
@@ -993,10 +982,9 @@
 "剪贴板" = "Clipboard";
 "单词和释义来自词书。昨日收录的内容会影响学习顺序。" = "Words and definitions come from the wordbook. Words collected yesterday influence the learning order.";
 "同族 · %@" = "Same Family · %@";
-"复习与数据" = "Review & Data";
-"学习" = "Learn";
+"复习计划" = "Review Plan";
+"词库" = "Lexicons";
 "学习统计" = "Study Statistics";
-"尚未配置 DeepSeek API Key，请前往「偏好设置 → 通用与捕获」填写。" = "No DeepSeek API key configured. Add one in Preferences → General & Capture.";
 "已匹配" = "Matched";
 "已掌握" = "Mastered";
 "当前范围" = "Current Scope";
@@ -1035,6 +1023,6 @@
 "语境例句" = "Contextual Example";
 "轻量" = "Lightweight";
 "逐词解释" = "Word-by-Word Explanation";
-"通用" = "General";
+"设置" = "Settings";
 "阅读关联度" = "Reading Relevance";
 "高强度" = "High Intensity";

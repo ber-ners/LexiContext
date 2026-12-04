@@ -9,26 +9,27 @@ RiC 是一款本地优先的 macOS 菜单栏应用。本文逐项说明它读取
 | Data / 数据 | Source / 来源 | Storage / 存储位置 | Leaves device? / 是否外发 |
 | --- | --- | --- | --- |
 | Selected text and surrounding sentence / 选中的文本与所在原句 | macOS Accessibility (read-only) / 辅助功能（只读） | `Learning.sqlite` | Only if AI enrichment is triggered or enabled / 仅在触发或开启 AI 释义时 |
-| Clipboard text you copy / 你复制的剪贴板文本 | `NSPasteboard` polling / 剪贴板轮询 | `Learning.sqlite` | No / 否 |
+| Clipboard content / 剪贴板内容 | Transiently read only in the selection-capture `⌘C` fallback / 仅在划词捕获的 `⌘C` 降级路径中临时读取 | Not kept as clipboard history; the selected text is saved as a capture / 不作为剪贴板历史保存；选中的文本会作为收录项保存 | No / 否 |
 | Source app name / 来源应用名称 | Accessibility focused-element PID / 辅助功能焦点元素 | `Learning.sqlite` | Only with the enrichment request / 仅随释义请求 |
 | Lexicon entries, definitions, phonetics / 词条、释义、音标 | Bundled ECDICT or files you import / 内置 ECDICT 或你导入的文件 | `Lexicon.sqlite` | No / 否 |
 | FSRS state, review history, study time / FSRS 状态、复习记录、学习时长 | Generated locally / 本地生成 | `Learning.sqlite` | No / 否 |
 | DeepSeek API key / API 密钥 | Entered by you in Settings / 你在设置中输入 | macOS Keychain | Only as an `Authorization` header to your configured endpoint / 仅作为请求头发往你配置的接口 |
 | User preferences / 用户偏好 | Settings / 设置 | `UserDefaults` (local suite) / 本地偏好域 | No / 否 |
 
-## 1. Clipboard listening / 剪贴板监听
+> The interface layout preference (standard vs. compact) has been removed; RiC now always uses the standard layout. It was a local `UserDefaults` setting only — no data flow or permission changed.
+> 界面布局偏好（标准 / 紧凑）已移除，RiC 现固定使用标准布局。该设置原本仅保存在本地 `UserDefaults`，不涉及任何数据流或权限变化。
 
-- **Trigger:** when passive clipboard capture is enabled, RiC polls the system pasteboard `changeCount` and processes new plain-text copies. The polling interval is configurable. Captures performed by RiC itself are excluded to avoid loops.
-  **触发条件：** 开启被动剪贴板捕获后，RiC 轮询系统剪贴板的 `changeCount`，只处理新增的纯文本内容；轮询间隔可配置。RiC 自身的复制会被排除以防循环。
-- **Boundaries:** data is filtered by language/word rules, per-app allowlists/blocklists, regular expressions, and ignored pasteboard types. Text larger than 64 MiB is skipped. No screenshots, files, URLs-only copies, or non-text pasteboard flavors are stored.
-  **边界：** 数据会经过语言/词条规则、应用黑白名单、正则规则与忽略的剪贴板类型过滤。超过 64 MiB 的文本会被跳过。不保存截图、文件、纯链接复制或非文本类型。
-- **Processing:** matched text is saved locally as a capture together with the source app; it is never uploaded unless you trigger AI enrichment.
-  **处理：** 命中的文本连同来源应用作为收录项保存在本地；除你主动触发 AI 释义外不会上传。
+## 1. No passive clipboard monitoring / 不做被动剪贴板监听
+
+- RiC does **not** poll the pasteboard and does not capture text just because you copied it. Capture only starts when you select text and press `⌘⇧L`.
+  RiC **不会**轮询剪贴板，也不会因为你复制了文本就自动收录。只有选中文本并按下 `⌘⇧L` 才会触发捕获。
+- The clipboard is touched only in the fallback described in section 2, where RiC temporarily copies the selection and restores the previous clipboard snapshot. No clipboard history is stored.
+  剪贴板仅在下一节的降级路径中被临时读写：RiC 临时复制选区并原样还原之前的剪贴板内容，不保存任何剪贴板历史。
 
 ## 2. Accessibility selection reading / 辅助功能选区读取
 
-- **Trigger:** only when active selection capture is on and you invoke `⌘⇧L`, or automatically under your configured rules. macOS first requires you to grant RiC **System Settings → Privacy & Security → Accessibility**.
-  **触发条件：** 仅在开启划词捕获并使用 `⌘⇧L`，或按你配置的规则自动触发时。需先在「系统设置 → 隐私与安全性 → 辅助功能」中授权 RiC。
+- **Trigger:** only when you select text and invoke `⌘⇧L`. macOS first requires you to grant RiC **System Settings → Privacy & Security → Accessibility**.
+  **触发条件：** 仅在选中文本并按下 `⌘⇧L` 时触发。需先在「系统设置 → 隐私与安全性 → 辅助功能」中授权 RiC。
 - **Boundaries:** RiC reads the focused element's selected text, the surrounding sentence (when the app exposes it), and the focused window title to label the source. These reads are **read-only**; RiC does not log keystrokes, record the screen, or modify other apps' content.
   **边界：** RiC 读取焦点元素的选中文本、所在原句（当应用提供时）以及窗口标题用于标注来源。这些访问是**只读**的；不记录键盘输入、不录屏、不修改其他应用内容。
 - **Clipboard fallback:** if Accessibility cannot expose the text, RiC may synthesize `⌘C`, read the new clipboard, and restore the exact previous clipboard snapshot. The fallback is skipped if the previous clipboard cannot be fully preserved or exceeds 64 MiB, and restoration is aborted if another clipboard change happened in between.
@@ -47,9 +48,9 @@ Both databases live under `~/Library/Application Support/LexiContext/` and are p
 - **`Lexicon.sqlite`** — bundled and imported lexicon entries, indexes, and import/transition metadata.
   **`Lexicon.sqlite`** — 内置与导入词库的词条、索引及导入/升级元数据。
 
-Backups created from **Settings → Review & Data** (`Learning.sqlite.manual-*`, `pre-restore-*`, `corrupted-*`) and exported vocab/review files stay on your disk. Only you decide where to move them.
+Backups created from **Settings → Review Plan** (`Learning.sqlite.manual-*`, `pre-restore-*`, `corrupted-*`) and exported vocab/review files stay on your disk. Only you decide where to move them.
 
-「设置 → 复习与数据」中生成的备份（`Learning.sqlite.manual-*`、`pre-restore-*`、`corrupted-*`）和导出的词条/复习文件同样只保存在本机，是否转移到其他位置完全由你决定。
+「设置 → 复习计划」中生成的备份（`Learning.sqlite.manual-*`、`pre-restore-*`、`corrupted-*`）和导出的词条/复习文件同样只保存在本机，是否转移到其他位置完全由你决定。
 
 ## 4. Keychain / 钥匙串
 
@@ -86,12 +87,12 @@ Backups created from **Settings → Review & Data** (`Learning.sqlite.manual-*`,
 
 ## 7. Your controls / 你的控制权
 
-1. Option-click the menu bar icon to pause capture; disable passive clipboard capture or active selection capture in Settings.
-  按住 `⌥` 点击菜单栏图标暂停捕获；可在设置中关闭被动剪贴板捕获或划词捕获。
+1. Option-click the menu bar icon to pause capture, or disable selection capture in Settings.
+  按住 `⌥` 点击菜单栏图标暂停捕获，或在设置中关闭划词捕获。
 2. Leave the AI fields empty to keep every feature fully offline; turn off automatic enrichment if you only want on-demand requests.
   AI 设置留空即可全离线使用；若只想按需请求，请关闭自动补充释义。
-3. Export your data and create local backups in **Settings → Review & Data**; revoke Accessibility in System Settings at any time.
-  在「设置 → 复习与数据」导出数据、创建本地备份；随时可在系统设置中撤销辅助功能权限。
+3. Export your data and create local backups in **Settings → Review Plan**; revoke Accessibility in System Settings at any time.
+  在「设置 → 复习计划」导出数据、创建本地备份；随时可在系统设置中撤销辅助功能权限。
 4. To remove RiC completely: quit the app, delete `~/Library/Application Support/LexiContext/`, and remove the Keychain item described above.
   彻底移除：退出应用，删除 `~/Library/Application Support/LexiContext/`，并删除上述钥匙串条目。
 

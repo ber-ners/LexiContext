@@ -190,7 +190,7 @@
 "Cancel Schedule" = "取消预约";
 "Cancel" = "取消";
 "Cancelled import of “%@”." = "已取消导入「%@」。";
-"Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review & Data tab." = "超出每日上限的候选词会保留在待学习队列中，不会丢失。到期复习上限请在「复习与数据」页独立配置。";
+"Candidate words over the daily limit stay in the learning queue and are not lost. Configure the due-review limit separately on the Review Plan tab." = "超出每日上限的候选词会保留在待学习队列中，不会丢失。到期复习上限请在「复习计划」页独立配置。";
 "Candidate words, definitions, yesterday's captures, sentence excerpts and source app names only — no local database files or private information." = "仅发送候选词、释义、昨日捕获、句子片段和来源应用名称——不包含本地数据库文件或隐私信息。";
 "Capture Filter Pipeline Diagnostics" = "捕获过滤管线诊断";
 "Capture Mode" = "捕获方式";
@@ -221,8 +221,6 @@
 "Click to Pronounce" = "点击发音";
 "Click to test whether the current key and endpoint are reachable." = "点击测试当前 Key 与接口地址是否可正常连通。";
 "Click “Set as Wordbook” below to choose which book supplies your daily new words." = "在下方点「设为词书」，选择你每天想从哪本书学新词。";
-"Clipboard Monitoring" = "剪贴板监听";
-"Clipboard Poll Interval" = "剪贴板轮询间隔";
 "Clipboard" = "剪贴板";
 "Close" = "关闭";
 "Cloze Typing" = "原句拼写";
@@ -251,7 +249,6 @@
 "Collection Rules" = "收录规则";
 "Collins High-Frequency Words 3–5 Stars (Collins)" = "柯林斯高频词 3–5 星 (Collins)";
 "Combines yesterday's reading with DeepSeek ranking; falls back to on-device priority rules when DeepSeek is unavailable." = "结合昨日阅读与 DeepSeek 综合精排；DeepSeek 不可用时自动回退至本机优先级规则。";
-"Compact Layout" = "紧凑布局";
 "Computer & Programming English (Computer English)" = "计算机与编程英语 (计算机英语)";
 "Computer English" = "计算机英语";
 "Configure CSV/TSV Column Mapping: %@" = "配置 CSV/TSV 列映射：%@";
@@ -430,7 +427,6 @@
 "Global Selection Capture" = "全局划词捕获";
 "Global Shortcut" = "全局快捷键";
 "Global selection capture is off. Enable it in Settings → Capture." = "全局划词捕获已关闭，可在「设置 → 捕获」中开启";
-"Global selection capture reads the current selection and its sentence via macOS Accessibility (falling back to a seamless clipboard snapshot when the app does not support it). Clipboard monitoring passively watches English text you copy with ⌘C and does not require a shortcut." = "全局划词捕获通过 macOS 辅助功能读取当前选中文本及所在原句（若应用不支持则自动采用无痕剪贴板快照回退）；剪贴板监听则被动监听你日常 ⌘C 复制的纯英文文本，不依赖主动按快捷键。";
 "Go to Lexicon Management" = "去词库管理";
 "Goal: %@ min" = "目标：%@ 分钟";
 "Goal: %@ minutes (adjust on the Learn tab)" = "目标 %@ 分钟（可在「学习」页调整）";
@@ -462,7 +458,6 @@
 "Installed and enabled “%@”; indexed %@ words%@." = "已安装并启用「%@」，共索引 %@ 词%@。";
 "Instant Offline Lookup" = "离线即时检索";
 "Integrated Close-Reading Workbench" = "精读一体工作台";
-"Interface Layout" = "界面布局";
 "Invalid DeepSeek endpoint. Check the Base URL in Preferences." = "DeepSeek 接口地址无效，请检查偏好设置中的 Base URL。";
 "Invalid regular expression: %@" = "正则语法无效：%@";
 "Invalid syntax: %@" = "语法无效：%@";
@@ -549,7 +544,7 @@
 "Next Due" = "下次到期";
 "Next Month" = "下个月";
 "Next word review · %@" = "下一个词的复习时间 · %@";
-"No DeepSeek API key configured. Add one in Preferences → General & Capture." = "尚未配置 DeepSeek API Key，请前往「偏好设置 → 通用与捕获」填写。";
+"尚未配置 DeepSeek API Key，请前往「偏好设置」填写。" = "尚未配置 DeepSeek API Key，请前往「偏好设置」填写。";
 "No English content words extracted" = "未提取到英文实词";
 "No Key Configured · Falls Back to On-Device" = "未配置 Key · 自动回退本机";
 "No Local Lexicon Match" = "本地词库未命中";
@@ -712,7 +707,6 @@
 "Resume Quiet Capture" = "恢复静默捕获";
 "Reveal in Finder" = "在 Finder 中定位";
 "Reveal" = "定位";
-"Review & Data" = "复习与数据";
 "Review / Forgot" = "复习 / 遗忘";
 "Review Due Words" = "开始复习到期词";
 "Review Only" = "仅复习";
@@ -790,8 +784,6 @@
 "Splitting and matching against local lexicons…" = "正在拆分并匹配本地词库…";
 "Stability S" = "稳定度 S";
 "Stage" = "阶段";
-"Standard Layout" = "标准布局";
-"Standard padding and group spacing for comfortable reading on larger screens" = "标准留白与分组间距，适合大屏舒适阅读";
 "Standard" = "标准";
 "Start Focus Timer" = "开始专注计时";
 "Start Import" = "开始导入";
@@ -839,7 +831,6 @@
 "TOEFL Core Vocabulary (TOEFL)" = "托福核心词库 (TOEFL)";
 "TXT Word List" = "TXT 词表";
 "Tag Column" = "标签列";
-"Temporarily pause shortcut capture and clipboard monitoring; stays in sync with the sidebar and menu bar status" = "临时停止划词快捷键与剪贴板监听，与左侧边栏及菜单栏状态同步";
 "Terminal Command" = "终端命令";
 "Test Connection" = "测试连接";
 "Test Filter Rules Live" = "实时测试过滤规则";
@@ -854,11 +845,10 @@
 "The local database could not be opened. Original data is preserved at %@. Changes will not be saved; quit and reopen RiC." = "暂时无法打开本地数据库，原数据已保留在 %@。本次更改不会保存，请退出后重新打开 RiC。";
 "The local dictionary provides zero-latency offline definitions first; when DeepSeek is unavailable or unconfigured, it falls back to the local dictionary automatically." = "本地词典优先提供零延迟离线释义；DeepSeek 不可用或未配置时自动回退至本地词典。";
 "The local study database was corrupted and could not be rebuilt. Switched to temporary in-memory mode. The original backup is at %@." = "本地学习库损坏且重建失败，已切换为临时内存模式。原文件备份保留在 %@。";
-"The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review & Data." = "检测到本地学习库文件损坏，已重建空库。原文件已备份至 %@，可在「设置 → 复习与数据」中查看。";
-"The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review & Data." = "无法验证或恢复所选备份。可在「设置 → 复习与数据」取消计划或选择其他备份。";
+"The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review Plan." = "检测到本地学习库文件损坏，已重建空库。原文件已备份至 %@，可在「设置 → 复习计划」中查看。";
+"The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review Plan." = "无法验证或恢复所选备份。可在「设置 → 复习计划」取消计划或选择其他备份。";
 "The study database is corrupted and a complete backup could not be created. The original file is preserved. Free up disk space or check directory permissions." = "学习库损坏且无法创建完整备份，原文件已保留。请先腾出磁盘空间或检查目录权限。";
 "The study database is temporarily unavailable; changes were not saved." = "学习库暂不可用，本次更改未保存。";
-"The two methods can be toggled independently: shortcut selection capture is best for precise words and original sentences, while clipboard monitoring automatically collects English text you copy with ⌘C." = "两种方式可独立启停；快捷键划词适合精准抓词与原句，剪贴板监听适合复制即自动收录。";
 "The word column (word) was not found in the header." = "未在表头中找到单词列（word）。";
 "This built-in lexicon is being updated." = "该内置词库正在更新。";
 "This regular expression is already in the list" = "该正则表达式已在列表中";
@@ -906,7 +896,6 @@
 "Unsupported file format “.%@”. Import a CSV, TSV, JSON or TXT lexicon file." = "不支持的文件格式「.%@」，请导入 CSV、TSV、JSON 或 TXT 词库文件。";
 "Update to the ECDICT Lexicon" = "更新为 ECDICT 词库";
 "Used for word lookup and definition matching" = "用于查词和释义匹配";
-"Used to calculate today's study progress rings on Statistics and Review & Data" = "用于统计页与「复习与数据」页的今日学习进度环计算";
 "Verdict: Passed (%@)" = "判定：通过（%@）";
 "Verdict: Skipped (%@)" = "判定：跳过（%@）";
 "View All Historical Words (%@)" = "查看全部历史词汇 (%@)";
@@ -993,10 +982,9 @@
 "剪贴板" = "剪贴板";
 "单词和释义来自词书。昨日收录的内容会影响学习顺序。" = "单词和释义来自词书。昨日收录的内容会影响学习顺序。";
 "同族 · %@" = "同族 · %@";
-"复习与数据" = "复习与数据";
-"学习" = "学习";
+"复习计划" = "复习计划";
+"词库" = "词库";
 "学习统计" = "学习统计";
-"尚未配置 DeepSeek API Key，请前往「偏好设置 → 通用与捕获」填写。" = "尚未配置 DeepSeek API Key，请前往「偏好设置 → 通用与捕获」填写。";
 "已匹配" = "已匹配";
 "已掌握" = "已掌握";
 "当前范围" = "当前范围";
@@ -1035,6 +1023,6 @@
 "语境例句" = "语境例句";
 "轻量" = "轻量";
 "逐词解释" = "逐词解释";
-"通用" = "通用";
+"设置" = "设置";
 "阅读关联度" = "阅读关联度";
 "高强度" = "高强度";

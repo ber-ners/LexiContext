@@ -2,14 +2,13 @@ import SwiftUI
 
 // MARK: - Settings V2 Unified Layout & Card Components
 
-/// 统一设置页滚动容器：响应 `learningLayoutDensity` 密度与窗口宽度自适应。
+/// 统一设置页滚动容器：统一标准布局与窗口宽度自适应。
 struct SettingsPageScrollContainer<Content: View>: View {
-  @Environment(\.learningLayoutDensity) private var density
   @ViewBuilder let content: () -> Content
 
   var body: some View {
     ScrollView(.vertical) {
-      VStack(alignment: .leading, spacing: density.sectionSpacing) {
+      VStack(alignment: .leading, spacing: 16) {
         content()
       }
       .frame(maxWidth: 820, alignment: .leading)
@@ -25,7 +24,6 @@ struct SettingsPageScrollContainer<Content: View>: View {
 /// 统一设置分组卡片：保留克制的深色粉雾玻璃与三主题自适应表面，避免多层卡片嵌套。
 struct SettingsSectionCard<Trailing: View, Content: View>: View {
   @Environment(\.learningVisualStyle) private var visualStyle
-  @Environment(\.learningLayoutDensity) private var density
 
   let title: String
   var subtitle: String? = nil
@@ -89,17 +87,17 @@ struct SettingsSectionCard<Trailing: View, Content: View>: View {
         Spacer(minLength: 8)
         trailing()
       }
-      .padding(.horizontal, density.cardPadding)
-      .padding(.top, density.cardPadding)
-      .padding(.bottom, density == .compact ? 8 : 10)
+      .padding(.horizontal, 16)
+      .padding(.top, 16)
+      .padding(.bottom, 10)
 
       SettingsCardDivider()
 
       VStack(alignment: .leading, spacing: 0) {
         content()
       }
-      .padding(.horizontal, density.cardPadding)
-      .padding(.vertical, density == .compact ? 6 : 8)
+      .padding(.horizontal, 16)
+      .padding(.vertical, 8)
     }
     .background {
       if visualStyle.isGlassAmbient {
@@ -155,8 +153,6 @@ struct SettingsRowDivider: View {
 
 /// 通用设置行容器：左侧标题+副标题（可选 Popover 说明），右侧自定义控件。
 struct SettingsRow<Control: View>: View {
-  @Environment(\.learningLayoutDensity) private var density
-
   let title: String
   var subtitle: String? = nil
   var infoText: String? = nil
@@ -184,7 +180,7 @@ struct SettingsRow<Control: View>: View {
 
       control()
     }
-    .padding(.vertical, density.rowVerticalPadding)
+    .padding(.vertical, 8)
   }
 }
 
