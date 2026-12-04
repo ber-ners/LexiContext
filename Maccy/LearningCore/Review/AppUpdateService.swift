@@ -74,12 +74,21 @@ nonisolated public struct AppReleaseAsset: Sendable, Equatable {
   public let downloadURL: URL
   public let sizeBytes: Int64?
   public let mediaType: String?
+  /// GitHub REST API 公布的摘要，形如 `sha256:<64 hex>`；JSON 内的下载 URL 一律不信任。
+  public let digest: String?
 
-  public init(name: String, downloadURL: URL, sizeBytes: Int64? = nil, mediaType: String? = nil) {
+  public init(
+    name: String,
+    downloadURL: URL,
+    sizeBytes: Int64? = nil,
+    mediaType: String? = nil,
+    digest: String? = nil
+  ) {
     self.name = name
     self.downloadURL = downloadURL
     self.sizeBytes = sizeBytes
     self.mediaType = mediaType
+    self.digest = digest
   }
 }
 
@@ -144,7 +153,8 @@ nonisolated public enum ReleaseParser {
         name: item.name,
         downloadURL: url,
         sizeBytes: item.size,
-        mediaType: item.contentType
+        mediaType: item.contentType,
+        digest: item.digest
       )
     }
     let trimmedNotes = payload.body?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -180,12 +190,14 @@ nonisolated private struct GitHubAssetPayload: Decodable {
   let browserDownloadURL: String?
   let size: Int64?
   let contentType: String?
+  let digest: String?
 
   enum CodingKeys: String, CodingKey {
     case name
     case browserDownloadURL = "browser_download_url"
     case size
     case contentType = "content_type"
+    case digest
   }
 }
 
@@ -285,10 +297,76 @@ nonisolated public enum UpdateAvailability: Sendable, Equatable {
   }
 }
 
+// MARK: - Update Trust
+
+/// 由 GitHub Release 派生的可安装信息。`sha256 == nil` 表示只能通知用户，不能自动安装。
+nonisolated public struct UpdateTrust: Sendable, Equatable {
+  public let tag: String
+  public let pageURL: URL
+  public let assetName: String?
+  public let downloadURL: URL?
+  public let sha256: String?
+  public let notes: String?
+
+  public var canAutoInstall: Bool { sha256 != nil && downloadURL != nil }
+}
+
+/// 信任规则与 KuroCat 一致：GitHub Release 是唯一权威，下载地址由常量 + 校验过的 tag 重建。
+nonisolated public enum UpdateTrustResolver {
+  public static let repository = "ber-ners/LexiContext"
+  public static let apiURL = URL(string: "https://api.github.com/repos/ber-ners/LexiContext/releases/latest")!
+  public static let releasesPageURL = URL(string: "https://github.com/ber-ners/LexiContext/releases/latest")!
+
+  /// 只允许数字和点，确保可以安全拼进 URL 路径，杜绝 `../` 与 query 注入。
+  public static func isSafeVersionTag(_ tag: String) -> Bool {
+    guard tag.count <= 24,
+          tag.range(of: #"^[vV]?[0-9]+(\.[0-9]+){1,3}$"#, options: .regularExpression) != nil
+    else { return false }
+    return true
+  }
+
+  /// 发布流水线产物为 `RiC-<TAG>.zip`，由 tag 推导，不需要固定资产名或额外后端。
+  public static func installerAssetName(for tag: String) -> String? {
+    guard isSafeVersionTag(tag) else { return nil }
+    return "RiC-\(tag).zip"
+  }
+
+  /// tag 不合法时返回 nil；tag 合法但没有可信 digest 时返回「仅通知」的 trust。
+  public static func resolve(release: AppRelease) -> UpdateTrust? {
+    let tag = release.tagName
+    guard isSafeVersionTag(tag),
+          let pageURL = URL(string: "https://github.com/\(repository)/releases/tag/\(tag)"),
+          let assetName = installerAssetName(for: tag)
+    else { return nil }
+
+    guard let asset = release.assets.first(where: { $0.name == assetName }),
+          let rawDigest = asset.digest?.lowercased(),
+          rawDigest.hasPrefix("sha256:"),
+          ChecksumVerifier.isValidSHA256Hex(String(rawDigest.dropFirst("sha256:".count))),
+          let downloadURL = URL(string: "https://github.com/\(repository)/releases/download/\(tag)/\(assetName)")
+    else {
+      return UpdateTrust(
+        tag: tag, pageURL: pageURL, assetName: nil, downloadURL: nil,
+        sha256: nil, notes: release.notes
+      )
+    }
+    return UpdateTrust(
+      tag: tag,
+      pageURL: pageURL,
+      assetName: assetName,
+      downloadURL: downloadURL,
+      sha256: String(rawDigest.dropFirst("sha256:".count)),
+      notes: release.notes
+    )
+  }
+}
+
 // MARK: - Errors
 
 nonisolated public enum AppUpdateError: Error, LocalizedError, Sendable {
   case invalidHTTPStatus(Int)
+  case rateLimited(resetDate: Date?)
+  case invalidDownloadSize(Int64)
   case invalidReleasePayload(String)
   case missingTagName
   case noInstallerAsset
@@ -298,12 +376,16 @@ nonisolated public enum AppUpdateError: Error, LocalizedError, Sendable {
     switch self {
     case .invalidHTTPStatus(let code):
       return "网络请求失败（HTTP \(code)）。"
+    case .rateLimited:
+      return "GitHub API 已达到速率限制（HTTP 403），请稍后再试。"
+    case .invalidDownloadSize(let size):
+      return "安装包大小异常（\(size) 字节），已拒绝下载。"
     case .invalidReleasePayload(let detail):
       return "Release 数据解析失败：\(detail)"
     case .missingTagName:
       return "Release 缺少 tag_name 字段。"
     case .noInstallerAsset:
-      return "该 Release 未附带 .dmg 或 .zip 安装包。"
+      return "该 Release 未附带 .zip 安装包。"
     case .checksumMismatch(let expected, let actual):
       return "SHA-256 校验失败：期望 \(expected)，实际 \(actual)。请勿安装该文件。"
     }
@@ -314,18 +396,20 @@ nonisolated public enum AppUpdateError: Error, LocalizedError, Sendable {
 
 /// GitHub Releases API 与安装包下载。纯逻辑判断均在上文，便于单元测试脱离网络。
 nonisolated public enum AppUpdateService {
-  public static let latestReleaseURL = URL(
-    string: "https://api.github.com/repos/ber-ners/LexiContext/releases/latest"
-  )!
+  public static let latestReleaseURL = UpdateTrustResolver.apiURL
 
-  public static func fetchLatestRelease(from url: URL = latestReleaseURL) async throws -> AppRelease {
-    var request = URLRequest(url: url)
+  public static func fetchLatestRelease(
+    from url: URL = UpdateTrustResolver.apiURL
+  ) async throws -> AppRelease {
+    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     request.setValue("RiC-App", forHTTPHeaderField: "User-Agent")
-    request.timeoutInterval = 20
     let (data, response) = try await URLSession.shared.data(for: request)
     guard let http = response as? HTTPURLResponse else {
       throw AppUpdateError.invalidHTTPStatus(-1)
+    }
+    if http.statusCode == 403 {
+      throw AppUpdateError.rateLimited(resetDate: rateLimitResetDate(from: http))
     }
     guard (200...299).contains(http.statusCode) else {
       throw AppUpdateError.invalidHTTPStatus(http.statusCode)
@@ -333,23 +417,41 @@ nonisolated public enum AppUpdateService {
     return try ReleaseParser.parse(data)
   }
 
-  public static func download(_ asset: AppReleaseAsset) async throws -> Data {
-    let (data, response) = try await URLSession.shared.data(from: asset.downloadURL)
-    guard let http = response as? HTTPURLResponse else {
-      throw AppUpdateError.invalidHTTPStatus(-1)
+  /// 下载到临时文件而非直接读入内存，并在读取前限制大小。
+  public static func downloadInstaller(
+    from url: URL,
+    maxBytes: Int64 = 256 * 1024 * 1024
+  ) async throws -> URL {
+    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)
+    request.setValue("RiC-App", forHTTPHeaderField: "User-Agent")
+    let (tempURL, response) = try await URLSession.shared.download(for: request)
+    guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+      throw AppUpdateError.invalidHTTPStatus((response as? HTTPURLResponse)?.statusCode ?? -1)
     }
-    guard (200...299).contains(http.statusCode) else {
-      throw AppUpdateError.invalidHTTPStatus(http.statusCode)
+    let size = (try FileManager.default.attributesOfItem(atPath: tempURL.path)[.size] as? NSNumber)?
+      .int64Value ?? 0
+    guard size > 50_000, size <= maxBytes else {
+      throw AppUpdateError.invalidDownloadSize(size)
     }
-    return data
+    return tempURL
   }
 
-  public static func fetchChecksumManifest(for release: AppRelease) async throws -> SHA256ChecksumManifest? {
-    guard let asset = release.checksumsAsset else { return nil }
-    let data = try await download(asset)
-    guard let text = String(data: data, encoding: .utf8) else {
-      throw AppUpdateError.invalidReleasePayload("SHA256SUMS.txt 不是 UTF-8 文本")
+  private static func header(_ name: String, in response: HTTPURLResponse) -> String? {
+    response.allHeaderFields.first {
+      ($0.key as? String)?.caseInsensitiveCompare(name) == .orderedSame
+    }?.value as? String
+  }
+
+  private static func rateLimitResetDate(from response: HTTPURLResponse) -> Date? {
+    if let retryAfter = header("Retry-After", in: response),
+       let seconds = Double(retryAfter) {
+      return Date().addingTimeInterval(seconds)
     }
-    return SHA256ChecksumManifest.parse(text)
+    if header("X-RateLimit-Remaining", in: response) == "0",
+       let reset = header("X-RateLimit-Reset", in: response),
+       let seconds = Double(reset) {
+      return Date(timeIntervalSince1970: seconds)
+    }
+    return nil
   }
 }
