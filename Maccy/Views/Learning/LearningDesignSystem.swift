@@ -597,9 +597,6 @@ enum LearningTheme {
 
 extension NSScrollView {
   @MainActor
-  private static var activeTileGuards = Set<ObjectIdentifier>()
-
-  @MainActor
   private static let installNoScrollbarsOnce: Void = {
     let originalSelector = #selector(NSScrollView.tile)
     let swizzledSelector = #selector(NSScrollView.lexi_tileWithoutScrollbars)
@@ -616,27 +613,13 @@ extension NSScrollView {
     _ = installNoScrollbarsOnce
   }
 
+  /// 交换 IMP 后，这里对 `lexi_tileWithoutScrollbars()` 的调用直接进入原始 `tile`，不存在递归；
+  /// 原先的 Set 重入保护在每次 tile 时都要做哈希与主线程状态访问，属于纯开销，已移除。
   @objc private func lexi_tileWithoutScrollbars() {
-    let id = ObjectIdentifier(self)
-    guard !Self.activeTileGuards.contains(id) else {
-      lexi_tileWithoutScrollbars()
-      return
-    }
-    Self.activeTileGuards.insert(id)
-    defer { Self.activeTileGuards.remove(id) }
-
-    if hasVerticalScroller {
-      hasVerticalScroller = false
-    }
-    if hasHorizontalScroller {
-      hasHorizontalScroller = false
-    }
+    if hasVerticalScroller { hasVerticalScroller = false }
+    if hasHorizontalScroller { hasHorizontalScroller = false }
     lexi_tileWithoutScrollbars()
-    if hasVerticalScroller {
-      hasVerticalScroller = false
-    }
-    if hasHorizontalScroller {
-      hasHorizontalScroller = false
-    }
+    if hasVerticalScroller { hasVerticalScroller = false }
+    if hasHorizontalScroller { hasHorizontalScroller = false }
   }
 }

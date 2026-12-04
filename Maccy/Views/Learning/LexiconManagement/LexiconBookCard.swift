@@ -360,8 +360,9 @@ struct LexiconBookCard: View {
       .frame(height: 98, alignment: .leading)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
+        // 书架是 LazyVGrid：每张卡用实时 material 会在悬停/重排时逐帧离屏采样背景。
         ZStack {
-          Rectangle().fill(.ultraThinMaterial)
+          Rectangle().fill(Color.white.opacity(colorScheme == .dark ? 0.10 : 0.18))
           Rectangle().fill(LearningTheme.glassCardFill(for: colorScheme))
         }
       }
@@ -376,11 +377,12 @@ struct LexiconBookCard: View {
           lineWidth: isDailyWordbook ? 1.2 : LearningTheme.hairlineWidth
         )
     )
+    // 固定投影参数：hover 只改描边与位移，避免动画期间重绘阴影离屏缓存。
     .shadow(
-      color: LearningTheme.cardShadowColor(for: colorScheme, isHovered: isHovered),
-      radius: isHovered ? 12 : 6,
+      color: LearningTheme.cardShadowColor(for: colorScheme),
+      radius: 6,
       x: 0,
-      y: isHovered ? 5 : 2
+      y: 2
     )
     .offset(y: isHovered ? -2 : 0)
     .animation(LearningMotion.resolve(LearningMotion.smooth, reduceMotion: reduceMotion), value: isHovered)

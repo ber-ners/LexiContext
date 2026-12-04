@@ -8,6 +8,16 @@ import Translation
 
 // MARK: - Date Picker Popover
 
+/// 日历派生的按日索引与月份统计：悬停时只改一个 Date，不应重算字典与日期网格。
+private struct DatePickerCalendarCache {
+  var infoByDay: [Date: ActiveVocabularyDay] = [:]
+  var monthDays: [Date] = []
+  var monthGridCells: [Date?] = []
+  var maxMonthCount: Int = 1
+  var monthTotalWords: Int = 0
+  var monthActiveDaysCount: Int = 0
+}
+
 struct VocabularyDatePickerPopover: View {
   let selectedDay: Date
   let activeDays: [ActiveVocabularyDay]
@@ -17,6 +27,9 @@ struct VocabularyDatePickerPopover: View {
   @Environment(\.accessibilityReduceMotion) var reduceMotion
   @State var displayedMonth: Date
   @State var hoveredDay: Date? = nil
+  @State private var calendarCache = DatePickerCalendarCache()
+  @State private var cacheMonth: Date?
+  @State private var cacheActiveDays: [ActiveVocabularyDay] = []
 
   let weekdaySymbols = [NSLocalizedString("d", comment: ""), NSLocalizedString("Mon", comment: ""), NSLocalizedString("Tue", comment: ""), NSLocalizedString("Wed", comment: ""), NSLocalizedString("Thu", comment: ""), NSLocalizedString("Fri", comment: ""), NSLocalizedString("Sat", comment: "")]
   let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
@@ -31,7 +44,11 @@ struct VocabularyDatePickerPopover: View {
     self.onSelectDay = onSelectDay
     let cal = Calendar.current
     let comps = cal.dateComponents([.year, .month], from: selectedDay)
-    self._displayedMonth = State(initialValue: cal.date(from: comps) ?? selectedDay)
+    let month = cal.date(from: comps) ?? selectedDay
+    self._displayedMonth = State(initialValue: month)
+    self._calendarCache = State(initialValue: Self.makeCalendarCache(month: month, activeDays: activeDays, calendar: cal))
+    self._cacheMonth = State(initialValue: month)
+    self._cacheActiveDays = State(initialValue: activeDays)
   }
 
   var calendar: Calendar { Calendar.current }
@@ -40,8 +57,47 @@ struct VocabularyDatePickerPopover: View {
     calendar.startOfDay(for: .now)
   }
 
-  var infoByDay: [Date: ActiveVocabularyDay] {
-    Dictionary(uniqueKeysWithValues: activeDays.map { (calendar.startOfDay(for: $0.date), $0) })
+  var infoByDay: [Date: ActiveVocabularyDay] { calendarCache.infoByDay }
+
+  private static func makeCalendarCache(
+    month: Date,
+    activeDays: [ActiveVocabularyDay],
+    calendar: Calendar
+  ) -> DatePickerCalendarCache {
+    var cache = DatePickerCalendarCache()
+    cache.infoByDay = Dictionary(uniqueKeysWithValues: activeDays.map { (calendar.startOfDay(for: $0.date), $0) })
+    guard let range = calendar.range(of: .day, in: .month, for: month),
+          let firstOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: month)) else {
+      return cache
+    }
+    let days = range.compactMap { day in
+      calendar.date(byAdding: .day, value: day - 1, to: firstOfMonth).map { calendar.startOfDay(for: $0) }
+    }
+    cache.monthDays = days
+    if let first = days.first {
+      let leadingEmpty = max(0, calendar.component(.weekday, from: first) - 1)
+      cache.monthGridCells = Array(repeating: nil, count: leadingEmpty) + days.map(Optional.some)
+    }
+    cache.maxMonthCount = max(1, days.map { cache.infoByDay[$0]?.count ?? 0 }.max() ?? 1)
+    cache.monthTotalWords = days.reduce(0) { $0 + (cache.infoByDay[$1]?.count ?? 0) }
+    cache.monthActiveDaysCount = days.filter { (cache.infoByDay[$0]?.count ?? 0) > 0 }.count
+    return cache
+  }
+
+  func refreshCalendarCacheIfNeeded() {
+    guard cacheMonth != displayedMonth || cacheActiveDays != activeDays else { return }
+    calendarCache = Self.makeCalendarCache(month: displayedMonth, activeDays: activeDays, calendar: calendar)
+    cacheMonth = displayedMonth
+    cacheActiveDays = activeDays
+  }
+
+  /// 月份切换时同步刷新缓存，避免用上月数据渲染一帧。
+  func changeMonth(to month: Date) {
+    calendarCache = Self.makeCalendarCache(month: month, activeDays: activeDays, calendar: calendar)
+    cacheMonth = month
+    cacheActiveDays = activeDays
+    hoveredDay = nil
+    displayedMonth = month
   }
 
   static let monthTitleFormatter: DateFormatter = {
@@ -63,22 +119,8 @@ struct VocabularyDatePickerPopover: View {
   }
 
   /// 当前展示月份的所有自然日（1...28/30/31），供顶部柱状图与底部网格共享联动。
-  var monthDays: [Date] {
-    guard let range = calendar.range(of: .day, in: .month, for: displayedMonth),
-          let firstOfMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: displayedMonth)) else {
-      return []
-    }
-    return range.compactMap { day in
-      calendar.date(byAdding: .day, value: day - 1, to: firstOfMonth).map { calendar.startOfDay(for: $0) }
-    }
-  }
-
-  var monthGridCells: [Date?] {
-    guard let first = monthDays.first else { return [] }
-    let firstWeekday = calendar.component(.weekday, from: first) // 1 = Sunday
-    let leadingEmpty = max(0, firstWeekday - 1)
-    return Array(repeating: nil, count: leadingEmpty) + monthDays.map(Optional.some)
-  }
+  var monthDays: [Date] { calendarCache.monthDays }
+  var monthGridCells: [Date?] { calendarCache.monthGridCells }
 
   var body: some View {
     let accent = LearningTheme.sectionAccent(for: visualStyle)
@@ -88,9 +130,9 @@ struct VocabularyDatePickerPopover: View {
       : Color(red: 0.55, green: 0.32, blue: 0.10)
     let dayMap = infoByDay
     let daysInMonth = monthDays
-    let maxMonthCount = max(1, daysInMonth.map { dayMap[$0]?.count ?? 0 }.max() ?? 1)
-    let monthTotalWords = daysInMonth.reduce(0) { $0 + (dayMap[$1]?.count ?? 0) }
-    let monthActiveDaysCount = daysInMonth.filter { (dayMap[$0]?.count ?? 0) > 0 }.count
+    let maxMonthCount = calendarCache.maxMonthCount
+    let monthTotalWords = calendarCache.monthTotalWords
+    let monthActiveDaysCount = calendarCache.monthActiveDaysCount
 
     // 当前聚焦日期（悬停优先，其次选中日），用于顶部柱状图实时联动读数
     let focusedDay: Date? = hoveredDay ?? (daysInMonth.contains(where: { calendar.isDate($0, inSameDayAs: selectedDay) }) ? selectedDay : nil)
@@ -215,8 +257,7 @@ struct VocabularyDatePickerPopover: View {
 
           Button {
             if let prev = calendar.date(byAdding: .month, value: -1, to: displayedMonth) {
-              hoveredDay = nil
-              displayedMonth = prev
+              changeMonth(to: prev)
             }
           } label: {
             Image(systemName: "chevron.left")
@@ -231,8 +272,7 @@ struct VocabularyDatePickerPopover: View {
           Button {
             guard canGoNextMonth,
                   let next = calendar.date(byAdding: .month, value: 1, to: displayedMonth) else { return }
-            hoveredDay = nil
-            displayedMonth = next
+            changeMonth(to: next)
           } label: {
             Image(systemName: "chevron.right")
               .font(.system(size: 10.5, weight: .semibold))
@@ -356,6 +396,9 @@ struct VocabularyDatePickerPopover: View {
     }
     .padding(14)
     .frame(width: 344)
+    .onAppear { refreshCalendarCacheIfNeeded() }
+    .onChange(of: displayedMonth) { _, _ in refreshCalendarCacheIfNeeded() }
+    .onChange(of: activeDays) { _, _ in refreshCalendarCacheIfNeeded() }
     .onChange(of: selectedDay) { _, newDay in
       let comps = calendar.dateComponents([.year, .month], from: newDay)
       if let targetMonth = calendar.date(from: comps),

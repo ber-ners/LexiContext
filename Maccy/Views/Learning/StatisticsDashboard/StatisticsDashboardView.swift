@@ -48,6 +48,9 @@ struct StatisticsDashboardView: View {
   static let visibleHeatmapWeeks: Int = 26
   static let weeksPerMonthStep: Int = 4
 
+  /// 跨视图切换保留最近一次全量投影，重新打开统计页时不闪 ProgressView。
+  private static var lastSnapshot: LearningAnalyticsSnapshot?
+
   var onNavigateToVocabularyDay: ((Date) -> Void)? = nil
 
   @Environment(\.learningVisualStyle) var visualStyle
@@ -76,7 +79,7 @@ struct StatisticsDashboardView: View {
   @State var sourceContentHeight: CGFloat?
   @State var lastMeasuredSourceDate: Date?
 
-  @State var cachedSnapshot: LearningAnalyticsSnapshot?
+  @State var cachedSnapshot: LearningAnalyticsSnapshot? = StatisticsDashboardView.lastSnapshot
   @State private var analyticsDay = Calendar.current.startOfDay(for: .now)
   @State private var analyticsError: String?
   @State var cachedSourceInsights: SourceAndTagInsights?
@@ -152,8 +155,7 @@ struct StatisticsDashboardView: View {
     .onDisappear {
       trendPulseTask?.cancel()
       trendPulseTask = nil
-      // 统计页关闭后丢弃全量投影缓存，菜单栏模式只保留界面快照。
-      repository.clearAnalyticsCaches()
+      // 保留统计服务与投影缓存，避免每次切换标签都重新全量计算并闪 ProgressView。
     }
     .task(id: currentCacheKey) {
       let key = currentCacheKey
@@ -165,6 +167,7 @@ struct StatisticsDashboardView: View {
         )
         guard !Task.isCancelled, key == currentCacheKey else { return }
         cachedSnapshot = updated
+        Self.lastSnapshot = updated
         analyticsError = nil
         if let pinned = pinnedDay {
           pinnedDay = updated.heatmapDays.first(where: { $0.date == pinned.date })

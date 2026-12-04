@@ -102,7 +102,8 @@ struct SettingsSectionCard<Trailing: View, Content: View>: View {
     .background {
       if visualStyle.isGlassAmbient {
         ZStack {
-          shape.fill(.ultraThinMaterial)
+          // 静态磨砂近似，避免设置页切换时逐帧离屏材质采样。
+          shape.fill(Color.white.opacity(0.10))
           shape.fill(LearningTheme.surfaceCardFill(for: visualStyle))
           shape.fill(
             LinearGradient(

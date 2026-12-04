@@ -2,6 +2,18 @@ import Charts
 import Defaults
 import SwiftUI
 
+/// 合并图表平移 / 聚焦 / 置顶状态为单一动画签名，避免多个 .animation(value:) 互相覆盖。
+private struct TrendFocusSignature: Hashable {
+  let offset: Int
+  let focusedDate: Date?
+  let pinned: Bool
+}
+
+private struct TrendMarkerSignature: Hashable {
+  let focused: Bool
+  let pulse: Bool
+}
+
 extension StatisticsDashboardView {
   // MARK: - 3. 第 2 行并排：近 5 天单词与时间折线图 + 来源与词库
 
@@ -440,8 +452,10 @@ extension StatisticsDashboardView {
             }
           }
         }
-        .animation(LearningMotion.resolve(LearningMotion.smooth, reduceMotion: reduceMotion), value: clampedOffset)
-        .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: focusedItem?.date)
+        .animation(
+          LearningMotion.resolve(LearningMotion.smooth, reduceMotion: reduceMotion),
+          value: TrendFocusSignature(offset: clampedOffset, focusedDate: focusedItem?.date, pinned: isFocusedPinned)
+        )
         .frame(height: 196)
         .overlay {
           if !hasData {
@@ -489,8 +503,7 @@ extension StatisticsDashboardView {
               .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .topLeading)))
             }
           }
-          .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: focusedItem?.date)
-          .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: isFocusedPinned)
+          // 聚焦动画由图表容器的单一签名动画统一驱动。
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -525,8 +538,10 @@ extension StatisticsDashboardView {
         )
         .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.28 : 0.12), radius: 2, x: 0, y: 1)
     }
-    .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: isFocused)
-    .animation(LearningMotion.resolve(.spring(duration: 0.24, bounce: 0.35), reduceMotion: reduceMotion), value: trendClickPulse)
+    .animation(
+      LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion),
+      value: TrendMarkerSignature(focused: isFocused, pulse: trendClickPulse)
+    )
   }
 
   func formatTrendMinuteLabel(_ minutes: Double) -> String {

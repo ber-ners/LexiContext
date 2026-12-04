@@ -26,8 +26,6 @@ struct LearningSettingsView: View {
   var dailyReviewPlan: DailyReviewPlan? = nil
   var onRefreshDailyReview: (() -> Void)? = nil
 
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   @State private var selectedTab: SettingsV2Tab = .general
 
   private let railLeading: CGFloat = 16
@@ -79,7 +77,7 @@ struct LearningSettingsView: View {
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .animation(LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion), value: selectedTab)
+      // 切换动画由纵向分段控件的 withAnimation 提供，不再叠加 value 动画。
     }
     // 为悬浮导航预留横向空间，避免遮挡正文、卡片与左侧 Sidebar。
     .padding(.leading, contentLeadingInset)

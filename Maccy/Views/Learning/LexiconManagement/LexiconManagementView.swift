@@ -2,6 +2,13 @@ import Defaults
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// 三条提示动画共用单一签名，避免多个 .animation(value:) 相互覆盖。
+private struct LexiconBannerState: Hashable {
+  let importing: Bool
+  let status: String?
+  let error: String?
+}
+
 /// 本地词库管理视图（方案 1 Arc 液态玻璃统一版）：统一顶栏 + 3 联玻璃概览条 + 液态玻璃分段卡片书。
 struct LexiconManagementView: View {
   var onStartWordbook: (() -> Void)? = nil
@@ -348,9 +355,10 @@ struct LexiconManagementView: View {
         }
       }
     }
-    .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: isImporting)
-    .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: statusBanner)
-    .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: errorBanner)
+    .animation(
+      LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion),
+      value: LexiconBannerState(importing: isImporting, status: statusBanner, error: errorBanner)
+    )
   }
 
   // MARK: - 4. 液态玻璃分段卡片书书架

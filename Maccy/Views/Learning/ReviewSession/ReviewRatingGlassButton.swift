@@ -30,8 +30,9 @@ struct ReviewRatingGlassButton: View {
       .frame(maxWidth: .infinity)
       .padding(.vertical, 8)
       .background {
+        // 静态磨砂近似：评分按钮在切卡时批量出现，实时 material + 动画投影会造成离屏合成抖动。
         ZStack {
-          shape.fill(.ultraThinMaterial)
+          shape.fill(Color.white.opacity(colorScheme == .dark ? 0.08 : 0.16))
           shape.fill(tint.opacity(isHovered ? (colorScheme == .dark ? 0.26 : 0.22) : (colorScheme == .dark ? 0.16 : 0.14)))
         }
       }
@@ -42,10 +43,10 @@ struct ReviewRatingGlassButton: View {
         )
       )
       .shadow(
-        color: LearningTheme.cardShadowColor(for: colorScheme, isHovered: isHovered),
-        radius: isHovered ? 6 : 2,
+        color: LearningTheme.cardShadowColor(for: colorScheme),
+        radius: 2,
         x: 0,
-        y: isHovered ? 2 : 1
+        y: 1
       )
       .offset(y: isHovered ? -1 : 0)
       .contentShape(shape)

@@ -102,6 +102,11 @@ struct VocabularyLibraryView: View {
   @State var cachedScopedMissingMeaningVocabs: [Vocabulary] = []
   @State var cachedTrailingMetaByVocabId: [UUID: String] = [:]
   @State var searchDebounceTask: Task<Void, Never>? = nil
+  /// 记录上一次已滚动到的条目，避免同一选择重复触发 scrollTo 布局。
+  @State var lastScrolledVocabularyId: UUID? = nil
+  /// 日历柱状图按版本缓存：全量聚合不在弹层弹出动画期间同步执行。
+  @State var calendarLoadTask: Task<Void, Never>? = nil
+  @State var calendarDaysVersion: Int = -1
 
   static let shortTimeFormatter: DateFormatter = {
     let formatter = DateFormatter()
@@ -133,6 +138,19 @@ struct VocabularyLibraryView: View {
     cachedCalendarActiveDays = byDay.map { day, words in
       ActiveVocabularyDay(date: day, count: words.count, unmatchedCount: unmatchedByDay[day] ?? 0)
     }.sorted { $0.date > $1.date }
+    calendarDaysVersion = repository.vocabularyVersion
+  }
+
+  /// 弹层先弹出，再把全表聚合挪到动画之后；同一版本只算一次。
+  func scheduleCalendarActiveDaysReloadIfNeeded() {
+    guard calendarDaysVersion != repository.vocabularyVersion else { return }
+    calendarLoadTask?.cancel()
+    calendarLoadTask = Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(120))
+      guard !Task.isCancelled else { return }
+      reloadCalendarActiveDays()
+      calendarLoadTask = nil
+    }
   }
 
   func reloadVocabularies() {
@@ -410,7 +428,7 @@ struct VocabularyLibraryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background(visualStyle.isGlassAmbient ? Color.clear : LearningTheme.detailCanvasBackground(for: visualStyle))
-        .animation(LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion), value: selectedVocab?.id)
+        // 选择动画由行点击处的 withAnimation 显式驱动；此处不再叠加 value 动画，避免与详情面板 transition 冲突。
       }
     }
     // 快捷键朗读：⌘R 朗读当前选中单词，⌘⇧R 朗读主例句（与原句复习页保持一致）
@@ -585,6 +603,8 @@ struct VocabularyLibraryView: View {
       searchDebounceTask = nil
       batchAITask?.cancel()
       batchAITask = nil
+      calendarLoadTask?.cancel()
+      calendarLoadTask = nil
     }
   }
 

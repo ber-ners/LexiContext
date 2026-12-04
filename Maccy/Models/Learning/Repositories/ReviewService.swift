@@ -222,7 +222,8 @@ final class ReviewService {
     reviewMode: ReviewMode,
     contextCaptureId: UUID?,
     durationMs: Int,
-    at now: Date = .now
+    at now: Date = .now,
+    deferSave: Bool = false
   ) -> Bool {
     let beforeState = cardState(for: vocabulary)
     let result = schedulerProvider().schedule(card: beforeState, rating: rating, at: now)
@@ -241,13 +242,13 @@ final class ReviewService {
       durationMs: durationMs
     )
 
-    guard commit(log, to: vocabulary, before: beforeState, after: after, at: now) else { return false }
-    onReviewDurationCredited(durationMs)
+    guard commit(log, to: vocabulary, before: beforeState, after: after, at: now, deferSave: deferSave) else { return false }
+    creditDuration(durationMs, defer: deferSave)
     return true
   }
 
   @discardableResult
-  func markAsMastered(_ vocabulary: Vocabulary, at now: Date = .now) -> Bool {
+  func markAsMastered(_ vocabulary: Vocabulary, at now: Date = .now, deferSave: Bool = false) -> Bool {
     let before = cardState(for: vocabulary)
     var after = before
     after.state = .review
@@ -271,7 +272,20 @@ final class ReviewService {
       durationMs: 0
     )
 
-    return commit(log, to: vocabulary, before: before, after: after, at: now)
+    return commit(log, to: vocabulary, before: before, after: after, at: now, deferSave: deferSave)
+  }
+
+  /// 学习时长抵扣可能同步写 SwiftData；延迟评分时把它挪到动画之后，避免阻塞切卡。
+  private func creditDuration(_ durationMs: Int, defer isDeferred: Bool) {
+    guard isDeferred else {
+      onReviewDurationCredited(durationMs)
+      return
+    }
+    Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(180))
+      guard !Task.isCancelled else { return }
+      onReviewDurationCredited(durationMs)
+    }
   }
 
   private func cardState(for vocabulary: Vocabulary) -> FSRSCardState {
@@ -306,7 +320,8 @@ final class ReviewService {
     to vocabulary: Vocabulary,
     before: FSRSCardState,
     after: FSRSCardState,
-    at now: Date
+    at now: Date,
+    deferSave: Bool
   ) -> Bool {
     let previousUpdatedAt = vocabulary.updatedAt
     let previousRawState = vocabulary.fsrsState
@@ -315,6 +330,8 @@ final class ReviewService {
     apply(after, to: vocabulary, at: now)
     context.insert(log)
     vocabulary.reviewLogs.append(log)
+    // 延迟模式下对象图已在内存中更新，落盘交由调用方在动画结束后合并执行。
+    if deferSave { return true }
     if save() { return true }
 
     // SwiftData can retain the previous object reference's failed values after rollback.
