@@ -107,8 +107,9 @@ struct UninstalledBuiltinBookCard: View {
       .frame(height: 98, alignment: .leading)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background {
+        // 与已安装书卡一致：静态磨砂近似，避免网格滚动时的实时材质采样。
         ZStack {
-          Rectangle().fill(.ultraThinMaterial)
+          Rectangle().fill(Color.white.opacity(colorScheme == .dark ? 0.08 : 0.15))
           Rectangle().fill(LearningTheme.glassCardFill(for: colorScheme).opacity(0.75))
         }
       }

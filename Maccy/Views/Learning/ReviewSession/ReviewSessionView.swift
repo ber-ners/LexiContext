@@ -160,6 +160,9 @@ struct ReviewSessionView: View {
         activeProgress = nil
         return
       }
+      // 词库版本可能在切卡期间连续变化；延后全表聚合，避免与卡片动画争抢主线程。
+      try? await Task.sleep(for: .milliseconds(180))
+      guard !Task.isCancelled else { return }
       let progress = await repository.wordbookProgress(for: uuid)
       guard !Task.isCancelled else { return }
       activeProgress = progress

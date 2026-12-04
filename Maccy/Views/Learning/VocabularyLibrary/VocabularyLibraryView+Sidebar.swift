@@ -299,8 +299,9 @@ extension VocabularyLibraryView {
           .accessibilityLabel("Previous Day")
 
           Button {
-            if !showDatePickerPopover { reloadCalendarActiveDays() }
+            let opening = !showDatePickerPopover
             showDatePickerPopover.toggle()
+            if opening { scheduleCalendarActiveDaysReloadIfNeeded() }
           } label: {
             HStack(spacing: 5) {
               Image(systemName: "calendar")
