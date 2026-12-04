@@ -53,7 +53,7 @@ export function useScrollEffects(): void {
 
     const targets = Array.from(
       document.querySelectorAll<HTMLElement>(
-        'main > section:not(:first-child), .section-head-split, .gallery-card, .step-card, .faq-item, .privacy-card, .stats-panel, .today-hero-card, .download-panel'
+        'main > section:not(:first-child), .section-head-split, .gallery-card, .step-card, .whatsnew-card, .faq-item, .privacy-card, .stats-panel, .today-hero-card, .download-panel'
       )
     );
 

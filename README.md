@@ -53,7 +53,7 @@ Maccy records clipboard history; RiC does not poll the clipboard — it captures
 3. **Capture as you read** — select English text in any app and press `⌘⇧L` (requires **System Settings → Privacy & Security → Accessibility**). RiC does not capture plain copies.
 4. **Look up & review** — open the menu bar popover for instant offline lookup, inspect saved context in **Vocabulary** (词汇库), or practice due cards in **Review** (原句复习). Option-click (`⌥`-click) the menu bar icon to pause or resume capture.
 
-RiC keeps captured phrases and sentences intact by default. Use **Settings → General & Capture** (偏好设置 → 通用与捕获) to toggle automatic word extraction, customize shortcuts, or tune capture rules, and **App & Regex Filters** (应用与正则过滤) to configure allowlists/blocklists, exclusion patterns, and ignored clipboard types.
+RiC keeps captured phrases and sentences intact by default. Preferences use a fixed, vertically centered icon rail with four tabs — **Settings**, **Capture**, **Lexicons** and **Review Plan** (设置 / 捕获 / 词库 / 复习计划) — and each page scrolls independently. Use **Settings** for shortcuts, appearance and updates, and **Capture** for automatic word extraction, collection rules, app allowlists/blocklists, custom regular expressions, built-in content filters and sensitive clipboard-type exemptions.
 
 </td>
 <td width="42%" align="center" valign="middle">
@@ -66,6 +66,10 @@ RiC keeps captured phrases and sentences intact by default. Use **Settings → G
 ### Release integrity and signing
 
 Releases are built by the [`release.yml`](.github/workflows/release.yml) GitHub Action on `macos-26`: it verifies the tag against the project's `MARKETING_VERSION`, runs the test suites, and publishes `.zip`, `.dmg`, and `SHA256SUMS.txt`. When the stable signing secrets are configured, the same Developer ID identity is reused across releases so macOS keeps the Accessibility authorization you already granted; ad-hoc fallback builds may require you to re-grant that permission after an update. See [SECURITY.md](SECURITY.md) for the security boundary and [PRIVACY.md](PRIVACY.md) for data handling.
+
+### In-app updates
+
+**Settings → Version & Update** (设置 → 版本与更新) lets you check for new releases manually; optional automatic checking is off by default and can run at launch, daily or weekly with a local cooldown that honours GitHub rate limits. When a newer release is found, RiC offers **Download & Verify** (下载并校验) or **Auto Install** (自动安装): the archive is capped at 256 MB and verified against the SHA-256 digest published on the GitHub Release, then the extracted app must pass macOS code-signature validation before it can replace the running copy (atomic replace with rollback). If the install folder is not writable, RiC falls back to a manual download path and never asks for an administrator password.
 
 ---
 
@@ -116,6 +120,12 @@ Switch seamlessly at the bottom of the sidebar between **Aurora Pink Glass** (`�
 </td>
 </tr>
 </table>
+
+### What's new since v0.2.2
+- **Verified self-update**: manual or optional automatic update checking (off by default), SHA-256 plus code-signature verification, atomic replace with rollback, and no privilege escalation.
+- **Vertical settings & UI polish**: a four-tab icon rail with independently scrolling pages, daily wordbook progress on its own tab with a consolidated settings menu, a whole-row-tappable learning profile header, and a monthly chart built from full vocabulary history.
+- **Faster storage & capture**: a bounded, cost-capped icon cache, cheaper backup validation and pruning, plus a bounded regex cache and precomputed sort keys across capture filtering, lexicon matching, daily wordbook selection and analytics.
+- **Smoother UI**: review saves deferred and coalesced until after the card-transition animation, a persistent menu-bar popover host, unified animation signatures with cheaper compositing, and Reduce Motion respected throughout.
 
 ### What's new in v0.2.0
 - **Faster & lighter runtime**: early clipboard preflight before Accessibility probes, batched SQLite lexicon lookups, paged review/wordbook queries, domain-scoped analytics/workbench invalidation, and deferred menu bar popover initialization.

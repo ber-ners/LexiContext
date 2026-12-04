@@ -2375,6 +2375,50 @@ textarea {
   color: var(--pink-deep);
 }
 
+/* What's new since v0.2.2 */
+.whatsnew-section {
+  background: #f7f1f5;
+}
+
+.whatsnew-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.whatsnew-card {
+  background: #fffdfd;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px 20px 20px;
+}
+
+.whatsnew-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #eccad9;
+  border-radius: 8px;
+  color: var(--pink-deep);
+  display: grid;
+  place-items: center;
+}
+
+.whatsnew-card h3 {
+  font-size: 16px;
+  margin: 16px 0 8px;
+}
+
+.whatsnew-card p {
+  color: #746b75;
+  font-size: 12.5px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+.whatsnew-more {
+  margin-top: 22px;
+}
+
 /* Privacy */
 .privacy {
   background: #302832;
@@ -2671,6 +2715,9 @@ textarea {
   .steps-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .whatsnew-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 680px) {
@@ -2753,6 +2800,9 @@ textarea {
     grid-template-columns: repeat(2, 1fr);
   }
   .steps-grid {
+    grid-template-columns: 1fr;
+  }
+  .whatsnew-grid {
     grid-template-columns: 1fr;
   }
   .download-panel {
