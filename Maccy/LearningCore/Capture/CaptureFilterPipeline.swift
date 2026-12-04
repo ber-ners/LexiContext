@@ -30,7 +30,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
     let raw = event.captureMode == .passiveClipboard
       ? event.rawText.trimmingCharacters(in: .whitespacesAndNewlines) : cleaned
     for pattern in config.customIgnoreRegexPatterns where !pattern.isEmpty {
-      if let regex = try? NSRegularExpression(pattern: pattern),
+      if let regex = RegexCache.shared.regex(for: pattern),
          regex.matches(in: cleaned) || (raw != cleaned && regex.matches(in: raw)) {
         return .skipped(.customRegexMatched)
       }
@@ -214,8 +214,10 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
     let text = collapseWhitespace(windowText)
     let escapedTarget = NSRegularExpression.escapedPattern(for: target)
     let pattern = #"(?<![\p{L}\p{N}_])"# + escapedTarget + #"(?![\p{L}\p{N}_])"#
-    guard let match = text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) else { return nil }
-    return extractSentence(in: text, selectionRange: match, maxLength: maxLength)
+    guard let regex = RegexCache.shared.regex(for: pattern, options: [.caseInsensitive]),
+          let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+          let matchRange = Range(match.range, in: text) else { return nil }
+    return extractSentence(in: text, selectionRange: matchRange, maxLength: maxLength)
   }
 
   /// 在文本中查找目标词并提取其所在完整原句。
@@ -358,8 +360,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
   /// 剥离对话中的说话人前缀（如 `Alice: `、`User: `、`Speaker 1: `、`A: `），避免将说话人标签提取为生词。
   public static func stripDialogueSpeakerPrefixes(from text: String) -> String {
     let lines = text.components(separatedBy: .newlines)
-    let linePattern = #"^(?:[-•·*]\s*)?(?:[A-Z][A-Za-z0-9_-]{0,18}|[A-Za-z]{1,12}\s+\d{1,2})\s*:\s+"#
-    let regex = try? NSRegularExpression(pattern: linePattern, options: [])
+    let regex = Self.dialogueSpeakerPrefixRegex
 
     let cleanedLines = lines.map { line -> String in
       let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -457,10 +458,6 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
       return true
     }
 
-    let functionWordTags: Set<NLTag> = [
-      .pronoun, .preposition, .conjunction, .determiner, .particle, .interjection
-    ]
-
     var seenKeys = Set<String>()
     var results: [FilteredCaptureCandidate] = []
 
@@ -474,7 +471,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
       }
 
       let nlp = nlpBySurface[lowered]
-      if let posTag = nlp?.posTag, functionWordTags.contains(posTag) {
+      if let posTag = nlp?.posTag, Self.functionWordTags.contains(posTag) {
         continue
       }
 
@@ -509,10 +506,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
   }
 
   private static func stripLeadingListPrefix(_ text: String) -> String {
-    let pattern = #"^(?:(?:\d{1,3}[.)]|[-•·▪▫◦*])\s+)+(?=[A-Za-z])"#
-    guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else {
-      return text
-    }
+    guard let regex = Self.leadingListPrefixRegex else { return text }
     let range = NSRange(text.startIndex..<text.endIndex, in: text)
     return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "")
   }
@@ -556,7 +550,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
         || trimmedText.hasPrefix("~/")
         || trimmedText.hasPrefix("./")
         || trimmedText.hasPrefix("../")
-        || trimmedText.range(of: #"^[A-Za-z]:\\"#, options: .regularExpression) != nil {
+        || Self.windowsDrivePathRegex?.matches(in: trimmedText) == true {
       return true
     }
     if tokens.count <= 6, tokens.contains(where: { isSingleFilePath($0) }) {
@@ -582,8 +576,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
       return true
     }
     if token.contains("@") && !token.contains(" ") {
-      let emailPattern = #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
-      if token.range(of: emailPattern, options: .regularExpression) != nil {
+      if Self.emailRegex?.matches(in: token) == true {
         return true
       }
     }
@@ -632,21 +625,34 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
   }
 
   private static func isUUIDOrHex(_ text: String) -> Bool {
-    let uuidPattern = #"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"#
-    if text.range(of: uuidPattern, options: .regularExpression) != nil {
-      return true
-    }
-    let hexPattern = #"^(0x)?[0-9a-fA-F]{8,}$"#
-    if text.range(of: hexPattern, options: .regularExpression) != nil {
-      return true
-    }
-    return false
+    Self.uuidRegex?.matches(in: text) == true || Self.hexRegex?.matches(in: text) == true
   }
 
   private static func isNumericOrPunctuationOnly(_ text: String) -> Bool {
-    let letters = text.unicodeScalars.filter { CharacterSet.letters.contains($0) }
-    return letters.isEmpty
+    !text.unicodeScalars.contains { CharacterSet.letters.contains($0) }
   }
+
+  // 固定规则只编译一次：热路径上此前每次调用都重新编译这些正则。
+  private static let dialogueSpeakerPrefixRegex = RegexCache.shared.regex(
+    for: #"^(?:[-•·*]\s*)?(?:[A-Z][A-Za-z0-9_-]{0,18}|[A-Za-z]{1,12}\s+\d{1,2})\s*:\s+"#
+  )
+  private static let leadingListPrefixRegex = RegexCache.shared.regex(
+    for: #"^(?:(?:\d{1,3}[.)]|[-•·▪▫◦*])\s+)+(?=[A-Za-z])"#
+  )
+  private static let emailRegex = RegexCache.shared.regex(
+    for: #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+  )
+  private static let uuidRegex = RegexCache.shared.regex(
+    for: #"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"#
+  )
+  private static let hexRegex = RegexCache.shared.regex(for: #"^(0x)?[0-9a-fA-F]{8,}$"#)
+  private static let compactSemicolonRegex = RegexCache.shared.regex(for: #";\S"#)
+  private static let windowsDrivePathRegex = RegexCache.shared.regex(for: #"^[A-Za-z]:\\"#)
+
+  private static let ignoredAbbreviations: Set<String> = ["e.g.", "i.e.", "u.s.", "u.k.", "etc."]
+  private static let functionWordTags: Set<NLTag> = [
+    .pronoun, .preposition, .conjunction, .determiner, .particle, .interjection
+  ]
 
   private static let authenticationPrompt = try? NSRegularExpression(
     pattern: #"^(?:\[sudo\]\s+)?(?:password(?: for [^:]+)?\s*:|enter (?:your |the )?(?:current |new )?(?:password|passphrase)(?:\s*:|[.!]?$))"#,
@@ -736,7 +742,7 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
       if text.hasSuffix(";") {
         return true
       }
-      if text.range(of: #";\S"#, options: .regularExpression) != nil {
+      if Self.compactSemicolonRegex?.matches(in: text) == true {
         return true
       }
       let wordCount = text.split(whereSeparator: \.isWhitespace).count
@@ -770,10 +776,9 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
             return true
           }
         }
-        let ignoredAbbrevs: Set<String> = ["e.g.", "i.e.", "u.s.", "u.k.", "etc."]
         if cleaned.contains(".")
             && !cleaned.hasSuffix(".")
-            && !ignoredAbbrevs.contains(cleaned.lowercased()) {
+            && !Self.ignoredAbbreviations.contains(cleaned.lowercased()) {
           return true
         }
       }
@@ -782,11 +787,17 @@ nonisolated public struct CaptureFilterPipeline: Sendable {
   }
 
   private static func isValidEnglish(_ text: String, kind: CaptureTextKind) -> Bool {
-    let asciiLetters = text.unicodeScalars.filter { ($0.value >= 65 && $0.value <= 90) || ($0.value >= 97 && $0.value <= 122) }
-    let nonSpace = text.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }
-    guard !nonSpace.isEmpty, !asciiLetters.isEmpty else { return false }
+    var asciiLetterCount = 0
+    var nonSpaceCount = 0
+    for scalar in text.unicodeScalars {
+      if !CharacterSet.whitespacesAndNewlines.contains(scalar) { nonSpaceCount += 1 }
+      if (scalar.value >= 65 && scalar.value <= 90) || (scalar.value >= 97 && scalar.value <= 122) {
+        asciiLetterCount += 1
+      }
+    }
+    guard nonSpaceCount > 0, asciiLetterCount > 0 else { return false }
 
-    let ratio = Double(asciiLetters.count) / Double(nonSpace.count)
+    let ratio = Double(asciiLetterCount) / Double(nonSpaceCount)
 
     // 单词/短语级输入：NLLanguageRecognizer 对短文本可能不稳定，优先用 ASCII 字母占比 + 允许连字符/撇号规则
     if kind == .word {
@@ -828,6 +839,39 @@ private extension NSRegularExpression {
   }
 }
 
+/// 有界的编译正则缓存。捕获热路径会对同一批规则反复求值，编译一次即可复用；
+/// 上限避免用户动态输入把缓存变成无界常驻内存，非法 pattern 的 nil 结果同样缓存以避免反复失败重编译。
+nonisolated final class RegexCache: @unchecked Sendable {
+  static let shared = RegexCache()
+
+  private struct Key: Hashable {
+    let pattern: String
+    let optionsRawValue: UInt
+  }
+
+  private let lock = NSLock()
+  private var entries: [Key: NSRegularExpression?] = [:]
+  private let limit = 64
+
+  func regex(for pattern: String, options: NSRegularExpression.Options = []) -> NSRegularExpression? {
+    let key = Key(pattern: pattern, optionsRawValue: options.rawValue)
+    lock.lock()
+    if let hit = entries[key] {
+      lock.unlock()
+      return hit
+    }
+    lock.unlock()
+
+    let compiled = try? NSRegularExpression(pattern: pattern, options: options)
+
+    lock.lock()
+    if entries.count >= limit { entries.removeAll(keepingCapacity: true) }
+    entries[key] = compiled
+    lock.unlock()
+    return compiled
+  }
+}
+
 /// 60 秒短时间重复防抖器（同应用 + 同词 + 同原句静默去重）。
 public actor CaptureDeduplicator {
   private struct Key: Hashable {
@@ -850,8 +894,14 @@ public actor CaptureDeduplicator {
     at now: Date = .now,
     record: Bool = true
   ) -> Bool {
-    // 清理过期键
-    recentTimestamps = recentTimestamps.filter { now.timeIntervalSince($0.value) <= windowSeconds }
+    // 就地清理过期键：捕获热路径每次调用都会走到这里，
+    // 不再为整张字典做一次完整复制，只收集真正过期的少量键。
+    let expiredKeys = recentTimestamps.compactMap { key, timestamp -> Key? in
+      now.timeIntervalSince(timestamp) > windowSeconds ? key : nil
+    }
+    for key in expiredKeys {
+      recentTimestamps.removeValue(forKey: key)
+    }
 
     let key = Key(
       appBundleId: appBundleId ?? "",

@@ -592,10 +592,11 @@ nonisolated public enum LearningAnalyticsEngine {
     }
     var preferredBundleIdByName: [String: String] = [:]
     for (name, idCounts) in bundleIdCountsByName {
-      if let best = idCounts.sorted(by: { lhs, rhs in
-        if lhs.value != rhs.value { return lhs.value > rhs.value }
-        return lhs.key < rhs.key
-      }).first?.key {
+      // 只取最优项：max(by:) 是 O(N)，不再为取 first 排序并分配整个数组。
+      if let best = idCounts.max(by: { lhs, rhs in
+        if lhs.value != rhs.value { return lhs.value < rhs.value }
+        return lhs.key > rhs.key
+      })?.key {
         preferredBundleIdByName[name] = best
       }
     }
@@ -630,10 +631,10 @@ nonisolated public enum LearningAnalyticsEngine {
       .map { bucket -> NamedCountInsight in
         let nonUnknownNames = bucket.nameCounts.filter { $0.key != NSLocalizedString("Unknown App", comment: "") }
         let candidateNames = nonUnknownNames.isEmpty ? bucket.nameCounts : nonUnknownNames
-        let resolvedName = candidateNames.sorted { lhs, rhs in
-          if lhs.value != rhs.value { return lhs.value > rhs.value }
-          return lhs.key < rhs.key
-        }.first?.key ?? NSLocalizedString("Unknown App", comment: "")
+        let resolvedName = candidateNames.max { lhs, rhs in
+          if lhs.value != rhs.value { return lhs.value < rhs.value }
+          return lhs.key > rhs.key
+        }?.key ?? NSLocalizedString("Unknown App", comment: "")
         return NamedCountInsight(
           name: resolvedName,
           count: bucket.count,
@@ -660,13 +661,16 @@ nonisolated public enum LearningAnalyticsEngine {
     let matchedVocabCount = vocabularies.filter { $0.matchStatus != .unmatched }.count
     let matchRate = totalVocab > 0 ? Double(matchedVocabCount) / Double(totalVocab) : 0
 
+    // 排序比较器会被调用 O(N log N) 次：先为每个标签算一次优先级，避免反复小写化与重建考试表。
     let topTags: [NamedCountInsight] = tagCounts
+      .map { (name: $0.key, count: $0.value, priority: Self.lexiconTagSortPriority($0.key)) }
       .sorted { lhs, rhs in
-        if lhs.value != rhs.value { return lhs.value > rhs.value }
-        return Self.compareLexiconTagNames(lhs.key, rhs.key)
+        if lhs.count != rhs.count { return lhs.count > rhs.count }
+        if lhs.priority != rhs.priority { return lhs.priority < rhs.priority }
+        return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
       }
       .prefix(8)
-      .map { NamedCountInsight(name: $0.key, count: $0.value, ratio: totalVocab > 0 ? Double($0.value) / Double(totalVocab) : 0) }
+      .map { NamedCountInsight(name: $0.name, count: $0.count, ratio: totalVocab > 0 ? Double($0.count) / Double(totalVocab) : 0) }
 
     return SourceAndTagInsights(
       topSourceApps: topApps,
@@ -676,15 +680,10 @@ nonisolated public enum LearningAnalyticsEngine {
     )
   }
 
-  /// 词库标签同频次排序规则：考试/核心词库优先于柯林斯星级，柯林斯星级按高星级优先（5 → 1），其余按自然序排列。
-  private static func compareLexiconTagNames(_ lhs: String, _ rhs: String) -> Bool {
-    let lhsPriority = lexiconTagSortPriority(lhs)
-    let rhsPriority = lexiconTagSortPriority(rhs)
-    if lhsPriority != rhsPriority {
-      return lhsPriority < rhsPriority
-    }
-    return lhs.localizedStandardCompare(rhs) == .orderedAscending
-  }
+  private static let examTagPriority: [String: Int] = [
+    "cet4": 0, "cet6": 1, "ky": 2, "ielts": 3, "toefl": 4, "gre": 5,
+    "gmat": 6, "sat": 7, "oxford3000": 8, "oxford5000": 9, "gk": 10, "zk": 11
+  ]
 
   private static func lexiconTagSortPriority(_ name: String) -> Int {
     let lower = name.lowercased()
@@ -693,13 +692,6 @@ nonisolated public enum LearningAnalyticsEngine {
       let star = Int(String(String.UnicodeScalarView(digits))) ?? 0
       return 200 - min(max(star, 0), 10)
     }
-    let orderedExams = [
-      "cet4", "cet6", "ky", "ielts", "toefl", "gre", "gmat", "sat",
-      "oxford3000", "oxford5000", "gk", "zk"
-    ]
-    if let index = orderedExams.firstIndex(of: lower) {
-      return index
-    }
-    return 100
+    return examTagPriority[lower] ?? 100
   }
 }

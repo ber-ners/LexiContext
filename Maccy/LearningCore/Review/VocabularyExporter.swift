@@ -117,15 +117,16 @@ nonisolated public enum AnkiTSVExporter {
     return escaped
   }
 
+  // 批量导出会为每条词条处理多个标签，空白正则只编译一次。
+  private static let whitespaceRunRegex = RegexCache.shared.regex(for: #"\s+"#)
+
   /// Anki 标签不允许空白，也不允许 `:` `,` `[` `]` `{` `}` `"` `'` 等字符。
   public static func sanitizeTag(_ tag: String) -> String? {
     let trimmed = tag.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { return nil }
-    let underscored = trimmed.replacingOccurrences(
-      of: #"\s+"#,
-      with: "_",
-      options: .regularExpression
-    )
+    let underscored = whitespaceRunRegex?.stringByReplacingMatches(
+      in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed), withTemplate: "_"
+    ) ?? trimmed
     let removedReserved = underscored.replacingOccurrences(of: ":", with: "_")
     let cleaned = removedReserved.filter { !",[]{}\"'".contains($0) }
     return cleaned.isEmpty ? nil : cleaned
