@@ -109,6 +109,87 @@ struct AppUpdateServiceTests {
     )
   }
 
+  @Test func strictVersionTagRejectsURLInjection() {
+    #expect(UpdateTrustResolver.isSafeVersionTag("v0.3.0"))
+    #expect(UpdateTrustResolver.isSafeVersionTag("1.2"))
+    #expect(UpdateTrustResolver.isSafeVersionTag("v10.20.30.40"))
+    #expect(!UpdateTrustResolver.isSafeVersionTag("v1.2/../evil"))
+    #expect(!UpdateTrustResolver.isSafeVersionTag("v1.2?x=1"))
+    #expect(!UpdateTrustResolver.isSafeVersionTag("v1.2.3-beta"))
+    #expect(!UpdateTrustResolver.isSafeVersionTag("v1"))
+    #expect(!UpdateTrustResolver.isSafeVersionTag(""))
+    #expect(UpdateTrustResolver.installerAssetName(for: "v0.3.0") == "RiC-v0.3.0.zip")
+    #expect(UpdateTrustResolver.installerAssetName(for: "v1.2/../evil") == nil)
+  }
+
+  @Test func trustResolverIgnoresJSONURLsAndNormalizesDigest() throws {
+    let json = """
+    {
+      "tag_name": "v0.3.0",
+      "body": "release notes",
+      "html_url": "https://evil.example/releases/tag/v0.3.0",
+      "assets": [
+        {
+          "name": "RiC-v0.3.0.zip",
+          "browser_download_url": "https://evil.example/evil.zip",
+          "digest": "SHA256:0DCE29D2B7B8145E3CEF456D70A8539F500B4A50DFD7A7389E2B6A4532E0E8BE"
+        }
+      ]
+    }
+    """
+    let release = try ReleaseParser.parse(Data(json.utf8))
+    let trust = try #require(UpdateTrustResolver.resolve(release: release))
+    #expect(trust.canAutoInstall)
+    #expect(trust.sha256 == "0dce29d2b7b8145e3cef456d70a8539f500b4a50dfd7a7389e2b6a4532e0e8be")
+    #expect(trust.assetName == "RiC-v0.3.0.zip")
+    #expect(trust.downloadURL?.absoluteString == "https://github.com/ber-ners/LexiContext/releases/download/v0.3.0/RiC-v0.3.0.zip")
+    #expect(trust.pageURL.absoluteString == "https://github.com/ber-ners/LexiContext/releases/tag/v0.3.0")
+  }
+
+  /// 使用线上真实发布的 tag / 资产名 / digest 作为回归夹具，防止发布命名漂移。
+  @Test func publishedReleaseNamingMatchesTrustResolver() throws {
+    let json = """
+    {
+      "tag_name": "v0.2.2",
+      "assets": [{
+        "name": "RiC-v0.2.2.zip",
+        "browser_download_url": "https://evil.example/RiC-v0.2.2.zip",
+        "digest": "sha256:cb7d01aee1f2f1eb3ce218def05cba2edf935532fcfcff3cc5a2206b88b8de69"
+      }]
+    }
+    """
+    let release = try ReleaseParser.parse(Data(json.utf8))
+    let trust = try #require(UpdateTrustResolver.resolve(release: release))
+    #expect(trust.canAutoInstall)
+    #expect(trust.assetName == "RiC-v0.2.2.zip")
+    #expect(trust.downloadURL?.absoluteString == "https://github.com/ber-ners/LexiContext/releases/download/v0.2.2/RiC-v0.2.2.zip")
+  }
+
+  @Test func missingDigestIsNotifyOnly() throws {
+    let json = """
+    {"tag_name": "v0.3.0", "assets": [{"name": "RiC-v0.3.0.zip", "digest": null}]}
+    """
+    let release = try ReleaseParser.parse(Data(json.utf8))
+    let trust = try #require(UpdateTrustResolver.resolve(release: release))
+    #expect(!trust.canAutoInstall)
+    #expect(trust.sha256 == nil)
+    #expect(trust.downloadURL == nil)
+    #expect(trust.tag == "v0.3.0")
+  }
+
+  @Test func unsafeTagIsRejectedEntirely() throws {
+    let json = """
+    {"tag_name": "v1.2/../evil", "assets": []}
+    """
+    let release = try ReleaseParser.parse(Data(json.utf8))
+    #expect(UpdateTrustResolver.resolve(release: release) == nil)
+  }
+
+  @Test func rateLimitErrorHasClearMessage() {
+    let error = AppUpdateError.rateLimited(resetDate: nil)
+    #expect(error.localizedDescription.contains("403"))
+  }
+
   @Test func updateAvailabilityAvoidsStalePrompts() {
     let installed = SemanticVersion(major: 0, minor: 2, patch: 1)
     let older = AppRelease(tagName: "v0.2.0")

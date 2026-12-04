@@ -11,6 +11,16 @@ nonisolated extension ReviewIntensity: Defaults.Serializable {}
 nonisolated extension WordSelectionPriority: Defaults.Serializable {}
 nonisolated extension WordbookSelectionMode: Defaults.Serializable {}
 
+/// 自动检查更新的频率。默认关闭，保持「不主动联网」的隐私承诺。
+nonisolated enum AppUpdateCheckFrequency: String, CaseIterable {
+  case off
+  case onLaunch
+  case daily
+  case weekly
+}
+
+nonisolated extension AppUpdateCheckFrequency: Defaults.Serializable {}
+
 nonisolated extension Defaults.Keys {
 #if DEBUG
   static let testingSuiteName = "\(Bundle.main.bundleIdentifier ?? "com.lexicontext.app").uitests"
@@ -99,6 +109,14 @@ nonisolated extension Defaults.Keys {
   static let deepSeekBaseURL = Key<String>("deepSeekBaseURL", default: "https://api.deepseek.com", suite: preferencesSuite)
   static let deepSeekModel = Key<String>("deepSeekModel", default: "deepseek-chat", suite: preferencesSuite)
   static let autoEnrichUnmatchedWithAI = Key<Bool>("autoEnrichUnmatchedWithAI", default: false, suite: preferencesSuite)
+
+  // MARK: - 自动更新
+  static let updateCheckFrequency = Key<AppUpdateCheckFrequency>(
+    "updateCheckFrequency", default: .off, suite: preferencesSuite
+  )
+  static let lastUpdateCheckDate = Key<Date?>("lastUpdateCheckDate", default: nil, suite: preferencesSuite)
+  /// GitHub 403 / 限流后的冷却截止时间，冷却期内自动检查直接跳过。
+  static let updateCheckCooldownUntil = Key<Date?>("updateCheckCooldownUntil", default: nil, suite: preferencesSuite)
 
   // MARK: - 设置迁移标记
   static let settingsSchemaVersion = Key<Int>("settingsSchemaVersion", default: 1, suite: preferencesSuite)

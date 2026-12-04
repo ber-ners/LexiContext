@@ -8,6 +8,10 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
 
 ### Added
 
+- Configurable automatic update checking (off by default; launch / daily / weekly) with a local cooldown that honours GitHub's `Retry-After` / `X-RateLimit-Reset` on HTTP 403, so rate-limited checks are never repeated.
+  可配置的自动更新检查（默认关闭；启动时/每天/每周），并在 HTTP 403 时按 `Retry-After` / `X-RateLimit-Reset` 设置本地冷却，避免限流期间重复请求。
+- Verified in-app self-update: SHA-256 against the GitHub-published asset digest plus macOS code-signature validation (pinned to the app's designated requirement for signed builds), with atomic replace and rollback. A non-writable install folder falls back to a manual download path without requesting an administrator password.
+  经过校验的应用内自更新：按 GitHub 公布的资产摘要做 SHA-256 校验并进行 macOS 代码签名校验（签名版本 pin 到 designated requirement），原子替换并支持回滚；安装目录不可写时不请求管理员密码，改为提供手动下载方案。
 - Standard macOS `⌘,` shortcut to open the main window directly on the Settings section (or switch to Settings when already open), wired through a hidden main-menu item plus a local key monitor for the `LSUIElement` menu-bar app.
   新增标准 macOS `⌘,` 快捷键，可直接打开主窗口的「偏好设置」页（已打开时切换到该页）；通过隐藏主菜单项与本地按键监听兼容纯菜单栏应用。
 - `AGENTS.md` documenting RiC's non-negotiable identity / storage / SwiftData schema / Xcode-project-membership boundaries and the required verification commands for AI coding agents.
@@ -19,6 +23,10 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
 
 ### Changed
 
+- Update trust model follows KuroCat: only the GitHub Release is authoritative; `tag_name` is validated before URL interpolation, download URLs are rebuilt from fixed constants plus the validated tag, and JSON-provided URLs are ignored. Auto-install requires the REST `asset.digest`; `SHA256SUMS.txt` is no longer used to authorise installation. No mirror, Appcast or extra backend was introduced.
+  更新信任模型对齐 KuroCat：只有 GitHub Release 是权威来源；`tag_name` 在拼进 URL 前校验，下载地址由固定常量加校验过的 tag 重建，JSON 中的地址一律忽略；自动安装要求 REST `asset.digest`，`SHA256SUMS.txt` 不再作为安装授权。未引入镜像、Appcast 或额外后端。
+- `PRIVACY.md` and `SECURITY.md` now document the opt-in automatic check, 403 cooldown, digest-pinned verification, code-signature check and no-privilege-escalation fallback.
+  `PRIVACY.md` 与 `SECURITY.md` 已补充可选自动检查、403 冷却、摘要绑定校验、代码签名校验与不提权的降级方案。
 - Unified every GitHub repository link on the canonical `ber-ners/LexiContext` slug (in-app update API, both READMEs, launch posts, and the release-payload test fixture).
   统一所有 GitHub 仓库链接为规范名称 `ber-ners/LexiContext`（应用内更新 API、两份 README、发布文案与测试夹具）。
 - `PRIVACY.md` and `SECURITY.md` now document the user-triggered update check and installer/checksum download against `api.github.com` and GitHub Releases over HTTPS, move version references to v0.2.2, and reiterate that RiC performs no automatic update check on launch and sends no telemetry.
