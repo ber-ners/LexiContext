@@ -11,18 +11,27 @@ on:
         required: false
         type: string
         default: ''
+      require_signed:
+        description: '未配置稳定签名凭据时禁止 ad-hoc 回退'
+        required: false
+        type: boolean
+        default: false
 
+# 默认最小权限，仅在 release job 内授予 contents: write。
 permissions:
-  contents: write
+  contents: read
 
+# 全局串行化：push 与 workflow_dispatch 不得并发修改同一个版本/Release。
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   release:
     name: Test, build & publish RiC
     runs-on: macos-26
+    permissions:
+      contents: write
     env:
       PROJECT: Maccy.xcodeproj
       SCHEME: Maccy
@@ -30,44 +39,104 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: 11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
-      - name: Verify tag matches MARKETING_VERSION
+      - name: Validate tag and version
         env:
           EVENT_NAME: ${{ github.event_name }}
+          PUSH_REF: ${{ github.ref_name }}
           REQUESTED_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          project_version="$(awk -F '=' '/MARKETING_VERSION/ {gsub(/[;"[:space:]]/, "", $2); print $2; exit}' "$PROJECT/project.pbxproj")"
-          if [[ -z "$project_version" ]]; then
-            echo "::error::无法从 $PROJECT/project.pbxproj 读取 MARKETING_VERSION"
+
+          # 以 app target 的 Release 构建设置为准，而非 pbxproj 中第一处文本匹配。
+          project_version="$(
+            xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+              -showBuildSettings 2>/dev/null \
+            | awk '
+                /^Build settings for action / { in_app = ($0 ~ /target Maccy([: ]|$)/) }
+                in_app && /^[[:space:]]*MARKETING_VERSION = / { print $3 }
+              ' | sort -u
+          )"
+          version_count="$(printf '%s\n' "$project_version" | grep -c . || true)"
+          if [[ "$version_count" -ne 1 ]]; then
+            echo "::error::无法从 $PROJECT 的 Release 构建设置中唯一确定 MARKETING_VERSION（读到 $version_count 个值）"
             exit 1
           fi
 
-          tag="${REQUESTED_TAG:-v${project_version}}"
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Tag '$tag' 不是合法的 vX.Y.Z 版本号"
+          # 完整 SemVer 2.0.0：主次版本及 patch 不含前导零，预发布/构建元数据段合法。
+          semver='(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(0|[1-9][0-9]*|[0-9A-Za-z-]+)(\.(0|[1-9][0-9]*|[0-9A-Za-z-]+))*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?'
+          if [[ ! "$project_version" =~ ^${semver}$ ]]; then
+            echo "::error::MARKETING_VERSION '$project_version' 不是合法的 SemVer 版本号"
             exit 1
           fi
 
-          if [[ "${tag#v}" != "$project_version" ]]; then
-            if [[ "$EVENT_NAME" == "push" ]]; then
-              echo "::error::Git tag $tag 与 $PROJECT/project.pbxproj 的 MARKETING_VERSION ($project_version) 不一致，请修正 tag 或工程版本号后重新打 tag。"
+          # push 事件必须使用实际推送的 ref，不能用 inputs.tag（tag push 时为空）。
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            tag="$PUSH_REF"
+          elif [[ -n "${REQUESTED_TAG:-}" ]]; then
+            tag="$REQUESTED_TAG"
+            if [[ "$tag" != "v${project_version}" ]]; then
+              echo "::error::手动指定的 tag '$tag' 与 MARKETING_VERSION ($project_version) 不一致（应为 v${project_version}）"
               exit 1
             fi
-            echo "::warning::手动触发的 tag $tag 与 MARKETING_VERSION ($project_version) 不一致，改用 v${project_version} 以保证产物与工程版本一致。"
+          else
             tag="v${project_version}"
           fi
 
-          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-            echo "::warning::仓库中不存在 tag $tag，本次发布将基于当前 commit 创建该 tag。"
+          if [[ ! "$tag" =~ ^v${semver}$ ]]; then
+            echo "::error::Tag '$tag' 不是合法的 vX.Y.Z SemVer 版本号"
+            exit 1
+          fi
+          if [[ "${tag#v}" != "$project_version" ]]; then
+            echo "::error::Tag '$tag' 与 MARKETING_VERSION ($project_version) 不一致，拒绝发布"
+            exit 1
+          fi
+
+          head_commit="$(git rev-parse HEAD)"
+          tag_commit="$(git rev-parse -q --verify "refs/tags/$tag^{commit}" || true)"
+          if [[ -n "$tag_commit" ]]; then
+            if [[ "$tag_commit" != "$head_commit" ]]; then
+              echo "::error::Tag $tag 指向 $tag_commit，与本次构建的 HEAD ($head_commit) 不一致"
+              exit 1
+            fi
+            create_tag=false
+          else
+            if [[ "$EVENT_NAME" == "push" ]]; then
+              echo "::error::push 事件未找到 tag $tag，拒绝发布"
+              exit 1
+            fi
+            create_tag=true
+            echo "::warning::Tag $tag 尚不存在，将在已测试的 commit $head_commit 上创建"
+          fi
+
+          # 已有正式 Release 的资产不可被覆盖；仅允许补全 draft。
+          err_file="$RUNNER_TEMP/gh-release-view.err"
+          set +e
+          release_json="$(gh release view "$tag" --json isDraft,isPrerelease 2>"$err_file")"
+          release_status=$?
+          set -e
+          if [[ $release_status -eq 0 ]]; then
+            is_draft="$(printf '%s' "$release_json" | jq -r '.isDraft')"
+            if [[ "$is_draft" != "true" ]]; then
+              echo "::error::$tag 已有正式发布的 Release，拒绝覆盖其资产"
+              exit 1
+            fi
+          elif ! grep -qi 'release not found' "$err_file"; then
+            echo "::error::无法确认 $tag 的 Release 状态：$(tr '\n' ' ' < "$err_file")"
+            exit 1
           fi
 
           echo "TAG=$tag" >> "$GITHUB_ENV"
           echo "RELEASE_VERSION=${tag#v}" >> "$GITHUB_ENV"
-          echo "Release target: RiC $tag (MARKETING_VERSION=$project_version)"
+          echo "CREATE_TAG=$create_tag" >> "$GITHUB_ENV"
+          echo "Release target: RiC $tag (MARKETING_VERSION=$project_version, HEAD=$head_commit)"
+
+      - name: Check LearningCore source membership
+        run: python3 .github/scripts/check_learningcore_membership.py
 
       - name: Run SwiftPM core tests
         run: swift test
@@ -82,33 +151,52 @@ jobs:
         env:
           P12_BASE64: ${{ secrets.MACOS_SIGN_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.MACOS_SIGN_P12_PASSWORD }}
+          REQUIRE_SIGNED: ${{ inputs.require_signed }}
         run: |
           set -euo pipefail
           # 固定签名身份（同一证书 / Team ID）对保留 macOS 辅助功能权限至关重要：
-          # 签名身份变化会让系统把新版本当作另一个应用，用户已授予的“辅助功能/选区读取”
-          # TCC 授权随之失效，更新后需要重新授权。ad-hoc 构建仅适合本地验证。
-          if [[ -z "${P12_BASE64}" || -z "${P12_PASSWORD}" ]]; then
+          # 签名身份变化会让系统把新版本当作另一个应用，用户已授予的 TCC 授权随之失效。
+          if [[ -n "$P12_BASE64" && -z "$P12_PASSWORD" ]] || [[ -z "$P12_BASE64" && -n "$P12_PASSWORD" ]]; then
+            echo "::error::只配置了 MACOS_SIGN_P12_BASE64 / MACOS_SIGN_P12_PASSWORD 之一，拒绝使用不完整的签名凭据"
+            exit 1
+          fi
+          if [[ -z "$P12_BASE64" ]]; then
+            if [[ "$REQUIRE_SIGNED" == "true" ]]; then
+              echo "::error::require_signed 已开启但未配置稳定签名凭据，拒绝 ad-hoc 发布"
+              exit 1
+            fi
             echo "::warning::未配置 MACOS_SIGN_P12_BASE64 / MACOS_SIGN_P12_PASSWORD，本次使用 ad-hoc 签名构建。正式发布请配置稳定的 Developer ID Application 证书，避免辅助功能授权在更新后失效。"
             echo "SIGNING_MODE=adhoc" >> "$GITHUB_ENV"
             exit 0
           fi
 
           keychain="$RUNNER_TEMP/ric-signing.keychain-db"
-          keychain_password="$(openssl rand -base64 24)"
           p12="$RUNNER_TEMP/ric-signing.p12"
+          keychain_password="$(openssl rand -base64 24)"
+          # security 的输出形如 '  "/Users/.../login.keychain-db"'；用 shlex 去掉
+          # 包裹的引号，每行保存一个原始路径，避免恢复时引号成为路径的一部分。
+          keychains_file="$RUNNER_TEMP/original-keychains.txt"
+          security list-keychains -d user \
+            | python3 -c 'import shlex, sys; print("\n".join(p for line in sys.stdin for p in shlex.split(line)))' \
+            > "$keychains_file"
+
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$keychain_password" "$keychain"
           printf '%s' "$P12_BASE64" | base64 --decode --output "$p12"
-          security import "$p12" -k "$keychain" -P "$P12_PASSWORD" -A -t cert -f pkcs12
+          if ! security import "$p12" -k "$keychain" -P "$P12_PASSWORD" -f pkcs12 -T /usr/bin/codesign; then
+            echo "::error::签名证书导入失败，拒绝回退 ad-hoc"
+            exit 1
+          fi
+          rm -f "$p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
           security list-keychains -d user -s "$keychain"
 
-          identity="$(security find-identity -v -p codesigning "$keychain" | sed -n 's/.*"\(.*\)".*/\1/p' | head -1)"
+          identity="$(security find-identity -v -p codesigning "$keychain" \
+            | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | head -1)"
           if [[ -z "$identity" ]]; then
-            echo "::warning::导入的证书中没有可用的 codesigning 身份，回退到 ad-hoc 签名。"
-            echo "SIGNING_MODE=adhoc" >> "$GITHUB_ENV"
-            exit 0
+            echo "::error::导入的证书中没有 'Developer ID Application:' 签名身份，拒绝回退 ad-hoc"
+            exit 1
           fi
           echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
           echo "SIGNING_MODE=stable" >> "$GITHUB_ENV"
@@ -131,24 +219,80 @@ jobs:
 
           products="$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
             -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA" \
-            -showBuildSettings | awk '/BUILT_PRODUCTS_DIR = / {print $3; exit}')"
+            -showBuildSettings | awk '/^[[:space:]]*BUILT_PRODUCTS_DIR = / {print $3; exit}')"
           app="$products/RiC.app"
           if [[ ! -d "$app" ]]; then
             echo "::error::未找到构建产物 $app"
             exit 1
           fi
+          bundle_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          if [[ "$bundle_version" != "$RELEASE_VERSION" ]]; then
+            echo "::error::构建产物 CFBundleShortVersionString ($bundle_version) 与 RELEASE_VERSION ($RELEASE_VERSION) 不一致"
+            exit 1
+          fi
           codesign --verify --deep --strict "$app"
           echo "APP_PATH=$app" >> "$GITHUB_ENV"
 
-      - name: Package RiC-${{ env.TAG }}
+      - name: Package RiC-${{ env.TAG }} DMG
         env:
           STAGE: ${{ runner.temp }}/ric-release
         run: |
           set -euo pipefail
           mkdir -p "$STAGE"
           cp -R "$APP_PATH" "$STAGE/RiC.app"
-          ditto -c -k --sequesterRsrc --keepParent "$STAGE/RiC.app" "$STAGE/RiC-${TAG}.zip"
           hdiutil create -volname "RiC $TAG" -srcfolder "$STAGE/RiC.app" -ov -format UDZO "$STAGE/RiC-${TAG}.dmg"
+          if [[ "$SIGNING_MODE" == "stable" ]]; then
+            # 公证 DMG 要求 DMG 自身也由 Developer ID 签名并带安全时间戳。
+            codesign --force --sign "$SIGNING_IDENTITY" --timestamp \
+              --keychain "$RUNNER_TEMP/ric-signing.keychain-db" "$STAGE/RiC-${TAG}.dmg"
+          fi
+
+      - name: Notarize and staple (optional)
+        env:
+          STAGE: ${{ runner.temp }}/ric-release
+          NOTARY_KEY_B64: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
+          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [[ "$SIGNING_MODE" != "stable" ]]; then
+            echo "ad-hoc 构建无法公证，跳过 notarization。"
+            exit 0
+          fi
+          if [[ -z "$NOTARY_KEY_B64" && -z "$NOTARY_KEY_ID" && -z "$NOTARY_ISSUER_ID" ]]; then
+            echo "::warning::SIGNING_MODE=stable 但未配置 APPLE_NOTARY_* 公证密钥，本次发布不会公证/装订，Gatekeeper 可能拒绝运行。"
+            exit 0
+          fi
+          if [[ -z "$NOTARY_KEY_B64" || -z "$NOTARY_KEY_ID" || -z "$NOTARY_ISSUER_ID" ]]; then
+            echo "::error::APPLE_NOTARY_KEY_BASE64 / APPLE_NOTARY_KEY_ID / APPLE_NOTARY_ISSUER_ID 配置不完整，拒绝部分公证"
+            exit 1
+          fi
+
+          key="$RUNNER_TEMP/ric-notary-key.p8"
+          printf '%s' "$NOTARY_KEY_B64" | base64 --decode --output "$key"
+          # DMG 内含已签名的 RiC.app；提交 DMG 可同时为 DMG 与内部 app 取得 ticket。
+          xcrun notarytool submit "$STAGE/RiC-${TAG}.dmg" \
+            --key "$key" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" --wait
+          xcrun stapler staple "$STAGE/RiC-${TAG}.dmg"
+          xcrun stapler validate "$STAGE/RiC-${TAG}.dmg"
+          xcrun stapler staple "$STAGE/RiC.app"
+          xcrun stapler validate "$STAGE/RiC.app"
+          spctl -a -t exec -vv "$STAGE/RiC.app"
+          rm -f "$key"
+
+      - name: Package RiC-${{ env.TAG }} ZIP
+        env:
+          STAGE: ${{ runner.temp }}/ric-release
+        run: |
+          set -euo pipefail
+          # 始终从最终（可能已装订）的 RiC.app 打包，且只创建一次。
+          ditto -c -k --sequesterRsrc --keepParent "$STAGE/RiC.app" "$STAGE/RiC-${TAG}.zip"
+
+      - name: Generate checksums
+        env:
+          STAGE: ${{ runner.temp }}/ric-release
+        run: |
+          set -euo pipefail
           (
             cd "$STAGE"
             shasum -a 256 "RiC-${TAG}.zip" "RiC-${TAG}.dmg" > SHA256SUMS.txt
@@ -156,11 +300,14 @@ jobs:
           )
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: 3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ env.TAG }}
           name: RiC ${{ env.TAG }}
+          # tag 不存在时（仅 workflow_dispatch）在已测试的 HEAD 上精确创建。
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
+          overwrite_files: false
           body: |
             RiC ${{ env.TAG }} 自动构建产物。
 
@@ -170,3 +317,26 @@ jobs:
             ${{ runner.temp }}/ric-release/RiC-${{ env.TAG }}.zip
             ${{ runner.temp }}/ric-release/RiC-${{ env.TAG }}.dmg
             ${{ runner.temp }}/ric-release/SHA256SUMS.txt
+
+      - name: Clean up temporary keychain and credentials
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/ric-signing.p12" "$RUNNER_TEMP/ric-notary-key.p8"
+          keychain="$RUNNER_TEMP/ric-signing.keychain-db"
+          keychains_file="$RUNNER_TEMP/original-keychains.txt"
+          if [[ -f "$keychains_file" ]]; then
+            keychains=()
+            while IFS= read -r k; do
+              if [[ -n "$k" ]]; then
+                keychains+=("$k")
+              fi
+            done < "$keychains_file"
+            if [[ ${#keychains[@]} -gt 0 ]]; then
+              security list-keychains -d user -s "${keychains[@]}" || true
+            fi
+            rm -f "$keychains_file"
+          fi
+          if [[ -f "$keychain" ]]; then
+            security delete-keychain "$keychain" || true
+          fi

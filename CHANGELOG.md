@@ -12,6 +12,10 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
   新增标准 macOS `⌘,` 快捷键，可直接打开主窗口的「偏好设置」页（已打开时切换到该页）；通过隐藏主菜单项与本地按键监听兼容纯菜单栏应用。
 - `AGENTS.md` documenting RiC's non-negotiable identity / storage / SwiftData schema / Xcode-project-membership boundaries and the required verification commands for AI coding agents.
   新增 `AGENTS.md`，记录 RiC 的标识、存储、SwiftData schema、工程文件成员关系等不可逾越的边界及必跑验证命令。
+- A `site` job in CI that builds `span-site` on pull requests (`pnpm install --frozen-lockfile` + `pnpm run build`), so broken site changes are caught before merging to `master`.
+  CI 新增 `site` job，在 PR 中构建 `span-site`（`pnpm install --frozen-lockfile` + `pnpm run build`），避免站点改动合并到 `master` 后才发现失败。
+- Optional Apple notarization and stapling (`APPLE_NOTARY_KEY_BASE64` / `APPLE_NOTARY_KEY_ID` / `APPLE_NOTARY_ISSUER_ID`) with `spctl` validation for stable-signed releases, plus a `require_signed` dispatch input that forbids ad-hoc releases.
+  稳定签名版本现支持可选 Apple 公证与装订（`APPLE_NOTARY_KEY_BASE64` / `APPLE_NOTARY_KEY_ID` / `APPLE_NOTARY_ISSUER_ID`）并通过 `spctl` 校验；新增 `require_signed` 手动触发选项以禁止 ad-hoc 发布。
 
 ### Changed
 
@@ -21,6 +25,19 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
   `PRIVACY.md` 与 `SECURITY.md` 补充用户主动触发的更新检查及安装包/校验清单下载（HTTPS 访问 `api.github.com` 与 GitHub Releases），版本引用更新为 v0.2.2，并再次明确 RiC 不在启动时自动检查更新、也不发送遥测。
 - `LexiconStore` now stamps SQLite `PRAGMA user_version` (starting at 1) and migrates legacy unversioned databases idempotently without rewriting existing rows.
   `LexiconStore` 写入 SQLite `PRAGMA user_version`（从 1 开始），幂等迁移历史未版本化数据库且不改写既有数据。
+- CI, release and Pages workflows now pin every action to a verified commit SHA and use least-privilege `permissions`; all release runs are serialized, Pages deployment is restricted to `master`, and CI cancels superseded PR runs.
+  CI、发布与 Pages 工作流现将所有 action 固定到已验证的 commit SHA 并采用最小权限；发布全局串行，Pages 部署仅限 `master`，CI 会取消被取代的 PR 运行。
+- `SECURITY.md` now documents tag/commit immutability, fail-closed signing, optional notarization, and the fact that same-channel checksums are a corruption check rather than an independent authenticity proof.
+  `SECURITY.md` 补充说明 tag/commit 不可覆盖、签名失败即中止、可选公证，以及同通道校验和只用于发现损坏而非独立证明真实性。
+
+### Fixed
+
+- `release.yml` now validates the pushed tag on `push` events instead of relying on the empty `inputs.tag`, rejects mismatched manual tags, checks tag ↔ `HEAD` commit alignment, refuses to overwrite published releases, reads `MARKETING_VERSION` from the app target's Release build settings, and verifies the built app's `CFBundleShortVersionString`.
+  修复 `release.yml` 在 push 时未校验实际 tag、静默覆盖手动指定 tag、未核对 tag 与 `HEAD` commit、可能覆盖已发布 Release、从 pbxproj 首处文本猜测版本号以及未核对产物版本号等问题。
+- LearningCore membership checks now verify normalized paths, `PBXFileReference`, `PBXBuildFile` and `PBXSourcesBuildPhase` membership (and detect stale entries) in both CI and the release workflow.
+  CI 与发布工作流中的 LearningCore 成员检查现校验规范化路径、`PBXFileReference`、`PBXBuildFile` 与 `PBXSourcesBuildPhase` 成员关系，并检测陈旧引用。
+- Signing now fails closed on partial credentials, failed import or a missing `Developer ID Application:` identity; the temporary `.p12` and keychain are removed and the original keychain search list is restored on every run.
+  签名流程现对凭据不完整、导入失败或缺少 `Developer ID Application:` 身份直接失败；每次运行结束都会删除临时 `.p12` 与钥匙串并恢复原有钥匙串搜索列表。
 
 ## [v0.2.2] — 2026-12-03
 

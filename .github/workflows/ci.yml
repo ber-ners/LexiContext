@@ -5,26 +5,32 @@ on:
     branches: [ main, master ]
   pull_request:
 
+# 默认最小权限；所有 job 只需要读取仓库内容。
+permissions:
+  contents: read
+
+# PR 分支有新提交时取消旧运行；push 到主干的运行保留以便追溯。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Build & Test (macOS)
     # README 要求 macOS 26 SDK 或更新版本，固定对应 runner 避免随 latest 漂移。
+    # MaccyUITests 通过 XCUIApplication 点击菜单栏 status item 并驱动真实窗口，
+    # 依赖有界面的登录会话与辅助功能授权，GitHub 托管的无头 runner 无法稳定运行，
+    # 因此仅运行 SwiftPM 与 MaccyTests；UI 覆盖需在本地有界面会话中执行。
     runs-on: macos-26
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: 11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Check LearningCore source membership
-        run: |
-          missing=0
-          while IFS= read -r file; do
-            if ! grep -qF "$(basename "$file")" Maccy.xcodeproj/project.pbxproj; then
-              echo "Missing from Xcode project: $file"
-              missing=1
-            fi
-          done < <(find Maccy/LearningCore -name '*.swift' | sort)
-          exit "$missing"
+        # 逐个核对规范化相对路径的 PBXFileReference、PBXBuildFile 以及
+        # PBXSourcesBuildPhase 成员关系，并检测仓库中已不存在的陈旧引用。
+        run: python3 .github/scripts/check_learningcore_membership.py
 
       - name: Run LexiContextCore SwiftPM tests
         run: swift test
@@ -43,8 +49,35 @@ jobs:
 
       - name: Upload Xcode test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: maccy-xcode-test-result
           path: .build/xcode-derived/Logs/Test/*.xcresult
           if-no-files-found: ignore
+
+  site:
+    name: Build site (span-site)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: 11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup pnpm
+        uses: fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: 49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: span-site/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: span-site
+        run: pnpm install --frozen-lockfile
+
+      - name: Build hosted site
+        working-directory: span-site
+        run: pnpm run build
