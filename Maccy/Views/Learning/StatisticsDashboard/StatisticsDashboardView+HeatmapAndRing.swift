@@ -264,7 +264,7 @@ extension StatisticsDashboardView {
         .foregroundStyle(.primary)
 
       VStack(alignment: .leading, spacing: 6) {
-        popoverMetricRow(label: NSLocalizedString("New Words", comment: ""), value: String(format: "%@ words", String(describing: day.newWordsCount)))
+        popoverMetricRow(label: NSLocalizedString("New Words", comment: ""), value: String(format: "%@ W", String(describing: day.newWordsCount)))
         popoverMetricRow(label: NSLocalizedString("Review", comment: ""), value: String(format: "%@ reviews", String(describing: day.reviewsCount)))
         popoverMetricRow(label: NSLocalizedString("Capture", comment: ""), value: String(format: "%@ captures", String(describing: day.capturesCount)))
         popoverMetricRow(label: NSLocalizedString("Study Duration", comment: ""), value: formatDuration(seconds: day.studyDurationSeconds))
@@ -399,11 +399,11 @@ extension StatisticsDashboardView {
     }
     let minutes = seconds / 60
     if minutes < 60 {
-      return String(format: "%@ minutes", String(describing: minutes))
+      return String(format: "%@ m", String(describing: minutes))
     }
     let hours = minutes / 60
     let rem = minutes % 60
-    return rem > 0 ? String(format: "%@ hr %@ min", String(describing: hours), String(describing: rem)) : String(format: "%@ hr", String(describing: hours))
+    return rem > 0 ? String(format: "%@ h %@ m", String(describing: hours), String(describing: rem)) : String(format: "%@ h", String(describing: hours))
   }
 }
 

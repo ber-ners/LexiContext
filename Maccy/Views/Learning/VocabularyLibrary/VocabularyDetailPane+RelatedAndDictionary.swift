@@ -242,19 +242,36 @@ extension VocabularyDetailPane {
   }
 
   var learningArchiveDisclosure: some View {
-    DisclosureGroup(isExpanded: $isArchiveExpanded) {
-      learningArchiveExpandedContent(showHeader: false)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
-    } label: {
-      HStack(spacing: 8) {
-        Text("Learning Profile & Memory Data")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
-        Spacer()
-        Text(String(format: "%@ · encountered %@ times · reviewed %@ times", String(describing: vocabulary.resolvedFSRSState.displayName), String(describing: vocabulary.encounterCount), String(describing: vocabulary.reps)))
-          .font(.caption2.monospacedDigit())
-          .foregroundStyle(.tertiary)
+    VStack(alignment: .leading, spacing: 0) {
+      Button {
+        withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
+          isArchiveExpanded.toggle()
+        }
+      } label: {
+        HStack(spacing: 8) {
+          Image(systemName: isArchiveExpanded ? "chevron.down" : "chevron.right")
+            .font(.system(size: 9.5, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: 10, alignment: .leading)
+
+          Text("Learning Profile & Memory Data")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+
+          Spacer()
+
+          Text(String(format: "%@ · encountered %@ times · reviewed %@ times", String(describing: vocabulary.resolvedFSRSState.displayName), String(describing: vocabulary.encounterCount), String(describing: vocabulary.reps)))
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+
+      if isArchiveExpanded {
+        learningArchiveExpandedContent(showHeader: false)
+          .padding(.top, 8)
+          .padding(.bottom, 4)
       }
     }
   }

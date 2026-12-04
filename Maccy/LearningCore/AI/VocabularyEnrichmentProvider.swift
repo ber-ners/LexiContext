@@ -94,7 +94,7 @@ nonisolated public enum VocabularyEnrichmentError: Error, LocalizedError, Sendab
     case .notConfigured:
       return NSLocalizedString("AI 增强能力尚未启用。", comment: "")
     case .missingAPIKey:
-      return NSLocalizedString("尚未配置 DeepSeek API Key，请前往「偏好设置 → 通用与捕获」填写。", comment: "")
+      return NSLocalizedString("尚未配置 DeepSeek API Key，请前往「偏好设置」填写。", comment: "")
     case .invalidEndpoint:
       return NSLocalizedString("DeepSeek 接口地址无效，请检查偏好设置中的 Base URL。", comment: "")
     case .providerUnavailable:

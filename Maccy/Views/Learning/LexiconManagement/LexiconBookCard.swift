@@ -5,6 +5,10 @@ import UniformTypeIdentifiers
 // MARK: - 液态玻璃分段卡片书主题
 
 struct SplitBookTheme {
+  // 书卡的设计基准尺寸：列宽变化时整卡等比缩放，保持 204:210 的比例。
+  static let cardDesignWidth: CGFloat = 204
+  static let cardDesignHeight: CGFloat = 210
+
   let top: Color
   let bottom: Color
 
@@ -171,6 +175,17 @@ struct LexiconBookCard: View {
   }
 
   var body: some View {
+    GeometryReader { proxy in
+      let scale = proxy.size.width / SplitBookTheme.cardDesignWidth
+      cardContent
+        .frame(width: SplitBookTheme.cardDesignWidth, height: SplitBookTheme.cardDesignHeight)
+        .scaleEffect(scale, anchor: .topLeading)
+    }
+    .aspectRatio(SplitBookTheme.cardDesignWidth / SplitBookTheme.cardDesignHeight, contentMode: .fit)
+    .frame(maxWidth: .infinity)
+  }
+
+  private var cardContent: some View {
     VStack(spacing: 0) {
       // 上半部分：半透明柔和渐变玻璃书封 + 隐约书脊高光 + 裁切大字水印
       ZStack {

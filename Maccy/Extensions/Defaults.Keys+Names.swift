@@ -5,7 +5,6 @@ nonisolated extension CaptureIntakeMode: Defaults.Serializable {}
 nonisolated extension CapturePolicyMode: Defaults.Serializable {}
 nonisolated extension CustomRegexFilterRule: Defaults.Serializable {}
 nonisolated extension DailyWordbookPlanSnapshot: Defaults.Serializable {}
-nonisolated extension LearningLayoutDensity: Defaults.Serializable {}
 nonisolated extension LearningVisualStyle: Defaults.Serializable {}
 nonisolated extension ReviewIntensity: Defaults.Serializable {}
 nonisolated extension WordSelectionPriority: Defaults.Serializable {}
@@ -33,11 +32,8 @@ nonisolated extension Defaults.Keys {
 #endif
 
   // MARK: - 捕获方式、应用范围与过滤配置
-  static let clipboardCheckInterval = Key<Double>("clipboardCheckInterval", default: 0.5, suite: preferencesSuite)
   static let ignoreEvents = Key<Bool>("ignoreEvents", default: false, suite: preferencesSuite)
-  static let ignoreOnlyNextEvent = Key<Bool>("ignoreOnlyNextEvent", default: false, suite: preferencesSuite)
   static let activeSelectionCaptureEnabled = Key<Bool>("activeSelectionCaptureEnabled", default: true, suite: preferencesSuite)
-  static let passiveClipboardCaptureEnabled = Key<Bool>("passiveClipboardCaptureEnabled", default: true, suite: preferencesSuite)
   static let ignoreAllAppsExceptListed = Key<Bool>("ignoreAllAppsExceptListed", default: false, suite: preferencesSuite)
   /// 黑名单应用列表（兼容旧版 `ignoredApps` 存储键）
   static let ignoredApps = Key<[String]>("ignoredApps", default: [], suite: preferencesSuite)
@@ -76,7 +72,6 @@ nonisolated extension Defaults.Keys {
   static let showInStatusBar = Key<Bool>("showInStatusBar", default: true, suite: preferencesSuite)
   static let isMainSidebarVisible = Key<Bool>("isMainSidebarVisible", default: true, suite: preferencesSuite)
   static let learningVisualStyle = Key<LearningVisualStyle>("learningVisualStyle", default: .darkPink, suite: preferencesSuite)
-  static let learningLayoutDensity = Key<LearningLayoutDensity>("learningLayoutDensity", default: .standard, suite: preferencesSuite)
 
   // MARK: - 学习来源、计划与选词优先级
   static let learningSourceCapturedEnabled = Key<Bool>("learningSourceCapturedEnabled", default: true, suite: preferencesSuite)

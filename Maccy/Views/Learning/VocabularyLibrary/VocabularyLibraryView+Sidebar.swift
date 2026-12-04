@@ -14,6 +14,7 @@ extension VocabularyLibraryView {
     scopedSnapshot: [Vocabulary],
     filtered: [Vocabulary],
     activeDays: [ActiveVocabularyDay],
+    calendarActiveDays: [ActiveVocabularyDay],
     displayedVocabularyId: UUID?,
     scopedUnmatchedPhraseCount: Int,
     scopedMissingMeaningVocabs: [Vocabulary],
@@ -21,7 +22,7 @@ extension VocabularyLibraryView {
   ) -> some View {
     VStack(spacing: 8) {
       // 1. 日期范围切换控件（按天 / 全部 + 前后翻天 + 日历弹出）
-      dateNavigationBar(scopedCount: scopedSnapshot.count, activeDays: activeDays)
+      dateNavigationBar(scopedCount: scopedSnapshot.count, activeDays: activeDays, calendarActiveDays: calendarActiveDays)
         .padding(.horizontal, 12)
         .padding(.top, 10)
 
@@ -247,7 +248,7 @@ extension VocabularyLibraryView {
     }
   }
 
-  func dateNavigationBar(scopedCount: Int, activeDays: [ActiveVocabularyDay]) -> some View {
+  func dateNavigationBar(scopedCount: Int, activeDays: [ActiveVocabularyDay], calendarActiveDays: [ActiveVocabularyDay]) -> some View {
     let modeBinding = Binding<VocabularyDateMode>(
       get: { dateScope.isAll ? .all : .byDay },
       set: { newMode in
@@ -298,6 +299,7 @@ extension VocabularyLibraryView {
           .accessibilityLabel("Previous Day")
 
           Button {
+            if !showDatePickerPopover { reloadCalendarActiveDays() }
             showDatePickerPopover.toggle()
           } label: {
             HStack(spacing: 5) {
@@ -328,7 +330,7 @@ extension VocabularyLibraryView {
           .popover(isPresented: $showDatePickerPopover, arrowEdge: .bottom) {
             VocabularyDatePickerPopover(
               selectedDay: selectedDay,
-              activeDays: activeDays,
+              activeDays: calendarActiveDays,
               onSelectDay: { day in
                 dateScope = .day(calendar.startOfDay(for: day))
               }

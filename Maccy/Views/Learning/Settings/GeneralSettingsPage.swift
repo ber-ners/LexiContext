@@ -10,7 +10,6 @@ struct GeneralSettingsPage: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   @Default(.learningVisualStyle) private var visualStyle
-  @Default(.learningLayoutDensity) private var layoutDensity
   @Default(.silentNotificationsEnabled) private var silentNotificationsEnabled
   @Default(.captureSoundEnabled) private var captureSoundEnabled
 
@@ -53,21 +52,6 @@ struct GeneralSettingsPage: View {
         }
       }
       .padding(.vertical, 8)
-
-      SettingsRowDivider()
-
-      SettingsRow(
-        title: NSLocalizedString("Interface Layout", comment: "")
-      ) {
-        Picker("Interface Layout", selection: $layoutDensity) {
-          ForEach(LearningLayoutDensity.allCases) { density in
-            Text(density.displayName).tag(density)
-          }
-        }
-        .labelsHidden()
-        .pickerStyle(.segmented)
-        .frame(width: 184)
-      }
     }
   }
 

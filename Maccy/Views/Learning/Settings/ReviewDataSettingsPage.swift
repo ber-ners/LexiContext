@@ -3,7 +3,7 @@ import Defaults
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 设置页面 4：复习与数据（复习计划、学习计时、本地数据与备份）。
+/// 设置页面 4：复习计划（复习计划、学习计时、本地数据与备份）。
 struct ReviewDataSettingsPage: View {
   var onStartReview: (() -> Void)? = nil
   var dailyReviewPlan: DailyReviewPlan? = nil

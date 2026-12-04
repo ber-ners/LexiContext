@@ -477,7 +477,7 @@ extension StatisticsDashboardView {
                     .foregroundStyle(trendWordColor)
                     .transition(.scale.combined(with: .opacity))
                 }
-                Text(String(format: "%@ · %@ words · %@", String(describing: Self.shortDateFormatter.string(from: item.date)), String(describing: wordCount), String(describing: formatDuration(seconds: item.studyDurationSeconds))))
+                Text(String(format: "%@ · %@ W · %@", String(describing: Self.shortDateFormatter.string(from: item.date)), String(describing: wordCount), String(describing: formatDuration(seconds: item.studyDurationSeconds))))
                   .font(.caption.weight(.medium).monospacedDigit())
                   .foregroundStyle(.primary)
                   .contentTransition(.numericText())

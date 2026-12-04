@@ -487,7 +487,7 @@ final class Storage {
           container = rebuiltContainer
           lexiconStore = index.store
           isUsingTemporaryLexicon = index.warning != nil
-          let recovered = String(format: "The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review & Data.", String(describing: backupURL.lastPathComponent))
+          let recovered = String(format: "The local study database was found corrupted and rebuilt as an empty database. The original file is backed up as %@ and can be found in Settings → Review Plan.", String(describing: backupURL.lastPathComponent))
           databaseRecoveryWarning = [recovered, index.warning].compactMap { $0 }.joined(separator: "\n")
           isUsingInMemoryFallback = false
         } catch {
@@ -817,7 +817,7 @@ final class Storage {
       return nil
     } catch {
       storageLogger.error("Learning database restore failed: \(error.localizedDescription, privacy: .public)")
-      return NSLocalizedString("The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review & Data.", comment: "")
+      return NSLocalizedString("The selected backup could not be verified or restored. Cancel the schedule or choose another backup in Settings → Review Plan.", comment: "")
     }
   }
 

@@ -45,7 +45,6 @@ struct MainLearningWindowView: View {
   @Default(.learningSourceManualEnabled) private var learningSourceManualEnabled
   @Default(.isMainSidebarVisible) private var isSidebarVisible
   @Default(.learningVisualStyle) private var visualStyle
-  @Default(.learningLayoutDensity) private var layoutDensity
 
   @Namespace private var sidebarSelectionNamespace
 
@@ -93,7 +92,6 @@ struct MainLearningWindowView: View {
     .background(LearningCanvasBackdrop(style: visualStyle).ignoresSafeArea())
     // 侧栏与风格切换都由调用点的 withAnimation 显式驱动，这里不再叠加 value 动画。
     .environment(\.learningVisualStyle, visualStyle)
-    .environment(\.learningLayoutDensity, layoutDensity)
     .tint(visualStyle.isDarkCanvas ? LearningTheme.darkAccent : nil)
     .accentColor(visualStyle.isDarkCanvas ? LearningTheme.darkAccent : nil)
     .preferredColorScheme(visualStyle.preferredColorScheme)
