@@ -44,12 +44,13 @@ struct AppUpdateSettingsSection: View {
             .foregroundStyle(.primary)
         }
 
-        if let notes = trust.notes, !notes.isEmpty {
+        let displayNotes = ReleaseNotesFormatter.plainText(from: trust.notes)
+        if !displayNotes.isEmpty {
           VStack(alignment: .leading, spacing: 4) {
             Text("更新说明")
               .font(.caption.weight(.semibold))
               .foregroundStyle(.secondary)
-            Text(notes)
+            Text(displayNotes)
               .font(.caption)
               .foregroundStyle(.primary)
               .fixedSize(horizontal: false, vertical: true)

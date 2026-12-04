@@ -26,14 +26,13 @@ struct LearningSettingsView: View {
   var dailyReviewPlan: DailyReviewPlan? = nil
   var onRefreshDailyReview: (() -> Void)? = nil
 
-  @Environment(\.learningVisualStyle) private var visualStyle
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   @State private var selectedTab: SettingsV2Tab = .general
 
   private let railLeading: CGFloat = 16
-  private let railWidth: CGFloat = 56
-  private var contentLeadingInset: CGFloat { railLeading + railWidth + 20 }
+  private let railWidth: CGFloat = 42
+  private var contentLeadingInset: CGFloat { railLeading + railWidth + 4 }
 
   var body: some View {
     ZStack(alignment: .leading) {
@@ -56,12 +55,6 @@ struct LearningSettingsView: View {
 
   private var settingsContent: some View {
     VStack(alignment: .leading, spacing: 0) {
-      headerBar
-
-      Rectangle()
-        .fill(LearningTheme.columnSeparatorColor(for: visualStyle))
-        .frame(height: 0.75)
-
       Group {
         switch selectedTab {
         case .general:
@@ -90,19 +83,6 @@ struct LearningSettingsView: View {
     }
     // 为悬浮导航预留横向空间，避免遮挡正文、卡片与左侧 Sidebar。
     .padding(.leading, contentLeadingInset)
-  }
-
-  private var headerBar: some View {
-    HStack(alignment: .center, spacing: 16) {
-      Text(String(format: "Preferences · %@", selectedTab.localizedTitle))
-        .font(.system(size: 16, weight: .semibold))
-        .foregroundStyle(.primary)
-
-      Spacer(minLength: 12)
-    }
-    .padding(.horizontal, 24)
-    .padding(.top, 18)
-    .padding(.bottom, 14)
   }
 
   private var verticalTabRail: some View {

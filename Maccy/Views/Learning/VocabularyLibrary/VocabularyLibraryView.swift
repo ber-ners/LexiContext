@@ -88,6 +88,8 @@ struct VocabularyLibraryView: View {
 
   @State var cachedVocabularies: [Vocabulary] = []
   @State var cachedActiveDays: [ActiveVocabularyDay] = []
+  /// 日历弹层柱状图专用：全量词汇按天聚合，不受 dateScope 裁剪，仅在弹层打开时加载。
+  @State var cachedCalendarActiveDays: [ActiveVocabularyDay] = []
   @State var cachedActivityByDay: [Date: [UUID: Date]] = [:]
   @State var cachedLatestActivity: [UUID: Date] = [:]
   @State var cachedAllUnmatchedPhrases: [Vocabulary] = []
@@ -107,6 +109,31 @@ struct VocabularyLibraryView: View {
     formatter.dateStyle = .none
     return formatter
   }()
+
+  /// 日历弹层打开时加载全量按天数据供柱状图使用。
+  /// 与词表用的 cachedActiveDays 分离：后者在 .day 模式下只含当天词条，
+  /// 复用它会让柱状图只剩聚焦日一根柱。弹层按需触发，避免平时 faulting 整张历史表。
+  func reloadCalendarActiveDays() {
+    let calendar = calendar
+    let vocabularies = repository.fetchAllVocabularies()
+    var byDay: [Date: [UUID: Date]] = [:]
+    var unmatchedByDay: [Date: Int] = [:]
+    for vocab in vocabularies {
+      let id = vocab.id
+      let unmatched = vocab.resolvedMatchStatus == .unmatched
+      let captures = vocab.captures
+      let dates = captures.isEmpty ? [vocab.createdAt] : captures.map(\.capturedAt)
+      for date in dates {
+        let day = calendar.startOfDay(for: date)
+        let previous = byDay[day]?[id]
+        if unmatched && previous == nil { unmatchedByDay[day, default: 0] += 1 }
+        byDay[day, default: [:]][id] = max(previous ?? date, date)
+      }
+    }
+    cachedCalendarActiveDays = byDay.map { day, words in
+      ActiveVocabularyDay(date: day, count: words.count, unmatchedCount: unmatchedByDay[day] ?? 0)
+    }.sorted { $0.date > $1.date }
+  }
 
   func reloadVocabularies() {
     // Today 视图只读当天有界捕获涉及的词条，避免为一天的列表 faulting 整张历史表。
@@ -354,6 +381,7 @@ struct VocabularyLibraryView: View {
     let scopedSnapshot = cachedScopedVocabularies
     let filtered = cachedFilteredVocabularies
     let activeDays = cachedActiveDays
+    let calendarActiveDays = cachedCalendarActiveDays
     let selectedVocab = resolveSelectedVocabulary(filtered: filtered, all: allSnapshot)
     let allUnmatchedPhrases = cachedAllUnmatchedPhrases
     let scopedUnmatchedPhrases = cachedScopedUnmatchedPhrases
@@ -368,6 +396,7 @@ struct VocabularyLibraryView: View {
           scopedSnapshot: scopedSnapshot,
           filtered: filtered,
           activeDays: activeDays,
+          calendarActiveDays: calendarActiveDays,
           displayedVocabularyId: selectedVocab?.id,
           scopedUnmatchedPhraseCount: scopedUnmatchedPhrases.count,
           scopedMissingMeaningVocabs: scopedMissingMeaningVocabs,

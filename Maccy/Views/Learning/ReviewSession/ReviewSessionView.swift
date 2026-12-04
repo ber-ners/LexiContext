@@ -31,7 +31,10 @@ struct ReviewSessionView: View {
   @State var cardStartTime: Date = .now
   @State var sessionReviewedCount: Int = 0
   @State var wordbookState: LearningRepository.TodayWordbookQueueState? = nil
+  @State var activeProgress: LearningRepository.WordbookProgress? = nil
   @State var wordbookCompletedInSession: Int = 0
+  @State var showWordbookSettings = false
+  @State var customLimitText = ""
 
   // 内联个人笔记编辑与防抖落盘
   @State var showNoteEditor: Bool = false
@@ -96,6 +99,28 @@ struct ReviewSessionView: View {
     scope == .dailyCapture ? NSLocalizedString("Loading Review Queue", comment: "") : NSLocalizedString("Preparing Today's Wordbook", comment: "")
   }
 
+  var wordbookCompactProgressLabel: String {
+    var parts: [String] = []
+    if let progress = activeProgress {
+      parts.append(String(format: "%@ / %@ collected", String(describing: progress.learned.formatted()), String(describing: progress.total.formatted())))
+    }
+    if let wb = wordbookState, wb.plannedTotal > 0 {
+      let done = min(wb.plannedTotal, wb.completedToday + wordbookCompletedInSession)
+      parts.append(String(format: NSLocalizedString("Today %@", comment: ""), "\(done) / \(wb.plannedTotal)"))
+    }
+    return parts.joined(separator: " · ")
+  }
+
+  var customLimitValue: Int? {
+    guard let value = Int(customLimitText.trimmingCharacters(in: .whitespaces)), (5...200).contains(value) else { return nil }
+    return value
+  }
+
+  func commitCustomLimit() {
+    guard let value = customLimitValue else { return }
+    repository.updateDailyWordbookLimit(value)
+  }
+
   var body: some View {
     VStack(spacing: 0) {
       topControlBar
@@ -124,6 +149,15 @@ struct ReviewSessionView: View {
     }
     .onAppear {
       loadQueue()
+    }
+    .task(id: "\(activeWordbookId ?? "")-\(repository.lexiconVersion)") {
+      guard let activeWordbookId, let uuid = UUID(uuidString: activeWordbookId) else {
+        activeProgress = nil
+        return
+      }
+      let progress = await repository.wordbookProgress(for: uuid)
+      guard !Task.isCancelled else { return }
+      activeProgress = progress
     }
     .onDisappear {
       queueLoadTask?.cancel()
@@ -165,21 +199,32 @@ struct ReviewSessionView: View {
     VStack(spacing: 12) {
       if scope == .wordbook, let book = repository.activeWordbookSource() {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
+          Label("Daily Wordbook", systemImage: "book.closed.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(LearningTheme.accent)
           Text(book.name)
             .font(.headline)
-          Text(wordbookSelectionMode.planDescription)
-            .font(.caption)
-            .foregroundStyle(.secondary)
           Spacer(minLength: 0)
-          if let onChooseWordbook {
-            Button("Change Wordbook", action: onChooseWordbook)
-              .buttonStyle(LearningGlassPillButtonStyle())
+          Button {
+            customLimitText = "\(dailyWordbookWordLimit)"
+            showWordbookSettings = true
+          } label: {
+            Label(NSLocalizedString("Wordbook Settings", comment: ""), systemImage: "gearshape")
+          }
+          .buttonStyle(LearningGlassPillButtonStyle())
+          .popover(isPresented: $showWordbookSettings, arrowEdge: .bottom) {
+            wordbookSettingsPanel
           }
         }
       }
       HStack(spacing: 12) {
-        if scope == .dailyCapture || hasActiveWordbook {
+        if scope == .dailyCapture {
           Text(progressLabel)
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+        } else if hasActiveWordbook {
+          Text(wordbookCompactProgressLabel)
             .font(.caption.monospacedDigit())
             .foregroundStyle(.secondary)
             .lineLimit(1)
@@ -187,31 +232,31 @@ struct ReviewSessionView: View {
 
         Spacer(minLength: 8)
 
-        HStack(spacing: 8) {
-          HStack(spacing: 6) {
-            Text("Auto-Speak")
-              .font(.caption.weight(.medium))
-              .foregroundStyle(.secondary)
-            Toggle("Auto-Speak", isOn: $autoSpeakOnCard)
-              .labelsHidden()
-              .toggleStyle(.switch)
-              .controlSize(.mini)
-          }
-          .padding(.horizontal, 10)
-          .padding(.vertical, 4.5)
-          .background(
-            Capsule()
-              .fill(LearningTheme.glassControlFill(for: colorScheme))
-          )
-          .overlay(
-            Capsule()
-              .strokeBorder(
-                LearningTheme.specularRimGradient(for: colorScheme),
-                lineWidth: LearningTheme.thinBorderWidth
-              )
-          )
+        if scope == .dailyCapture {
+          HStack(spacing: 8) {
+            HStack(spacing: 6) {
+              Text("Auto-Speak")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+              Toggle("Auto-Speak", isOn: $autoSpeakOnCard)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4.5)
+            .background(
+              Capsule()
+                .fill(LearningTheme.glassControlFill(for: colorScheme))
+            )
+            .overlay(
+              Capsule()
+                .strokeBorder(
+                  LearningTheme.specularRimGradient(for: colorScheme),
+                  lineWidth: LearningTheme.thinBorderWidth
+                )
+            )
 
-          if scope == .dailyCapture {
             Button {
               loadQueue()
             } label: {
@@ -248,6 +293,71 @@ struct ReviewSessionView: View {
     .padding(.horizontal, 24)
     .padding(.top, 20)
     .padding(.bottom, 10)
+  }
+
+  private var wordbookSettingsPanel: some View {
+    VStack(alignment: .leading, spacing: 14) {
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Daily Wordbook")
+          .font(.headline)
+        Text(wordbookSelectionMode.planDescription)
+          .font(.caption)
+          .foregroundStyle(.secondary)
+      }
+
+      Divider()
+
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Daily Limit")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(.secondary)
+        HStack(spacing: 8) {
+          ForEach([20, 35, 50, 100], id: \.self) { limit in
+            Button("\(limit)") {
+              repository.updateDailyWordbookLimit(limit)
+            }
+            .buttonStyle(LearningGlassPillButtonStyle(tint: limit == dailyWordbookWordLimit ? LearningTheme.accent : nil))
+          }
+        }
+        HStack(spacing: 8) {
+          TextField(NSLocalizedString("Custom", comment: ""), text: $customLimitText)
+            .textFieldStyle(.roundedBorder)
+            .frame(width: 88)
+          Spacer(minLength: 4)
+          Button(NSLocalizedString("Done", comment: "")) {
+            commitCustomLimit()
+          }
+          .buttonStyle(LearningGlassPillButtonStyle())
+          .disabled(customLimitValue == nil)
+        }
+      }
+
+      Divider()
+
+      Toggle("Auto-Speak", isOn: $autoSpeakOnCard)
+        .font(.callout)
+
+      if let onChooseWordbook {
+        Button("Change Wordbook") {
+          showWordbookSettings = false
+          onChooseWordbook()
+        }
+        .buttonStyle(LearningGlassPillButtonStyle())
+      }
+
+      Divider()
+
+      Button(role: .destructive) {
+        showWordbookSettings = false
+        repository.setActiveWordbook(nil)
+      } label: {
+        Text("Cancel Daily Wordbook")
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.borderless)
+    }
+    .padding(16)
+    .frame(width: 300)
   }
 
   private var dailyReviewSummary: some View {

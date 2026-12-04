@@ -171,7 +171,7 @@ struct UnifiedStudyTimeControlView: View {
             Button {
               manualLogMinutes = mins
             } label: {
-              Text(String(format: "%@ min", String(describing: mins)))
+              Text(String(format: "%@ m", String(describing: mins)))
                 .font(.caption.weight(isSelected ? .semibold : .regular).monospacedDigit())
                 .foregroundStyle(isSelected ? .white : .primary)
                 .padding(.horizontal, 8)

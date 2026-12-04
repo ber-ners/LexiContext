@@ -278,12 +278,14 @@
 "Current Review Queue" = "Current Review Queue";
 "Current Scope" = "Current Scope";
 "Current Wordbook" = "Current Wordbook";
+"Custom" = "Custom";
 "Custom Regular Expressions" = "Custom Regular Expressions";
 "Custom Rules" = "Custom Rules";
 "Customize workbench colors and information density; changes apply to the main window immediately." = "Customize workbench colors and information density; changes apply to the main window immediately.";
 "Daily Due Review Limit" = "Daily Due Review Limit";
 "Daily First-Learn Limit (Vocabulary Words)" = "Daily First-Learn Limit (Vocabulary Words)";
 "Daily First-Learn Limit" = "Daily First-Learn Limit";
+"Daily Limit" = "Daily Limit";
 "Daily Limit: %@ words" = "Daily Limit: %@ words";
 "Daily New Word Limit (Wordbook Study)" = "Daily New Word Limit (Wordbook Study)";
 "Daily New Word Limit" = "Daily New Word Limit";
@@ -932,6 +934,7 @@
 "Word-by-Word Explanation" = "Word-by-Word Explanation";
 "Word-by-Word Explanations (%@)" = "Word-by-Word Explanations (%@)";
 "Wordbook %@/%@" = "Wordbook %@/%@";
+"Wordbook Settings" = "Wordbook Settings";
 "Wordbook Definition" = "Wordbook Definition";
 "Wordbook Order" = "Wordbook Order";
 "Wordbook Original Example" = "Wordbook Original Example";

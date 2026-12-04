@@ -190,6 +190,31 @@ struct AppUpdateServiceTests {
     #expect(error.localizedDescription.contains("403"))
   }
 
+  @Test func releaseNotesAreRenderedAsCleanPlainText() {
+    let raw = """
+    RiC v0.2.2 **自动构建产物**。
+
+    校验方法：下载后与 `SHA256SUMS.txt` 放在同一目录，运行 `shasum -a 256 -c SHA256SUMS.txt`。
+
+    **Full Changelog**: https://github.com/ber-ners/LexiContext/commits/v0.2.2
+    """
+    let notes = ReleaseNotesFormatter.plainText(from: raw)
+    #expect(notes == "RiC v0.2.2 自动构建产物。\n\n校验方法：下载后与 SHA256SUMS.txt 放在同一目录，运行 shasum -a 256 -c SHA256SUMS.txt。")
+    #expect(!notes.contains("**"))
+    #expect(!notes.contains("`"))
+    #expect(!notes.contains("Full Changelog"))
+    #expect(ReleaseNotesFormatter.plainText(from: nil).isEmpty)
+
+    let markdown = """
+    ## 新增
+    - 应用内**更新**检查
+    - [文档](https://example.test)
+    ## What's Changed
+    - 已被自动生成的段落
+    """
+    #expect(ReleaseNotesFormatter.plainText(from: markdown) == "新增\n- 应用内更新检查\n- 文档")
+  }
+
   @Test func updateAvailabilityAvoidsStalePrompts() {
     let installed = SemanticVersion(major: 0, minor: 2, patch: 1)
     let older = AppRelease(tagName: "v0.2.0")

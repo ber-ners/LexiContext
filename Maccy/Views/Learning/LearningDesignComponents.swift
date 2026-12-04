@@ -157,15 +157,19 @@ struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
         }
       }
     }
-    .padding(3)
-    .background(
-      outerShape
-        .fill(LearningTheme.controlSurfaceFill(for: visualStyle))
-    )
-    .overlay(
-      outerShape
-        .strokeBorder(LearningTheme.controlSurfaceBorder(for: visualStyle), lineWidth: 0.75)
-    )
+    .padding(isVertical ? 0 : 3)
+    .background {
+      if !isVertical {
+        outerShape
+          .fill(LearningTheme.controlSurfaceFill(for: visualStyle))
+      }
+    }
+    .overlay {
+      if !isVertical {
+        outerShape
+          .strokeBorder(LearningTheme.controlSurfaceBorder(for: visualStyle), lineWidth: 0.75)
+      }
+    }
     .fixedSize()
   }
 
@@ -175,7 +179,7 @@ struct LearningSegmentedControl<Option: Identifiable & Hashable>: View {
     let thumbShape = RoundedRectangle(cornerRadius: 6, style: .continuous)
 
     Button {
-      withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
+      withAnimation(LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion)) {
         selection = option
       }
     } label: {

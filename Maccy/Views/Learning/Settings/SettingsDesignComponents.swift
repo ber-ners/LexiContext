@@ -12,7 +12,7 @@ struct SettingsPageScrollContainer<Content: View>: View {
         content()
       }
       .frame(maxWidth: 820, alignment: .leading)
-      .frame(maxWidth: .infinity, alignment: .center)
+      .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, 24)
       .padding(.top, 12)
       .padding(.bottom, 28)

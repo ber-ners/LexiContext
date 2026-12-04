@@ -206,7 +206,7 @@
 "Captured Today" = "今日捕获";
 "Captured entries go to the vocabulary library and learning queue first; they are not automatically added to today's tasks and do not consume the daily new-word quota." = "捕获词条会先进入词汇库与待学习队列，不等于自动进入今日学习任务，也不会直接消耗每日新词额度。";
 "Capturing" = "捕获中";
-"Change Wordbook" = "换词书";
+"Change Wordbook" = "更换词书";
 "Changing the priority immediately clears today's unlearned wordbook cache and reselects words in the new order when Today's New Words is next loaded. Words already completed today stay unchanged." = "调整优先级会立即失效当日未学部分的词书缓存，并在下次加载「今日新词」时按新顺序重新选词。已完成的今日词条保持不变。";
 "Check Permission" = "检查权限";
 "Check passed: Accessibility permission is active." = "检测通过：辅助功能权限已生效。";
@@ -278,12 +278,14 @@
 "Current Review Queue" = "当前待复习队列";
 "Current Scope" = "当前范围";
 "Current Wordbook" = "当前学习词书";
+"Custom" = "自定义";
 "Custom Regular Expressions" = "自定义正则表达式";
 "Custom Rules" = "自定义规则";
 "Customize workbench colors and information density; changes apply to the main window immediately." = "自定义工作台配色与页面信息密度，修改后立即应用到主窗口。";
 "Daily Due Review Limit" = "每日到期复习上限";
 "Daily First-Learn Limit (Vocabulary Words)" = "每日首次学习上限（词汇库新词）";
 "Daily First-Learn Limit" = "每日初学上限";
+"Daily Limit" = "每日上限";
 "Daily Limit: %@ words" = "每日上限 %@ 词";
 "Daily New Word Limit (Wordbook Study)" = "每日新词上限（词书学习）";
 "Daily New Word Limit" = "每日新词上限";
@@ -932,6 +934,7 @@
 "Word-by-Word Explanation" = "逐词解释";
 "Word-by-Word Explanations (%@)" = "逐词解释 (%@)";
 "Wordbook %@/%@" = "词书 %@/%@";
+"Wordbook Settings" = "词书设置";
 "Wordbook Definition" = "词书释义";
 "Wordbook Order" = "词书顺序";
 "Wordbook Original Example" = "词书原例句";
