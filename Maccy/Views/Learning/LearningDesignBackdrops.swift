@@ -87,6 +87,8 @@ struct AuroraPinkGlassBackground: View {
         )
       }
       .frame(width: proxy.size.width, height: proxy.size.height)
+        // 多层径向光晕是静态的：一次性合并为单一合成层，避免转场时逐层离屏混合。
+        .drawingGroup(opaque: true)
     }
     .allowsHitTesting(false)
   }
@@ -119,8 +121,19 @@ struct ArcGlassCardModifier: ViewModifier {
       .padding(padding)
       .background {
         if visualStyle.isGlassAmbient {
+          // 使用静态磨砂近似替代实时 ultraThinMaterial：后者在转场时会逐帧离屏采样背景。
           ZStack {
-            shape.fill(.ultraThinMaterial)
+            shape.fill(
+              LinearGradient(
+                colors: [
+                  Color.white.opacity(0.10),
+                  Color(red: 0.94, green: 0.72, blue: 0.84).opacity(0.055),
+                  Color.white.opacity(0.04)
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+              )
+            )
             shape.fill(LearningTheme.surfaceCardFill(for: visualStyle))
             shape.fill(
               LinearGradient(
@@ -144,9 +157,10 @@ struct ArcGlassCardModifier: ViewModifier {
           lineWidth: LearningTheme.hairlineWidth
         )
       )
+      // 固定投影参数，避免 hover 切换半径触发离屏重绘；hover 反馈由高光与描边承担。
       .shadow(
-        color: visualStyle.isGlassAmbient ? Color.black.opacity(isHovered ? 0.34 : 0.24) : .clear,
-        radius: isHovered ? 14 : 10,
+        color: visualStyle.isGlassAmbient ? Color.black.opacity(0.24) : .clear,
+        radius: 10,
         x: 0,
         y: 4
       )
@@ -166,7 +180,13 @@ struct NativeSurfaceCardModifier: ViewModifier {
       .background {
         if visualStyle.isGlassAmbient {
           ZStack {
-            shape.fill(.ultraThinMaterial)
+            shape.fill(
+              LinearGradient(
+                colors: [Color.white.opacity(0.10), Color.white.opacity(0.04)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+              )
+            )
             shape.fill(LearningTheme.surfaceCardFill(for: visualStyle))
             shape.fill(
               LinearGradient(

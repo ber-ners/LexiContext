@@ -279,10 +279,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
 
 extension AppDelegate {
   func popoverDidClose(_ notification: Notification) {
-    // 面板隐藏后释放整棵 SwiftUI 视图树及其查词/统计缓存，回到纯菜单栏的常驻内存基线。
+    // 保留已构建的面板与 SwiftUI 宿主视图，避免下次点击时重建视图树造成卡顿。
+    // 面板内容的时效状态由 MenuBarPopoverView 的 onAppear / onChange 刷新。
     guard (notification.object as? NSPopover) === popover else { return }
-    popover?.contentViewController = nil
-    popover = nil
   }
 }
 

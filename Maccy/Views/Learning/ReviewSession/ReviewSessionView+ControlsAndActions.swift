@@ -197,17 +197,20 @@ extension ReviewSessionView {
   }
 
   func skipCurrentCard() {
-    flushNoteImmediately()
+    // 笔记草稿先在内存中同步到模型对象，但不在动画前触发 SwiftData 落盘。
+    flushNoteImmediately(deferSave: true)
     speech.stop()
     isNoteFocused = false
     withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
       currentIndex += 1
       resetCardState()
     }
+    markCardTransitioning()
+    repository.scheduleDeferredReviewSave()
   }
 
   func markCurrentCardMastered(item: ReviewQueueItem) {
-    flushNoteImmediately()
+    flushNoteImmediately(deferSave: true)
     speech.stop()
     isNoteFocused = false
 
@@ -220,17 +223,23 @@ extension ReviewSessionView {
       applyDraftNoteIfNeeded(to: targetVocab, deferSave: true)
     }
 
-    guard repository.markAsMastered(targetVocab) else { return }
-    if case .wordbook = item { wordbookCompletedInSession += 1 }
-    sessionReviewedCount += 1
+    // 内存中的 FSRS 状态更新是廉价的；真正的 save 交给动画结束后的合并任务。
+    let didMaster = repository.markAsMastered(targetVocab, deferSave: true)
+    if didMaster {
+      if case .wordbook = item { wordbookCompletedInSession += 1 }
+      sessionReviewedCount += 1
+    }
+
     withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
       currentIndex += 1
       resetCardState()
     }
+    markCardTransitioning()
+    if didMaster { repository.scheduleDeferredReviewSave() }
   }
 
   func rateCurrentCard(item: ReviewQueueItem, rating: FSRSRating) {
-    flushNoteImmediately()
+    flushNoteImmediately(deferSave: true)
     speech.stop()
     isNoteFocused = false
     let durationMs = max(100, Int(Date.now.timeIntervalSince(cardStartTime) * 1000))
@@ -244,25 +253,30 @@ extension ReviewSessionView {
       applyDraftNoteIfNeeded(to: targetVocab, deferSave: true)
     }
 
-    guard repository.submitReview(
+    let didSubmit = repository.submitReview(
       vocabulary: targetVocab,
       rating: rating,
       reviewMode: .contextRecall,
       contextCaptureId: targetVocab.primaryCapture?.id,
-      durationMs: durationMs
-    ) else { return }
-    if case .wordbook = item { wordbookCompletedInSession += 1 }
-    sessionReviewedCount += 1
+      durationMs: durationMs,
+      deferSave: true
+    )
+    if didSubmit {
+      if case .wordbook = item { wordbookCompletedInSession += 1 }
+      sessionReviewedCount += 1
 
-    // 若评为「忘记」，本次会话末尾重插一次巩固
-    if rating == .again, retriedVocabularyIDs.insert(targetVocab.id).inserted {
-      queue.append(.vocabulary(targetVocab))
+      // 若评为「忘记」，本次会话末尾重插一次巩固
+      if rating == .again, retriedVocabularyIDs.insert(targetVocab.id).inserted {
+        queue.append(.vocabulary(targetVocab))
+      }
     }
 
     withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
       currentIndex += 1
       resetCardState()
     }
+    markCardTransitioning()
+    if didSubmit { repository.scheduleDeferredReviewSave() }
   }
 
   func loadQueue() {
@@ -310,7 +324,27 @@ extension ReviewSessionView {
     }
   }
 
+  /// 动画期间暂缓队列重排；动画结束后再应用期间到达的 plan 更新。
+  func markCardTransitioning() {
+    isCardTransitioning = true
+    cardTransitionTask?.cancel()
+    cardTransitionTask = Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(300))
+      guard !Task.isCancelled else { return }
+      isCardTransitioning = false
+      cardTransitionTask = nil
+      if let pending = pendingDailyPlan {
+        pendingDailyPlan = nil
+        updateDailyQueue(from: pending)
+      }
+    }
+  }
+
   func updateDailyQueue(from plan: DailyReviewPlan) {
+    guard !isCardTransitioning else {
+      pendingDailyPlan = plan
+      return
+    }
     let previousCardID = currentItem?.id
     let visited = queue.prefix(currentIndex)
     let visitedIDs = Set(visited.compactMap { item -> UUID? in
@@ -395,11 +429,11 @@ extension ReviewSessionView {
     }
   }
 
-  func flushNoteImmediately() {
+  func flushNoteImmediately(deferSave: Bool = false) {
     noteSaveTask?.cancel()
     noteSaveTask = nil
     guard let item = currentItem, syncedNoteItemId == item.id, case .vocabulary(let vocab) = item else { return }
-    applyDraftNoteIfNeeded(to: vocab)
+    applyDraftNoteIfNeeded(to: vocab, deferSave: deferSave)
   }
 
   func applyDraftNoteIfNeeded(to vocab: Vocabulary, deferSave: Bool = false) {

@@ -6,6 +6,32 @@ import SwiftUI
 import Translation
 #endif
 
+/// 详情面板的高开销派生值缓存：按输入签名更新一次，避免每次 body 重新排序/正则。
+struct VocabularyDerivedCache {
+  var deduplicatedTags: [String] = []
+  var sortedCaptures: [Capture] = []
+  var lexiconExamples: [(sourceName: String, sentence: String)] = []
+  var collocationPhrases: [String] = []
+  var uniqueSurfaceForms: [String] = []
+  var sourceAppBreakdown: [(name: String, count: Int)] = []
+}
+
+struct VocabularyDerivedInputs: Equatable {
+  let vocabularyID: UUID
+  let updatedAt: Date
+  let lexiconTags: [String]
+  let matchedLexiconName: String?
+  let displayWord: String
+  let partOfSpeech: String?
+  let captureCount: Int
+  let lastCaptureID: UUID?
+  let lastCapturedAt: Date?
+  let highlightedDay: Date?
+  let referenceCount: Int
+  let lastReferenceID: String?
+  let dictionaryText: String?
+}
+
 struct VocabularyDetailPane: View {
   @Bindable var vocabulary: Vocabulary
   let highlightedDay: Date?
@@ -72,6 +98,36 @@ struct VocabularyDetailPane: View {
   // 学习档案与记忆数据（默认折叠）
   @State var isArchiveExpanded: Bool = false
 
+  // 派生值缓存（排序/去重/正则结果）
+  @State private var derivedCache = VocabularyDerivedCache()
+  @State private var appliedDerivedInputs: VocabularyDerivedInputs?
+
+  init(
+    vocabulary: Vocabulary,
+    highlightedDay: Date?,
+    collectedVocabByNormalizedWord: [String: UUID],
+    onSelectVocabulary: @escaping (UUID) -> Void,
+    onRequestManualBind: @escaping () -> Void,
+    onRequestExtractWords: @escaping () -> Void,
+    onDelete: @escaping () -> Void
+  ) {
+    self.vocabulary = vocabulary
+    self.highlightedDay = highlightedDay
+    self.collectedVocabByNormalizedWord = collectedVocabByNormalizedWord
+    self.onSelectVocabulary = onSelectVocabulary
+    self.onRequestManualBind = onRequestManualBind
+    self.onRequestExtractWords = onRequestExtractWords
+    self.onDelete = onDelete
+    let initial = Self.makeDerivedCache(
+      vocabulary: vocabulary,
+      highlightedDay: highlightedDay,
+      lexiconReferences: [],
+      systemDictionaryText: nil
+    )
+    _derivedCache = State(initialValue: initial)
+    _appliedDerivedInputs = State(initialValue: nil)
+  }
+
   // 预编译正则表达式（避免在 body 或后台解析循环中反复编译）
   nonisolated static let collocationBracketRegex = try? NSRegularExpression(pattern: "[‹<]([^›>]{2,80})[›>]", options: [])
   nonisolated static let pipePrefixRegex = try? NSRegularExpression(pattern: "^[^|\\n]{1,40}\\s*\\|[^|]+\\|\\s*", options: [])
@@ -106,14 +162,54 @@ struct VocabularyDetailPane: View {
       ?? collectedVocabByNormalizedWord[item.surfaceWord.lowercased()]
   }
 
-  /// 去重后的附加标签（忽略连字符与空格差异，避免 `大学英语六级 (CET-6)` 与 `CET6` 等重复展示）。
-  var deduplicatedTags: [String] {
+  /// 派生值输入签名：只在相关数据真正改变时重算缓存。
+  var derivedInputs: VocabularyDerivedInputs {
+    let captures = vocabulary.captures
+    return VocabularyDerivedInputs(
+      vocabularyID: vocabulary.id,
+      updatedAt: vocabulary.updatedAt,
+      lexiconTags: vocabulary.lexiconTags,
+      matchedLexiconName: vocabulary.matchedLexiconName,
+      displayWord: vocabulary.displayWord,
+      partOfSpeech: vocabulary.partOfSpeech,
+      captureCount: captures.count,
+      lastCaptureID: captures.last?.id,
+      lastCapturedAt: captures.last?.capturedAt,
+      highlightedDay: highlightedDay,
+      referenceCount: lexiconReferences.count,
+      lastReferenceID: lexiconReferences.last?.id,
+      dictionaryText: systemDictionaryText
+    )
+  }
+
+  private func refreshDerivedCacheIfNeeded() {
+    let inputs = derivedInputs
+    guard inputs != appliedDerivedInputs else { return }
+    appliedDerivedInputs = inputs
+    derivedCache = Self.makeDerivedCache(
+      vocabulary: vocabulary,
+      highlightedDay: highlightedDay,
+      lexiconReferences: lexiconReferences,
+      systemDictionaryText: systemDictionaryText
+    )
+  }
+
+  private static func makeDerivedCache(
+    vocabulary: Vocabulary,
+    highlightedDay: Date?,
+    lexiconReferences: [LexiconReferenceItem],
+    systemDictionaryText: String?
+  ) -> VocabularyDerivedCache {
+    let calendar = Calendar.current
+    var cache = VocabularyDerivedCache()
+
+    // 去重后的附加标签（忽略连字符与空格差异）
     let normalize: (String) -> String = { text in
       text.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(String.init).joined()
     }
     let sourceNorm = normalize(vocabulary.matchedLexiconName ?? "")
-    var seen = Set<String>()
-    return vocabulary.lexiconTags.filter { tag in
+    var seenTags = Set<String>()
+    cache.deduplicatedTags = vocabulary.lexiconTags.filter { tag in
       let trimmed = tag.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !trimmed.isEmpty else { return false }
       let tagNorm = normalize(trimmed)
@@ -121,13 +217,12 @@ struct VocabularyDetailPane: View {
       if !sourceNorm.isEmpty && (sourceNorm.contains(tagNorm) || tagNorm.contains(sourceNorm)) {
         return false
       }
-      return seen.insert(tagNorm).inserted
+      return seenTags.insert(tagNorm).inserted
     }
-  }
 
-  /// 排序后的捕获记录：若当前正在按天浏览，优先把「所选日期」的原句排在最前面。
-  var sortedCaptures: [Capture] {
-    vocabulary.captures.sorted { lhs, rhs in
+    // 排序后的捕获记录（所选日期优先）
+    let captures = vocabulary.captures
+    cache.sortedCaptures = captures.sorted { lhs, rhs in
       if let day = highlightedDay {
         let lMatch = calendar.isDate(lhs.capturedAt, inSameDayAs: day)
         let rMatch = calendar.isDate(rhs.capturedAt, inSameDayAs: day)
@@ -135,86 +230,74 @@ struct VocabularyDetailPane: View {
       }
       return lhs.capturedAt > rhs.capturedAt
     }
-  }
 
-  var lexiconExamples: [(sourceName: String, sentence: String)] {
-    var seen = Set<String>()
-    var list: [(String, String)] = []
+    // 词库例句去重
+    var seenExamples = Set<String>()
+    var examples: [(String, String)] = []
     for ref in lexiconReferences {
       guard let ex = ref.entry.example?.trimmingCharacters(in: .whitespacesAndNewlines), !ex.isEmpty else { continue }
       let key = ex.lowercased()
-      if seen.insert(key).inserted {
-        list.append((ref.sourceName, ex))
+      if seenExamples.insert(key).inserted {
+        examples.append((ref.sourceName, ex))
       }
     }
-    return list
-  }
+    cache.lexiconExamples = examples
 
-  /// 离线高频搭配：优先从系统词典 `‹...›` 典型搭配词中构造真实词块，并补充用户原句 / 词库例句中的邻接短语。
-  var collocationPhrases: [String] {
-    var seen = Set<String>()
+    // 离线高频搭配
+    var seenPhrases = Set<String>()
     var phrases: [String] = []
     let headword = vocabulary.displayWord.trimmingCharacters(in: .whitespacesAndNewlines)
     let posHint = (vocabulary.partOfSpeech ?? "").lowercased()
 
-    // 1. 从系统词典 `‹argument, speech, humour›` 提取真实搭配对象
     if let dictText = systemDictionaryText, !dictText.isEmpty {
-      let extracted = Self.extractDictionaryCollocations(
-        from: dictText,
-        headword: headword,
-        posHint: posHint
-      )
-      for phrase in extracted {
-        let key = phrase.lowercased()
-        if seen.insert(key).inserted {
-          phrases.append(phrase)
-          if phrases.count >= 8 { return phrases }
-        }
+      let extracted = Self.extractDictionaryCollocations(from: dictText, headword: headword, posHint: posHint)
+      for phrase in extracted where seenPhrases.insert(phrase.lowercased()).inserted {
+        phrases.append(phrase)
+        if phrases.count >= 8 { break }
       }
     }
-
-    // 2. 从原句语境与词库例句中提取包含目标词的 2–3 词自然搭配短语
-    let sentences: [String] = sortedCaptures.compactMap(\.contextSentence) + lexiconExamples.map(\.sentence)
-    for sentence in sentences {
-      let chunkList = Self.extractContextChunks(from: sentence, targetWord: headword)
-      for chunk in chunkList {
-        let key = chunk.lowercased()
-        if seen.insert(key).inserted {
+    if phrases.count < 8 {
+      let sentences: [String] = cache.sortedCaptures.compactMap(\.contextSentence) + examples.map { $0.1 }
+      for sentence in sentences {
+        for chunk in Self.extractContextChunks(from: sentence, targetWord: headword) where seenPhrases.insert(chunk.lowercased()).inserted {
           phrases.append(chunk)
-          if phrases.count >= 8 { return phrases }
+          if phrases.count >= 8 { break }
         }
+        if phrases.count >= 8 { break }
       }
     }
+    cache.collocationPhrases = phrases
 
-    return phrases
-  }
-
-
-
-  var uniqueSurfaceForms: [String] {
-    var seen = Set<String>()
+    // 唯一词形
+    var seenForms = Set<String>()
     var forms: [String] = []
-    for capture in vocabulary.captures.sorted(by: { $0.capturedAt > $1.capturedAt }) {
+    for capture in captures.sorted(by: { $0.capturedAt > $1.capturedAt }) {
       let form = capture.surfaceForm.trimmingCharacters(in: .whitespacesAndNewlines)
-      guard !form.isEmpty else { continue }
-      if seen.insert(form.lowercased()).inserted {
-        forms.append(form)
-      }
+      guard !form.isEmpty, seenForms.insert(form.lowercased()).inserted else { continue }
+      forms.append(form)
     }
-    return forms
-  }
+    cache.uniqueSurfaceForms = forms
 
-  var sourceAppBreakdown: [(name: String, count: Int)] {
+    // 来源应用分布
     var counts: [String: Int] = [:]
-    for capture in vocabulary.captures {
+    for capture in captures {
       let raw = capture.sourceAppName?.trimmingCharacters(in: .whitespacesAndNewlines)
       let name = (raw?.isEmpty == false) ? raw! : NSLocalizedString("Unknown Source", comment: "")
       counts[name, default: 0] += 1
     }
-    return counts
+    cache.sourceAppBreakdown = counts
       .map { ($0.key, $0.value) }
       .sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
+
+    return cache
   }
+
+  var deduplicatedTags: [String] { derivedCache.deduplicatedTags }
+  var sortedCaptures: [Capture] { derivedCache.sortedCaptures }
+  var lexiconExamples: [(sourceName: String, sentence: String)] { derivedCache.lexiconExamples }
+  var collocationPhrases: [String] { derivedCache.collocationPhrases }
+  var uniqueSurfaceForms: [String] { derivedCache.uniqueSurfaceForms }
+  var sourceAppBreakdown: [(name: String, count: Int)] { derivedCache.sourceAppBreakdown }
 
   var hasExtractedWordsContent: Bool {
     !phraseBreakdowns.isEmpty || extractableWords.count >= 2
@@ -280,6 +363,33 @@ struct VocabularyDetailPane: View {
       #endif
     }
     .onAppear {
+      syncedVocabularyId = vocabulary.id
+      syncDraftsFromVocabulary()
+      refreshDerivedCacheIfNeeded()
+      loadWordReferencesAndCandidates()
+    }
+    .onChange(of: derivedInputs) { _, _ in
+      refreshDerivedCacheIfNeeded()
+    }
+    // 详情面板不再按 id 重建，切换条目时显式重置局部状态并重新加载。
+    .onChange(of: vocabulary.id) { _, _ in
+      referenceLoadTask?.cancel()
+      referenceLoadTask = nil
+      aiEnrichTask?.cancel()
+      aiEnrichTask = nil
+      isEditingMeaning = false
+      isEditingNote = false
+      showAddSentenceField = false
+      isArchiveExpanded = false
+      isEnrichingWithAI = false
+      aiEnrichError = nil
+      offlineTranslationResult = nil
+      offlineTranslationError = nil
+      isTranslatingOffline = false
+      isAutoOfflineTranslation = false
+      offlineTranslationTriggerId = nil
+      addedExampleSentences.removeAll(keepingCapacity: true)
+      syncedVocabularyId = vocabulary.id
       syncDraftsFromVocabulary()
       loadWordReferencesAndCandidates()
     }

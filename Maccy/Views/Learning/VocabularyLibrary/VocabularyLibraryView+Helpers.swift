@@ -26,7 +26,7 @@ extension VocabularyLibraryView {
           repository.deleteVocabulary(vocab)
         }
       )
-      .id(vocab.id)
+      // 不按 vocab.id 重建整棵详情子树；切换条目走原地更新，避免加载器与缓存抖动。
       .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 6)), removal: .identity))
     } else {
       ContentUnavailableView(

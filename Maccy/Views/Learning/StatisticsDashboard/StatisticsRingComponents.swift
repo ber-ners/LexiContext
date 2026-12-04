@@ -254,8 +254,7 @@ struct StatisticsRingSidebar: View {
     .gesture(SpatialTapGesture().onEnded { value in
       togglePin(data.sliceID(at: value.location))
     })
-    .animation(LearningMotion.resolve(.easeInOut(duration: 0.32), reduceMotion: reduceMotion), value: period)
-    .transaction { $0.animation = nil }
+    // 周期切换的动画由分段控件的 withAnimation 显式提供，不再叠加 value 动画后用 transaction 取消。
   }
 
   func legendButton(_ slice: RingSlice, isSelected: Bool) -> some View {

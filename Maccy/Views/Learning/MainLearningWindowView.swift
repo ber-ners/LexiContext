@@ -35,7 +35,8 @@ struct MainLearningWindowView: View {
   @State private var repository = LearningRepository.shared
   @State private var requestedVocabularyDay: Date? = nil
   @State private var reviewPlan: DailyReviewPlan?
-  @State private var hoveredSection: MainNavigationSection? = nil
+  /// 数据版本变化（评分落盘等）合并延迟刷新，避免与切卡动画争抢主线程。
+  @State private var dueCountRefreshTask: Task<Void, Never>?
   @Default(.ignoreEvents) private var capturePaused
   @Default(.dailyNewWordLimit) private var dailyNewLimit
   @Default(.dailyReviewLimit) private var dailyReviewLimit
@@ -90,14 +91,7 @@ struct MainLearningWindowView: View {
         }
     }
     .background(LearningCanvasBackdrop(style: visualStyle).ignoresSafeArea())
-    .animation(
-      LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion),
-      value: isSidebarVisible
-    )
-    .animation(
-      LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion),
-      value: visualStyle
-    )
+    // 侧栏与风格切换都由调用点的 withAnimation 显式驱动，这里不再叠加 value 动画。
     .environment(\.learningVisualStyle, visualStyle)
     .environment(\.learningLayoutDensity, layoutDensity)
     .tint(visualStyle.isDarkCanvas ? LearningTheme.darkAccent : nil)
@@ -121,10 +115,12 @@ struct MainLearningWindowView: View {
       StudyTimeTracker.shared.setMainWindowActiveSection(selectedSection.rawValue)
     }
     .onDisappear {
+      dueCountRefreshTask?.cancel()
+      dueCountRefreshTask = nil
       StudyTimeTracker.shared.setMainWindowActiveSection(nil)
     }
     .onChange(of: repository.dataVersion) { _, _ in
-      refreshDueCount()
+      scheduleDeferredDueCountRefresh()
     }
     .onChange(of: dailyNewLimit) { _, _ in refreshDueCount() }
     .onChange(of: dailyReviewLimit) { _, _ in refreshDueCount() }
@@ -151,16 +147,21 @@ struct MainLearningWindowView: View {
         return
       }
     }
-    .onChange(of: isSidebarVisible) { _, visible in
-      if !visible {
-        hoveredSection = nil
-      }
-    }
   }
 
   private func toggleSidebar() {
     withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
       isSidebarVisible.toggle()
+    }
+  }
+
+  private func scheduleDeferredDueCountRefresh() {
+    dueCountRefreshTask?.cancel()
+    dueCountRefreshTask = Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(260))
+      guard !Task.isCancelled else { return }
+      dueCountRefreshTask = nil
+      _ = refreshDueCount()
     }
   }
 
@@ -196,83 +197,15 @@ struct MainLearningWindowView: View {
   }
 
   private func sidebarNavigationRow(for section: MainNavigationSection) -> some View {
-    let isSelected = selectedSection == section
-    let isHovered = hoveredSection == section
-    let isDark = visualStyle.isDarkCanvas
-    let rowShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
-    let activeForeground = LearningTheme.sidebarSelectedForeground(for: visualStyle)
-    let inactiveForeground = isDark
-      ? Color.white.opacity(isHovered ? 0.88 : 0.64)
-      : Color(red: 0.059, green: 0.098, blue: 0.149).opacity(isHovered ? 0.90 : 0.66)
-
-    return Button {
+    SidebarNavigationRow(
+      section: section,
+      isSelected: selectedSection == section,
+      reviewCount: section == .review ? reviewPlan?.cards.count : nil,
+      visualStyle: visualStyle,
+      selectionNamespace: sidebarSelectionNamespace
+    ) {
       withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
         selectedSection = section
-      }
-    } label: {
-      HStack(spacing: 9) {
-        Image(systemName: section.systemImage)
-          .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-          .foregroundStyle(isSelected ? activeForeground : inactiveForeground.opacity(0.88))
-          .frame(width: 18, alignment: .center)
-
-        Text(section.localizedTitle)
-          .font(.system(size: 13.5, weight: isSelected ? .semibold : .medium))
-          .foregroundStyle(isSelected ? activeForeground : inactiveForeground)
-
-        Spacer(minLength: 4)
-
-        if section == .review, let count = reviewPlan?.cards.count, count > 0 {
-          Text("\(count)")
-            .font(.system(size: 11, weight: .semibold).monospacedDigit())
-            .foregroundStyle(
-              isSelected
-                ? activeForeground
-                : (isDark ? Color.white.opacity(0.62) : Color.black.opacity(0.56))
-            )
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1.5)
-            .background(
-              Capsule()
-                .fill(
-                  isDark
-                    ? Color.white.opacity(isSelected ? 0.14 : 0.08)
-                    : (isSelected ? LearningTheme.deepJade.opacity(0.14) : Color.black.opacity(0.06))
-                )
-            )
-        }
-      }
-      .padding(.leading, 12)
-      .padding(.trailing, 10)
-      .padding(.vertical, 8.5)
-      .background {
-        if isSelected {
-          ZStack(alignment: .leading) {
-            rowShape.fill(LearningTheme.sidebarSelectedFill(for: visualStyle))
-            rowShape.strokeBorder(
-              isDark ? Color.white.opacity(0.07) : LearningTheme.deepJade.opacity(0.16),
-              lineWidth: 0.5
-            )
-            RoundedRectangle(cornerRadius: 2, style: .continuous)
-              .fill(LearningTheme.sidebarAccentBar(for: visualStyle))
-              .frame(width: 3, height: 18)
-              .padding(.leading, 1)
-          }
-          .matchedGeometryEffect(id: "WorkbenchSidebarSelectionPill", in: sidebarSelectionNamespace)
-        } else if isHovered {
-          rowShape.fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.045))
-        }
-      }
-      .contentShape(rowShape)
-    }
-    .buttonStyle(.plain)
-    .onHover { hovering in
-      withAnimation(LearningMotion.resolve(LearningMotion.hover, reduceMotion: reduceMotion)) {
-        if hovering {
-          hoveredSection = section
-        } else if hoveredSection == section {
-          hoveredSection = nil
-        }
       }
     }
   }
@@ -342,8 +275,16 @@ struct MainLearningWindowView: View {
         .transition(.opacity)
       case .settings:
         LearningSettingsView(
-          onStartWordbook: { selectedSection = .wordbook },
-          onStartReview: { selectedSection = .review },
+          onStartWordbook: {
+            withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
+              selectedSection = .wordbook
+            }
+          },
+          onStartReview: {
+            withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
+              selectedSection = .review
+            }
+          },
           dailyReviewPlan: reviewPlan,
           onRefreshDailyReview: { _ = refreshDueCount() }
         )
@@ -351,7 +292,91 @@ struct MainLearningWindowView: View {
       }
     }
     .background(visualStyle.isGlassAmbient ? Color.clear : LearningTheme.detailCanvasBackground(for: visualStyle))
-    .animation(LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion), value: selectedSection)
+  }
+}
+
+/// 侧栏行级悬停状态：每行独立持有，避免单桨 hover 状态变化重算整个侧栏。
+private struct SidebarNavigationRow: View {
+  let section: MainNavigationSection
+  let isSelected: Bool
+  let reviewCount: Int?
+  let visualStyle: LearningVisualStyle
+  let selectionNamespace: Namespace.ID
+  let onSelect: () -> Void
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var isHovered = false
+
+  var body: some View {
+    let isDark = visualStyle.isDarkCanvas
+    let rowShape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+    let activeForeground = LearningTheme.sidebarSelectedForeground(for: visualStyle)
+    let inactiveForeground = isDark
+      ? Color.white.opacity(isHovered ? 0.88 : 0.64)
+      : Color(red: 0.059, green: 0.098, blue: 0.149).opacity(isHovered ? 0.90 : 0.66)
+
+    Button(action: onSelect) {
+      HStack(spacing: 9) {
+        Image(systemName: section.systemImage)
+          .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+          .foregroundStyle(isSelected ? activeForeground : inactiveForeground.opacity(0.88))
+          .frame(width: 18, alignment: .center)
+
+        Text(section.localizedTitle)
+          .font(.system(size: 13.5, weight: isSelected ? .semibold : .medium))
+          .foregroundStyle(isSelected ? activeForeground : inactiveForeground)
+
+        Spacer(minLength: 4)
+
+        if section == .review, let count = reviewCount, count > 0 {
+          Text("\(count)")
+            .font(.system(size: 11, weight: .semibold).monospacedDigit())
+            .foregroundStyle(
+              isSelected
+                ? activeForeground
+                : (isDark ? Color.white.opacity(0.62) : Color.black.opacity(0.56))
+            )
+            .padding(.horizontal, 6)
+            .padding(.vertical, 1.5)
+            .background(
+              Capsule()
+                .fill(
+                  isDark
+                    ? Color.white.opacity(isSelected ? 0.14 : 0.08)
+                    : (isSelected ? LearningTheme.deepJade.opacity(0.14) : Color.black.opacity(0.06))
+                )
+            )
+        }
+      }
+      .padding(.leading, 12)
+      .padding(.trailing, 10)
+      .padding(.vertical, 8.5)
+      .background {
+        if isSelected {
+          ZStack(alignment: .leading) {
+            rowShape.fill(LearningTheme.sidebarSelectedFill(for: visualStyle))
+            rowShape.strokeBorder(
+              isDark ? Color.white.opacity(0.07) : LearningTheme.deepJade.opacity(0.16),
+              lineWidth: 0.5
+            )
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+              .fill(LearningTheme.sidebarAccentBar(for: visualStyle))
+              .frame(width: 3, height: 18)
+              .padding(.leading, 1)
+          }
+          .matchedGeometryEffect(id: "WorkbenchSidebarSelectionPill", in: selectionNamespace)
+        } else if isHovered {
+          rowShape.fill(isDark ? Color.white.opacity(0.06) : Color.black.opacity(0.045))
+        }
+      }
+      .contentShape(rowShape)
+    }
+    .buttonStyle(.plain)
+    .onHover { hovering in
+      withAnimation(LearningMotion.resolve(LearningMotion.hover, reduceMotion: reduceMotion)) {
+        isHovered = hovering
+      }
+    }
   }
 }
 

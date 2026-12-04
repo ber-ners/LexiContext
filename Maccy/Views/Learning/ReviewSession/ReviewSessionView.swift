@@ -30,6 +30,10 @@ struct ReviewSessionView: View {
   @State var isRevealed: Bool = false
   @State var cardStartTime: Date = .now
   @State var sessionReviewedCount: Int = 0
+  /// 切卡动画期间暂缓重排队列，避免评分落盘引发的 plan 更新打断动画。
+  @State var isCardTransitioning: Bool = false
+  @State var pendingDailyPlan: DailyReviewPlan?
+  @State var cardTransitionTask: Task<Void, Never>?
   @State var wordbookState: LearningRepository.TodayWordbookQueueState? = nil
   @State var wordbookCompletedInSession: Int = 0
 
@@ -114,8 +118,9 @@ struct ReviewSessionView: View {
         ProgressView(queueLoadingLabel)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else if let item = currentItem {
+        // 保持卡片子树身份稳定，避免每张卡都重建 ViewThatFits / 玻璃材质层。
+        // 卡片切换改用 withAnimation 驱动的原地更新与轻量不透明度过渡。
         reviewStage(for: item)
-          .id("\(currentIndex)-\(item.id)")
           .transition(.opacity.combined(with: .scale(scale: 0.985)))
       } else {
         completionStage
@@ -128,7 +133,10 @@ struct ReviewSessionView: View {
     .onDisappear {
       queueLoadTask?.cancel()
       queueLoadTask = nil
+      cardTransitionTask?.cancel()
+      cardTransitionTask = nil
       flushNoteImmediately()
+      repository.flushDeferredReviewSave()
       speech.stop()
     }
     .onChange(of: activeWordbookId) { _, _ in
@@ -321,6 +329,10 @@ struct ReviewSessionView: View {
       syncNoteDraft(for: item)
       autoSpeakWordIfEnabled(for: item)
     }
+    // 卡片子树不再按索引重建，改用 id 变化驱动自动朗读。
+    .onChange(of: item.id) { _, _ in
+      autoSpeakWordIfEnabled(for: item)
+    }
   }
 
   func flashcardSurface(
@@ -336,17 +348,28 @@ struct ReviewSessionView: View {
       hasSentence: hasSentence
     )
 
-    return ViewThatFits(in: .vertical) {
-      content
-        .frame(minHeight: min(196, maxInnerHeight), alignment: .topLeading)
-        .fixedSize(horizontal: false, vertical: true)
+    // ViewThatFits 会为每个候选分支各构建一次整张卡片（含按钮与富文本），切卡时重复开销明显。
+    // 这里用轻量估算直接选定布局，卡片内容只构建一次。
+    let sentenceLines = max(1, (sentenceText?.count ?? 0) / 64)
+    let estimatedHeight: CGFloat = 150
+      + (hasSentence ? CGFloat(42 + sentenceLines * 20) : 0)
+      + (isRevealed ? 210 : 0)
+    let needsScroll = estimatedHeight > maxInnerHeight
 
-      ScrollView(.vertical, showsIndicators: false) {
+    return Group {
+      if needsScroll {
+        ScrollView(.vertical, showsIndicators: false) {
+          content
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+        .scrollIndicators(.hidden)
+        .frame(height: maxInnerHeight)
+      } else {
         content
-          .frame(maxWidth: .infinity, alignment: .topLeading)
+          .frame(minHeight: min(196, maxInnerHeight), alignment: .topLeading)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxHeight: maxInnerHeight)
       }
-      .scrollIndicators(.hidden)
-      .frame(height: maxInnerHeight)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .frame(maxHeight: maxInnerHeight)

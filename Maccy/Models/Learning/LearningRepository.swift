@@ -99,6 +99,8 @@ final class LearningRepository {
   private var transactionDepth = 0
   private var transactionSuccessfulSave = false
   private var pendingDomains: Set<DataDomain> = []
+  /// 复习评分的落盘任务：多次快速评分合并为一次，且在切卡动画开始后才执行。
+  private var deferredReviewSaveTask: Task<Void, Never>?
 
   private func markChanged(_ domain: DataDomain) {
     pendingDomains.insert(domain)
@@ -457,14 +459,39 @@ final class LearningRepository {
     reviewMode: ReviewMode,
     contextCaptureId: UUID?,
     durationMs: Int,
-    at now: Date = .now
+    at now: Date = .now,
+    deferSave: Bool = false
   ) -> Bool {
-    reviewService.submitReview(vocabulary: vocabulary, rating: rating, reviewMode: reviewMode, contextCaptureId: contextCaptureId, durationMs: durationMs, at: now)
+    if deferSave { markChanged(.review) }
+    return reviewService.submitReview(
+      vocabulary: vocabulary, rating: rating, reviewMode: reviewMode,
+      contextCaptureId: contextCaptureId, durationMs: durationMs, at: now, deferSave: deferSave
+    )
   }
 
   @discardableResult
-  func markAsMastered(_ vocabulary: Vocabulary, at now: Date = .now) -> Bool {
-    reviewService.markAsMastered(vocabulary, at: now)
+  func markAsMastered(_ vocabulary: Vocabulary, at now: Date = .now, deferSave: Bool = false) -> Bool {
+    if deferSave { markChanged(.review) }
+    return reviewService.markAsMastered(vocabulary, at: now, deferSave: deferSave)
+  }
+
+  /// 把复习写入延迟到切卡动画之后，并合并短时间内的连续评分。
+  func scheduleDeferredReviewSave(delayMilliseconds: Int = 220) {
+    deferredReviewSaveTask?.cancel()
+    deferredReviewSaveTask = Task { @MainActor in
+      try? await Task.sleep(for: .milliseconds(delayMilliseconds))
+      guard !Task.isCancelled else { return }
+      deferredReviewSaveTask = nil
+      saveContext(marking: .review)
+    }
+  }
+
+  /// 离开复习页或应用即将退出时立即落盘，避免延迟任务被丢弃。
+  func flushDeferredReviewSave() {
+    guard deferredReviewSaveTask != nil else { return }
+    deferredReviewSaveTask?.cancel()
+    deferredReviewSaveTask = nil
+    saveContext(marking: .review)
   }
 
   func nextDueDate(after now: Date) -> Date? { reviewService.nextDueDate(after: now) }

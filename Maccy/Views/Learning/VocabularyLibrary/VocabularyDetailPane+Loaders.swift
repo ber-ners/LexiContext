@@ -299,27 +299,38 @@ extension VocabularyDetailPane {
       }
       #endif
 
-      // 在后台线程预计算系统词典分条文本与高频搭配，避免主线程 body 执行正则
-      let formattedDictLines = dictResult.map { Self.formatSystemDictionaryLines($0, headword: targetWord) } ?? []
+      // 在后台线程预计算系统词典分条文本与高频搭配，避免主线程 body / 选择动画期间执行正则。
       let refSentences = refs.compactMap { $0.entry.example?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
-      let computedCollocations = Self.buildCollocations(
-        dictText: dictResult,
-        headword: targetWord,
-        posHint: targetPosHint,
-        sentences: captureSentences + refSentences
-      )
+      let lookupSentences = captureSentences + refSentences
+      let prepared: ([String], [String]) = await Task.detached(priority: .userInitiated) {
+        let lines = dictResult.map { Self.formatSystemDictionaryLines($0, headword: targetWord) } ?? []
+        let collocations = Self.buildCollocations(
+          dictText: dictResult,
+          headword: targetWord,
+          posHint: targetPosHint,
+          sentences: lookupSentences
+        )
+        return (lines, collocations)
+      }.value
+      let formattedDictLines = prepared.0
+      let computedCollocations = prepared.1
 
       guard !Task.isCancelled else { return }
       await MainActor.run {
+        // 快速连续切换时丢弃过期结果，避免旧词条数据覆盖新选择。
         guard !Task.isCancelled, syncedVocabularyId == targetVocabId else { return }
-        systemDictionaryText = dictResult
-        cachedDictLines = formattedDictLines
-        cachedCollocations = computedCollocations
-        lexiconReferences = refs
-        relatedWords = related
-        phraseBreakdowns = breakdowns
-        matchCandidates = Array(candidates.prefix(3))
-        isLoadingCandidates = false
+        var transaction = Transaction()
+        transaction.animation = nil
+        withTransaction(transaction) {
+          systemDictionaryText = dictResult
+          cachedDictLines = formattedDictLines
+          cachedCollocations = computedCollocations
+          lexiconReferences = refs
+          relatedWords = related
+          phraseBreakdowns = breakdowns
+          matchCandidates = Array(candidates.prefix(3))
+          isLoadingCandidates = false
+        }
 
         if shouldAutoEnrichAI, !isEnrichingWithAI {
           triggerAIEnrichment()

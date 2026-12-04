@@ -8,6 +8,12 @@ import Translation
 
 // MARK: - Streamlined Left List Row (2-Line Compact Layout)
 
+/// 行内悬停与选中共用一条动画曲线，避免两套 timing 互相打断。
+private struct VocabularyRowVisualState: Hashable {
+  let selected: Bool
+  let hovered: Bool
+}
+
 struct VocabularyRowView: View {
   let vocabulary: Vocabulary
   let trailingMeta: String
@@ -107,7 +113,10 @@ struct VocabularyRowView: View {
       }
     }
     .contentShape(rowShape)
-    .animation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion), value: isSelected)
+    .animation(
+      LearningMotion.resolve(LearningMotion.hover, reduceMotion: reduceMotion),
+      value: VocabularyRowVisualState(selected: isSelected, hovered: isHovered)
+    )
     .onHover { hovering in
       isHovered = hovering
     }

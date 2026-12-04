@@ -100,11 +100,12 @@ private struct LearningPrimaryCTAButtonBody: View {
           lineWidth: LearningTheme.thinBorderWidth
         )
       )
+      // 固定投影，hover 只改变填充色与缩放，避免动画期间反复离屏合成阴影。
       .shadow(
-        color: LearningTheme.cardShadowColor(for: colorScheme, isHovered: isHovered),
-        radius: isHovered ? 8 : 4,
+        color: LearningTheme.cardShadowColor(for: colorScheme),
+        radius: 4,
         x: 0,
-        y: isHovered ? 3 : 1.5
+        y: 1.5
       )
       .scaleEffect(configuration.isPressed ? 0.975 : 1.0)
       .animation(LearningMotion.resolve(LearningMotion.hover, reduceMotion: reduceMotion), value: isHovered)

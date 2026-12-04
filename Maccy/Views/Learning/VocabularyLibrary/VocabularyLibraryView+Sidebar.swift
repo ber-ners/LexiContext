@@ -218,11 +218,10 @@ extension VocabularyLibraryView {
           }
           .scrollIndicators(.hidden)
           .onChange(of: selectedVocabularyId) { _, newId in
-            if let newId {
-              withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
-                scrollProxy.scrollTo(newId)
-              }
-            }
+            guard let newId, lastScrolledVocabularyId != newId else { return }
+            lastScrolledVocabularyId = newId
+            // 选择动画已由行点击处驱动，此处只做一次性定位，避免叠加 scrollTo 布局动画。
+            scrollProxy.scrollTo(newId)
           }
         }
       } else {
@@ -239,11 +238,9 @@ extension VocabularyLibraryView {
           }
           .scrollIndicators(.hidden)
           .onChange(of: selectedVocabularyId) { _, newId in
-            if let newId {
-              withAnimation(LearningMotion.resolve(LearningMotion.snappy, reduceMotion: reduceMotion)) {
-                scrollProxy.scrollTo(newId)
-              }
-            }
+            guard let newId, lastScrolledVocabularyId != newId else { return }
+            lastScrolledVocabularyId = newId
+            scrollProxy.scrollTo(newId)
           }
         }
       }
@@ -365,7 +362,9 @@ extension VocabularyLibraryView {
     let timeText = cachedTrailingMetaByVocabId[vocab.id] ?? String(format: "%@ encounters", String(describing: vocab.encounterCount))
 
     return Button {
-      selectedVocabularyId = vocab.id
+      withAnimation(LearningMotion.resolve(LearningMotion.smooth, reduceMotion: reduceMotion)) {
+        selectedVocabularyId = vocab.id
+      }
     } label: {
       VocabularyRowView(
         vocabulary: vocab,

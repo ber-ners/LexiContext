@@ -100,6 +100,8 @@ struct VocabularyLibraryView: View {
   @State var cachedScopedMissingMeaningVocabs: [Vocabulary] = []
   @State var cachedTrailingMetaByVocabId: [UUID: String] = [:]
   @State var searchDebounceTask: Task<Void, Never>? = nil
+  /// 记录上一次已滚动到的条目，避免同一选择重复触发 scrollTo 布局。
+  @State var lastScrolledVocabularyId: UUID? = nil
 
   static let shortTimeFormatter: DateFormatter = {
     let formatter = DateFormatter()
@@ -381,7 +383,7 @@ struct VocabularyLibraryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background(visualStyle.isGlassAmbient ? Color.clear : LearningTheme.detailCanvasBackground(for: visualStyle))
-        .animation(LearningMotion.resolve(LearningMotion.page, reduceMotion: reduceMotion), value: selectedVocab?.id)
+        // 选择动画由行点击处的 withAnimation 显式驱动；此处不再叠加 value 动画，避免与详情面板 transition 冲突。
       }
     }
     // 快捷键朗读：⌘R 朗读当前选中单词，⌘⇧R 朗读主例句（与原句复习页保持一致）
