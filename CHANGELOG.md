@@ -27,6 +27,16 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
   更新信任模型对齐 KuroCat：只有 GitHub Release 是权威来源；`tag_name` 在拼进 URL 前校验，下载地址由固定常量加校验过的 tag 重建，JSON 中的地址一律忽略；自动安装要求 REST `asset.digest`，`SHA256SUMS.txt` 不再作为安装授权。未引入镜像、Appcast 或额外后端。
 - `PRIVACY.md` and `SECURITY.md` now document the opt-in automatic check, 403 cooldown, digest-pinned verification, code-signature check and no-privilege-escalation fallback.
   `PRIVACY.md` 与 `SECURITY.md` 已补充可选自动检查、403 冷却、摘要绑定校验、代码签名校验与不提权的降级方案。
+- The vocabulary detail pane's "Learning Profile & Memory Data" header is now tappable across the whole row (title and status text), not just the disclosure chevron.
+  词条详情的「学习档案与记忆数据」标题栏现在可整行点击展开 / 折叠（标题与状态文字均可），不再只能点箭头。
+- Daily wordbook progress now lives on the Daily Wordbook tab; its limit, auto-speak, wordbook switching and cancellation controls are consolidated into a single Wordbook Settings popover, with the destructive cancellation gated behind it. The Lexicon Management page no longer shows a separate daily wordbook strip.
+  每日词书进度移至「每日词书」页；额度、自动朗读、换词书与取消入口统一收进「词书设置」菜单，取消操作不再直接暴露在学习界面。词库管理页不再显示独立的每日词书横条。
+- Capture now starts only from `⌘⇧L` selection capture; passive clipboard monitoring (the "Clipboard Monitoring" toggle and its polling timer) was removed as redundant. The `passiveClipboardCaptureEnabled` / `clipboardCheckInterval` preferences, the poll-interval slider, and the clipboard-only polling test were dropped. The clipboard is still read transiently in the selection-capture `⌘C` fallback and restored afterwards; no clipboard history is stored.
+  捕获现在仅由 `⌘⇧L` 划词触发；被动剪贴板监听（「剪贴板监听」开关及轮询定时器）因功能重复被移除。相应的 `passiveClipboardCaptureEnabled` / `clipboardCheckInterval` 偏好、轮询间隔滑块与轮询测试一并删除。划词捕获的 `⌘C` 降级路径仍会临时读取并还原剪贴板，不保存剪贴板历史。
+- Removed the Interface Layout switcher (standard/compact) from Settings; RiC now always uses the standard layout. The local `learningLayoutDensity` preference was dropped along with its unused localization strings.
+  移除设置中的「界面布局」切换器（标准 / 紧凑），RiC 现固定使用标准布局；同时删除本地 `learningLayoutDensity` 偏好及其不再使用的本地化字符串。
+- Preferences now uses a fixed, vertically centered icon-only tab rail between the sidebar and the main content; pages scroll independently while the four tabs (设置 / 捕获 / 词库 / 复习计划) stay in place, reusing the existing segmented control with no state-logic changes.
+  偏好设置改为左侧边栏与主内容区之间固定垂直居中的纯图标导航；四个页签（设置 / 捕获 / 词库 / 复习计划）始终悬浮原位、主内容独立滚动，复用现有分段控件且不改动状态与切换逻辑。
 - Unified every GitHub repository link on the canonical `ber-ners/LexiContext` slug (in-app update API, both READMEs, launch posts, and the release-payload test fixture).
   统一所有 GitHub 仓库链接为规范名称 `ber-ners/LexiContext`（应用内更新 API、两份 README、发布文案与测试夹具）。
 - `PRIVACY.md` and `SECURITY.md` now document the user-triggered update check and installer/checksum download against `api.github.com` and GitHub Releases over HTTPS, move version references to v0.2.2, and reiterate that RiC performs no automatic update check on launch and sends no telemetry.
@@ -37,9 +47,13 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
   CI、发布与 Pages 工作流现将所有 action 固定到已验证的 commit SHA 并采用最小权限；发布全局串行，Pages 部署仅限 `master`，CI 会取消被取代的 PR 运行。
 - `SECURITY.md` now documents tag/commit immutability, fail-closed signing, optional notarization, and the fact that same-channel checksums are a corruption check rather than an independent authenticity proof.
   `SECURITY.md` 补充说明 tag/commit 不可覆盖、签名失败即中止、可选公证，以及同通道校验和只用于发现损坏而非独立证明真实性。
+- Release notes in Settings are now rendered as clean plain text: Markdown markers and GitHub's auto-generated "Full Changelog" section are stripped.
+  设置中的「更新说明」改为纯文本呈现：去除 Markdown 标记与 GitHub 自动生成的 "Full Changelog" 段落。
 
 ### Fixed
 
+- The vocabulary date picker's monthly bar chart now shows the recent word-count distribution across all days instead of only the focused day. Its `activeDays` are aggregated from the full vocabulary history, independent of the `dateScope` used by the word list.
+  修复词库日期选择弹层月度柱状图：现在显示最近所有日期的词数分布，而非只有聚焦当天一根柱。柱状图的 `activeDays` 从完整词汇历史聚合，不再受词表当前日期范围裁剪。
 - `release.yml` now validates the pushed tag on `push` events instead of relying on the empty `inputs.tag`, rejects mismatched manual tags, checks tag ↔ `HEAD` commit alignment, refuses to overwrite published releases, reads `MARKETING_VERSION` from the app target's Release build settings, and verifies the built app's `CFBundleShortVersionString`.
   修复 `release.yml` 在 push 时未校验实际 tag、静默覆盖手动指定 tag、未核对 tag 与 `HEAD` commit、可能覆盖已发布 Release、从 pbxproj 首处文本猜测版本号以及未核对产物版本号等问题。
 - LearningCore membership checks now verify normalized paths, `PBXFileReference`, `PBXBuildFile` and `PBXSourcesBuildPhase` membership (and detect stale entries) in both CI and the release workflow.

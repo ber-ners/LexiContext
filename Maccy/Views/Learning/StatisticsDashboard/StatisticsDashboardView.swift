@@ -230,12 +230,7 @@ struct StatisticsDashboardView: View {
           shiftMetricsDate(from: day, by: -1, firstDay: firstDay, today: today)
         }
 
-        VStack(spacing: 7) {
-          Text(dashboardDayLabel(for: day))
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
-
-          HStack(spacing: 0) {
+        HStack(spacing: 0) {
             dailyMetricCell(
               label: NSLocalizedString("New Words", comment: ""),
               value: "\(isToday ? s.todayNewWords : daily?.newWordsCount ?? 0)",
@@ -272,7 +267,7 @@ struct StatisticsDashboardView: View {
               Text("Due for Review Today")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-              Text(s.dueCount > 0 ? String(format: "%@ words", String(describing: s.dueCount)) : "Reset to Zero")
+              Text(s.dueCount > 0 ? String(format: "%@ W", String(describing: s.dueCount)) : "Reset to Zero")
                 .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundStyle(s.dueCount > 0 ? .primary : Self.activityAccent)
                 .contentTransition(.numericText())
@@ -281,7 +276,6 @@ struct StatisticsDashboardView: View {
             }
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-          }
         }
         .frame(maxWidth: .infinity)
 

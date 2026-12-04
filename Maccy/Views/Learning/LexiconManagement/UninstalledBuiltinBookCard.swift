@@ -26,6 +26,17 @@ struct UninstalledBuiltinBookCard: View {
   }
 
   var body: some View {
+    GeometryReader { proxy in
+      let scale = proxy.size.width / SplitBookTheme.cardDesignWidth
+      cardContent
+        .frame(width: SplitBookTheme.cardDesignWidth, height: SplitBookTheme.cardDesignHeight)
+        .scaleEffect(scale, anchor: .topLeading)
+    }
+    .aspectRatio(SplitBookTheme.cardDesignWidth / SplitBookTheme.cardDesignHeight, contentMode: .fit)
+    .frame(maxWidth: .infinity)
+  }
+
+  private var cardContent: some View {
     VStack(spacing: 0) {
       ZStack {
         Color.primary.opacity(colorScheme == .dark ? 0.06 : 0.04)

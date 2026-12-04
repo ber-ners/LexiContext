@@ -29,17 +29,6 @@ final class CaptureCoordinator {
 
   private init() {}
 
-  func start() {
-    Clipboard.shared.clearHooks()
-    Clipboard.shared.onNewCopy { [weak self] event in
-      guard let self else { return }
-      Task { @MainActor in
-        await self.handlePassiveClipboardEvent(event)
-      }
-    }
-    Clipboard.shared.start()
-  }
-
   func triggerActiveSelectionCapture() {
     guard !isPaused else {
       showTransientFeedback(NSLocalizedString("Capture Paused", comment: ""))
@@ -68,21 +57,6 @@ final class CaptureCoordinator {
         return
       }
     }
-  }
-
-  private func handlePassiveClipboardEvent(_ event: ClipboardTextEvent) async {
-    guard !isPaused, Defaults[.passiveClipboardCaptureEnabled] else { return }
-
-    let rawEvent = RawCaptureEvent(
-      rawText: event.text,
-      contextSentence: nil,
-      contextStatus: .wordOnly,
-      captureMode: .passiveClipboard,
-      sourceAppBundleId: event.sourceAppBundleId,
-      sourceAppName: event.sourceAppName,
-      capturedAt: event.capturedAt
-    )
-    _ = await processRawEvent(rawEvent, sourcePID: event.sourceAppPID)
   }
 
   @discardableResult

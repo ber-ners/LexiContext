@@ -1952,20 +1952,6 @@ struct LexiContextTests {
     #expect(Set(scoped.map(\.word)) == ["proj0", "proj1", "proj2"])
   }
 
-
-  @Test("被动捕获关闭时暂停轮询并在重新开启时恢复")
-  @MainActor
-  func passiveCapturePollingPauseAndResume() {
-    let clipboard = Clipboard()
-    defer { clipboard.stop() }
-    clipboard.syncPolling(enabled: true)
-    #expect(clipboard.isPollingActive)
-    clipboard.syncPolling(enabled: false)
-    #expect(!clipboard.isPollingActive)
-    clipboard.syncPolling(enabled: true)
-    #expect(clipboard.isPollingActive)
-  }
-
 }
 
 @MainActor

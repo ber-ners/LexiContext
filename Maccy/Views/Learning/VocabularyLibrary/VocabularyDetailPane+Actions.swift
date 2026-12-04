@@ -30,7 +30,6 @@ extension VocabularyDetailPane {
     }
     NSPasteboard.general.clearContents()
     NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
-    Clipboard.shared.syncChangeCount()
     copiedFeedback = true
     Task { @MainActor in
       try? await Task.sleep(for: .seconds(1.2))

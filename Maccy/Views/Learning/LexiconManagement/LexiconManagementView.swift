@@ -11,10 +11,8 @@ struct LexiconManagementView: View {
 
   @State var repository = LearningRepository.shared
   @Default(.activeWordbookId) var activeWordbookId
-  @Default(.dailyWordbookWordLimit) var dailyWordbookWordLimit
   @Default(.wordbookSelectionMode) var wordbookSelectionMode
   @Default(.uninstalledLexiconOrder) var uninstalledLexiconOrder
-  @State var activeProgress: LearningRepository.WordbookProgress?
   @State var isImporting = false
   @State var importingFileName: String?
   @State var importProgress: LexiconImportProgress?
@@ -87,28 +85,13 @@ struct LexiconManagementView: View {
   }
 
   let shelfColumns = [
-    GridItem(.adaptive(minimum: 176, maximum: 204), spacing: 18, alignment: .top)
+    GridItem(.adaptive(minimum: 176), spacing: 18, alignment: .top)
   ]
-
-  var activeWordbook: LexiconSource? {
-    guard let activeWordbookId, let uuid = UUID(uuidString: activeWordbookId) else { return nil }
-    return sources.first { $0.id == uuid }
-  }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
         lexiconActions
-        if let activeWordbook {
-          dailyWordbookStrip(for: activeWordbook)
-        } else {
-          Label(
-            sources.isEmpty ? NSLocalizedString("Install or import a wordbook to begin.", comment: "") : NSLocalizedString("Set a wordbook to supply daily new words.", comment: ""),
-            systemImage: "book.closed"
-          )
-            .font(.callout)
-            .foregroundStyle(.secondary)
-        }
         summaryStrip
         feedbackBanners
         bookshelfSection
@@ -117,13 +100,8 @@ struct LexiconManagementView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .scrollIndicators(.hidden)
-    .task(id: "\(activeWordbookId ?? "")-\(repository.lexiconVersion)") {
+    .task(id: repository.lexiconVersion) {
       reloadLexiconData()
-      activeProgress = nil
-      guard let activeWordbook else { return }
-      let progress = await repository.wordbookProgress(for: activeWordbook.id)
-      guard !Task.isCancelled else { return }
-      activeProgress = progress
     }
     .overlay {
       if isDropTargeted {
@@ -318,59 +296,6 @@ struct LexiconManagementView: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .arcGlassCard()
-  }
-
-  // MARK: - 2.5 每日词书计划条
-
-  func dailyWordbookStrip(for book: LexiconSource) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      HStack(spacing: 14) {
-        VStack(alignment: .leading, spacing: 4) {
-          Label("Daily Wordbook", systemImage: "book.closed.fill")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(LearningTheme.accent)
-          Text(book.name)
-            .font(.headline)
-            .lineLimit(1)
-        }
-        Spacer(minLength: 4)
-        if let onStartWordbook {
-          Button(action: onStartWordbook) {
-            Label("Learn Today's New Words", systemImage: "arrow.right")
-          }
-          .buttonStyle(LearningPrimaryCTAButtonStyle())
-        }
-      }
-
-      HStack(spacing: 12) {
-        if let progress = activeProgress {
-          Text(String(format: "%@ / %@ collected", String(describing: progress.learned.formatted()), String(describing: progress.total.formatted())))
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
-        }
-        Spacer(minLength: 4)
-        Stepper(
-          String(format: "Daily Limit: %@ words", String(describing: dailyWordbookWordLimit)),
-          value: Binding(
-            get: { dailyWordbookWordLimit },
-            set: { repository.updateDailyWordbookLimit($0) }
-          ),
-          in: 5...200,
-          step: 5
-        )
-        .controlSize(.small)
-        .fixedSize()
-        Button("Cancel Daily Wordbook") {
-          repository.setActiveWordbook(nil)
-        }
-        .buttonStyle(LearningGlassPillButtonStyle())
-      }
-    }
-    .arcGlassCard(cornerRadius: LearningTheme.cardCornerRadius, padding: 14)
-    .overlay(
-      RoundedRectangle(cornerRadius: LearningTheme.cardCornerRadius, style: .continuous)
-        .strokeBorder(LearningTheme.accent.opacity(0.35), lineWidth: LearningTheme.hairlineWidth)
-    )
   }
 
   // MARK: - 3. 进度与状态提示条
