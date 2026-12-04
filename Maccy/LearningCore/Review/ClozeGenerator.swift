@@ -49,14 +49,15 @@ nonisolated public enum ClozeGenerator {
     for candidate in candidates {
       let escaped = NSRegularExpression.escapedPattern(for: candidate)
       let pattern = #"(?i)\b"# + escaped + #"\b"#
-      if let range = sentence.range(of: pattern, options: .regularExpression) {
-        return ClozePrompt(
-          prefix: String(sentence[..<range.lowerBound]),
-          target: String(sentence[range]),
-          suffix: String(sentence[range.upperBound...]),
-          hasContextSentence: true
-        )
-      }
+      guard let regex = RegexCache.shared.regex(for: pattern),
+            let match = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)),
+            let range = Range(match.range, in: sentence) else { continue }
+      return ClozePrompt(
+        prefix: String(sentence[..<range.lowerBound]),
+        target: String(sentence[range]),
+        suffix: String(sentence[range.upperBound...]),
+        hasContextSentence: true
+      )
     }
 
     // 2. 匹配原词词干的屈折变体（例如 headword = "study", 句中出现 "studying"/"studied"）
@@ -66,7 +67,9 @@ nonisolated public enum ClozeGenerator {
     if stem.count >= 3 {
       let escapedStem = NSRegularExpression.escapedPattern(for: stem)
       let pattern = #"(?i)\b"# + escapedStem + #"[a-zA-Z'-]{0,6}\b"#
-      if let range = sentence.range(of: pattern, options: .regularExpression) {
+      if let regex = RegexCache.shared.regex(for: pattern),
+         let match = regex.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)),
+         let range = Range(match.range, in: sentence) {
         return ClozePrompt(
           prefix: String(sentence[..<range.lowerBound]),
           target: String(sentence[range]),

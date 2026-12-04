@@ -186,6 +186,11 @@ nonisolated public enum ReleaseNotesFormatter {
     "## 更新日志"
   ]
 
+  // 发布说明按行处理，固定正则只编译一次（此前每行都会重新编译三次）。
+  private static let markdownLinkRegex = RegexCache.shared.regex(for: #"\[([^\]]+)\]\([^)]+\)"#)
+  private static let markdownHeadingRegex = RegexCache.shared.regex(for: #"^\s{0,3}#{1,6}\s+"#)
+  private static let markdownEmphasisRegex = RegexCache.shared.regex(for: #"[*_`~]"#)
+
   public static func plainText(from raw: String?) -> String {
     guard let raw else { return "" }
     var lines: [String] = []
@@ -207,15 +212,23 @@ nonisolated public enum ReleaseNotesFormatter {
   private static func stripMarkdown(from line: String) -> String {
     var text = line
     // [标题](链接) → 标题
-    text = text.replacingOccurrences(
-      of: #"\[([^\]]+)\]\([^)]+\)"#,
-      with: "$1",
-      options: .regularExpression
-    )
+    if let regex = markdownLinkRegex {
+      text = regex.stringByReplacingMatches(
+        in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "$1"
+      )
+    }
     // ## 新增 → 新增
-    text = text.replacingOccurrences(of: #"^\s{0,3}#{1,6}\s+"#, with: "", options: .regularExpression)
+    if let regex = markdownHeadingRegex {
+      text = regex.stringByReplacingMatches(
+        in: text, range: NSRange(text.startIndex..., in: text), withTemplate: ""
+      )
+    }
     // 保留文字、去掉强调 / 行内代码 / 删除线符号
-    text = text.replacingOccurrences(of: #"[*_`~]"#, with: "", options: .regularExpression)
+    if let regex = markdownEmphasisRegex {
+      text = regex.stringByReplacingMatches(
+        in: text, range: NSRange(text.startIndex..., in: text), withTemplate: ""
+      )
+    }
     return text.trimmingCharacters(in: .whitespaces)
   }
 }
@@ -368,10 +381,13 @@ nonisolated public enum UpdateTrustResolver {
   public static let apiURL = URL(string: "https://api.github.com/repos/ber-ners/LexiContext/releases/latest")!
   public static let releasesPageURL = URL(string: "https://github.com/ber-ners/LexiContext/releases/latest")!
 
+  private static let safeVersionTagRegex = RegexCache.shared.regex(for: #"^[vV]?[0-9]+(\.[0-9]+){1,3}$"#)
+
   /// 只允许数字和点，确保可以安全拼进 URL 路径，杜绝 `../` 与 query 注入。
   public static func isSafeVersionTag(_ tag: String) -> Bool {
     guard tag.count <= 24,
-          tag.range(of: #"^[vV]?[0-9]+(\.[0-9]+){1,3}$"#, options: .regularExpression) != nil
+          let regex = safeVersionTagRegex,
+          regex.firstMatch(in: tag, range: NSRange(tag.startIndex..., in: tag)) != nil
     else { return false }
     return true
   }

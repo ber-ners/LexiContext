@@ -459,6 +459,10 @@ nonisolated public struct AppleNLEmbeddingNeighborProvider: WordSemanticNeighbor
 
 /// 每日词书选词引擎：以昨日剪贴板捕获词与原句为锚点，按「昨句共现 → 同词族/词根 → 离线语义近邻 → 词书顺序补位」生成每日词书清单。
 nonisolated public enum DailyWordbookPlanner {
+  private static let highValueTags: Set<String> = [
+    "OX3000", "CET4", "CET6", "IELTS", "TOEFL", "GRE", "KY", "COLLINS", "FREQ10K"
+  ]
+
   private static let derivationalSuffixes: [String] = [
     "ization", "isation", "ational", "fulness", "ousness", "iveness",
     "ication", "ability", "ibility", "ically",
@@ -642,16 +646,18 @@ nonisolated public enum DailyWordbookPlanner {
 
     func pickByWordFrequencyImportance(limit: Int) {
       guard result.count < limit else { return }
-      let highValueTags: Set<String> = ["OX3000", "CET4", "CET6", "IELTS", "TOEFL", "GRE", "KY", "COLLINS", "FREQ10K"]
-      let ranked = unlearned.enumerated().sorted { lhs, rhs in
-        let lhsScore = lhs.element.tags.reduce(0) { $0 + (highValueTags.contains($1.uppercased()) ? 2 : 1) }
-        let rhsScore = rhs.element.tags.reduce(0) { $0 + (highValueTags.contains($1.uppercased()) ? 2 : 1) }
-        if lhsScore != rhsScore { return lhsScore > rhsScore }
-        return lhs.offset < rhs.offset
-      }
+      // 预先算分：原写法在排序比较器里对每个 tag 反复 uppercased + reduce，
+      // 大词库下会产生 O(N log N × tags) 次临时字符串分配。
+      let ranked = unlearned.enumerated()
+        .map { (entry: $0.element, offset: $0.offset,
+                 score: $0.element.tags.reduce(0) { $0 + (Self.highValueTags.contains($1.uppercased()) ? 2 : 1) }) }
+        .sorted { lhs, rhs in
+          if lhs.score != rhs.score { return lhs.score > rhs.score }
+          return lhs.offset < rhs.offset
+        }
       for item in ranked {
         guard result.count < limit else { break }
-        _ = tryPick(item.element, reason: .sequentialFill)
+        _ = tryPick(item.entry, reason: .sequentialFill)
       }
     }
 

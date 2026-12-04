@@ -39,11 +39,14 @@ nonisolated public struct LexiconMatcher: Sendable {
       for word: String
     ) -> (source: LexiconSourceDescriptor, entry: LexiconEntry)? {
       let key = word.lowercased()
+      // 先按查询词建立「词库 -> 条目」索引，避免对每个词库再线性扫描整批结果。
+      let bySource = Dictionary(
+        lookups.filter { $0.queryValue == key }.map { ($0.sourceId, $0.entry) },
+        uniquingKeysWith: { first, _ in first }
+      )
       for source in enabledSources {
-        if let lookup = lookups.first(where: {
-          $0.queryValue == key && $0.sourceId == source.id
-        }) {
-          return (source, lookup.entry)
+        if let entry = bySource[source.id] {
+          return (source, entry)
         }
       }
       return nil
@@ -127,13 +130,15 @@ nonisolated public struct LexiconMatcher: Sendable {
       entries = [matched.entry]
     }
 
+    // 比较器会被调用 O(N log N) 次：查询词只小写化一次，避免每次比较都分配新字符串。
+    let loweredQuery = query.lowercased()
     let sorted = entries.sorted { lhs, rhs in
       let lp = sourceMap[lhs.sourceId]?.priority ?? Int.max
       let rp = sourceMap[rhs.sourceId]?.priority ?? Int.max
-      if lhs.normalizedWord == query.lowercased(), rhs.normalizedWord != query.lowercased() {
+      if lhs.normalizedWord == loweredQuery, rhs.normalizedWord != loweredQuery {
         return true
       }
-      if rhs.normalizedWord == query.lowercased(), lhs.normalizedWord != query.lowercased() {
+      if rhs.normalizedWord == loweredQuery, lhs.normalizedWord != loweredQuery {
         return false
       }
       if lp != rp {
