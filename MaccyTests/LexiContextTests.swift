@@ -379,6 +379,81 @@ struct LexiContextTests {
     #expect(emptyImg.isFallback)
   }
 
+  @Test("应用图标缓存并发复用同一实例并按像素估算成本")
+  @MainActor
+  func applicationImageCacheIsThreadSafeAndCostAware() async {
+    let cache = ApplicationImageCache()
+    let ids = await withTaskGroup(of: ObjectIdentifier.self) { group in
+      for _ in 0..<32 {
+        group.addTask {
+          ObjectIdentifier(cache.getImage(bundleIdentifier: "com.example.icon-cache"))
+        }
+      }
+      var collected: [ObjectIdentifier] = []
+      for await id in group { collected.append(id) }
+      return collected
+    }
+    #expect(ids.count == 32)
+    #expect(Set(ids).count == 1)
+
+    let unloaded = ApplicationImage(bundleIdentifier: nil)
+    #expect(unloaded.estimatedCacheCost == 1)
+    let loaded = ApplicationImage(
+      bundleIdentifier: nil,
+      image: NSImage(size: NSSize(width: 64, height: 64))
+    )
+    #expect(loaded.estimatedCacheCost >= 64 * 64 * 4)
+
+    let blank = cache.getImage(bundleIdentifier: "   ")
+    #expect(blank.isFallback)
+    #expect(blank === cache.getImage(bundleIdentifier: nil))
+  }
+
+  @Test("备份名校验与大小统计不需要枚举整库")
+  @MainActor
+  func backupNameValidationAndBundleSize() throws {
+    #expect(Storage.isValidBackupFileName("Learning.sqlite.manual-20260101"))
+    #expect(Storage.isValidBackupFileName("Learning.sqlite.corrupted-x"))
+    #expect(Storage.isValidBackupFileName("Learning.sqlite.pre-restore-x"))
+    #expect(!Storage.isValidBackupFileName("Learning.sqlite"))
+    #expect(!Storage.isValidBackupFileName("../Learning.sqlite.manual-x"))
+    #expect(!Storage.isValidBackupFileName("Learning.sqlite.manual-x/wal"))
+    #expect(!Storage.isValidBackupFileName(""))
+
+    let directory = FileManager.default.temporaryDirectory
+      .appending(path: "LexiContext-BackupSizeTest-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let backup = directory.appending(path: "Learning.sqlite.manual-size")
+    try Data(repeating: 0x41, count: 100).write(to: backup)
+    try Data(repeating: 0x42, count: 40).write(to: URL(fileURLWithPath: backup.path + "-wal"))
+    try Data(repeating: 0x43, count: 16).write(to: URL(fileURLWithPath: backup.path + "-shm"))
+
+    let listed = Storage.listBackups(in: directory)
+    #expect(listed.count == 1)
+    #expect(listed.first?.kind == .manual)
+    #expect(listed.first?.sizeBytes == 156)
+  }
+
+  @Test("不存在的备份名不会替换学习库")
+  @MainActor
+  func restoreSkipsMissingBackupFile() throws {
+    let fm = FileManager.default
+    let directory = fm.temporaryDirectory
+      .appending(path: "LexiContext-MissingBackupTest-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? fm.removeItem(at: directory) }
+
+    let marker = directory.appending(path: Storage.pendingRestoreMarkerFileName)
+    try "Learning.sqlite.manual-missing".write(to: marker, atomically: true, encoding: .utf8)
+    let learningURL = directory.appending(path: "Learning.sqlite")
+
+    #expect(Storage.applyPendingRestoreIfNeeded(in: directory, learningURL: learningURL) != nil)
+    #expect(fm.fileExists(atPath: marker.path))
+    #expect(!fm.fileExists(atPath: learningURL.path))
+  }
+
   @Test("重匹配词元合并去重与每日复习上限扣除")
   @MainActor
   func rematchMergeDeduplicationAndDailyQuota() {

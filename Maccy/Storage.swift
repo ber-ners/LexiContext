@@ -694,6 +694,22 @@ final class Storage {
     Self.listBackups(in: dataDirectoryURL)
   }
 
+  private static let backupPrefixes: [(prefix: String, kind: DatabaseBackupKind)] = [
+    ("Learning.sqlite.manual-", .manual),
+    ("Learning.sqlite.pre-restore-", .preRestore),
+    ("Learning.sqlite.corrupted-", .corrupted)
+  ]
+
+  private static func backupKind(for fileName: String) -> DatabaseBackupKind? {
+    backupPrefixes.first { fileName.hasPrefix($0.prefix) }?.kind
+  }
+
+  /// 校验标记文件里的备份名，避免为确认单个名字而枚举并 stat 整个备份目录。
+  static func isValidBackupFileName(_ name: String) -> Bool {
+    guard !name.isEmpty, name == (name as NSString).lastPathComponent else { return false }
+    return backupKind(for: name) != nil
+  }
+
   static func listBackups(in directory: URL) -> [DatabaseBackupInfo] {
     guard let entries = try? FileManager.default.contentsOfDirectory(
       at: directory,
@@ -707,20 +723,12 @@ final class Storage {
       .compactMap { url -> DatabaseBackupInfo? in
         let name = url.lastPathComponent
         let isSidecar = name.hasSuffix("-wal") || name.hasSuffix("-shm")
-        guard !isSidecar else { return nil }
-        let kind: DatabaseBackupKind
-        if name.hasPrefix("Learning.sqlite.manual-") {
-          kind = .manual
-        } else if name.hasPrefix("Learning.sqlite.pre-restore-") {
-          kind = .preRestore
-        } else if name.hasPrefix("Learning.sqlite.corrupted-") {
-          kind = .corrupted
-        } else {
-          return nil
-        }
-        let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey])
+        guard !isSidecar, let kind = backupKind(for: name) else { return nil }
+        // 主文件大小与日期在同一次 resourceValues 调用里取得；
+        // 仅为 sidecar 额外 stat 两次，不再对每个备份重复枚举 SQLite 文件组。
+        let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey])
         let date = values?.contentModificationDate ?? values?.creationDate ?? .distantPast
-        let size = sqliteBundleSize(at: url)
+        let size = Int64(values?.fileSize ?? 0) + sqliteSidecarSize(at: url)
         return DatabaseBackupInfo(url: url, fileName: name, createdAt: date, sizeBytes: size, kind: kind)
       }
       .sorted { $0.createdAt > $1.createdAt }
@@ -762,8 +770,8 @@ final class Storage {
     do {
       let name = try String(contentsOf: markerURL, encoding: .utf8)
         .trimmingCharacters(in: .whitespacesAndNewlines)
-      guard !name.isEmpty, name == (name as NSString).lastPathComponent,
-            listBackups(in: directory).contains(where: { $0.fileName == name }) else {
+      guard Self.isValidBackupFileName(name),
+            fm.fileExists(atPath: directory.appending(path: name).path) else {
         throw CocoaError(.fileReadCorruptFile)
       }
       try fm.createDirectory(at: work, withIntermediateDirectories: false)
@@ -954,23 +962,24 @@ final class Storage {
       options: [.skipsHiddenFiles]
     ) else { return }
 
+    // 排序比较器里读文件属性会变成 O(n log n) 次磁盘访问；先一次性取回日期。
     let corruptedBases = entries
-      .filter { url in
+      .compactMap { url -> (url: URL, date: Date)? in
         let name = url.lastPathComponent
-        return name.hasPrefix(prefix) && !name.hasSuffix("-wal") && !name.hasSuffix("-shm")
+        guard name.hasPrefix(prefix), !name.hasSuffix("-wal"), !name.hasSuffix("-shm") else { return nil }
+        let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+        return (url, date)
       }
       .sorted { lhs, rhs in
-        let lDate = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-        let rDate = (try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-        if lDate != rDate {
-          return lDate > rDate
+        if lhs.date != rhs.date {
+          return lhs.date > rhs.date
         }
-        return lhs.lastPathComponent > rhs.lastPathComponent
+        return lhs.url.lastPathComponent > rhs.url.lastPathComponent
       }
 
     if corruptedBases.count > keepLatest {
       for oldBackup in corruptedBases.dropFirst(keepLatest) {
-        removeSQLiteBundleFiles(at: oldBackup)
+        removeSQLiteBundleFiles(at: oldBackup.url)
       }
     }
   }
@@ -1070,15 +1079,15 @@ final class Storage {
     }
   }
 
-  private static func sqliteBundleSize(at baseURL: URL) -> Int64 {
-    let urls = [
-      baseURL,
-      URL(fileURLWithPath: baseURL.path + "-wal"),
-      URL(fileURLWithPath: baseURL.path + "-shm")
-    ]
-    return urls.reduce(Int64(0)) { partial, url in
-      let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-      return partial + Int64(size)
+  private static func sqliteSidecarSize(at baseURL: URL) -> Int64 {
+    ["-wal", "-shm"].reduce(Int64(0)) { partial, suffix in
+      let url = URL(fileURLWithPath: baseURL.path + suffix)
+      return partial + Int64((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
     }
+  }
+
+  private static func sqliteBundleSize(at baseURL: URL) -> Int64 {
+    let mainSize = Int64((try? baseURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+    return mainSize + sqliteSidecarSize(at: baseURL)
   }
 }
