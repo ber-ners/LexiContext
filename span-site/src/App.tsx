@@ -15,6 +15,7 @@ import {
   FaqSection,
   PrivacySection,
   TickerAndManifesto,
+  WhatsNewSection,
   WorkflowSection,
 } from './components/LandingSections';
 
@@ -47,6 +48,7 @@ export const App: React.FC = () => {
           <LexiconExplorer />
           <StatsDashboardDemo />
           <WorkflowSection />
+          <WhatsNewSection />
           <PrivacySection />
           <FaqSection />
           <DownloadAndFooter />

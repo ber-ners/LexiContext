@@ -5,7 +5,10 @@ import {
   Database,
   Download,
   ExternalLink,
+  Gauge,
   KeyRound,
+  ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { RiCLogo } from './RiCLogo';
@@ -13,6 +16,7 @@ import { useLang } from '../context/LangContext';
 import {
   REPO_BASE,
   REPO_BUILD_SOURCE,
+  REPO_CHANGELOG,
   REPO_ISSUES,
   REPO_LICENSE,
   REPO_RELEASES,
@@ -28,6 +32,9 @@ export const TickerAndManifesto: React.FC = () => {
     'LOCAL-FIRST SQLITE',
     'MENU BAR WORKBENCH',
     'CONTEXTUAL RECALL',
+    'VERIFIED SELF-UPDATE',
+    'FASTER ON LARGE LEXICONS',
+    'SMOOTHER ANIMATIONS',
   ];
 
   return (
@@ -93,8 +100,8 @@ export const WorkflowSection: React.FC = () => {
       target: '#capture',
       titleZh: '阅读与捕获',
       titleEn: 'Read & capture',
-      descZh: '选中英文文本，按 ⌘⇧L 收录；也可复制符合规则的文本。',
-      descEn: 'Select text and press ⌘⇧L, or copy text that matches your capture rules.',
+      descZh: '选中英文文本，按 ⌘⇧L 收录并保留原句；RiC 不轮询剪贴板。',
+      descEn: 'Select English text and press ⌘⇧L to capture it with its sentence; RiC never polls the clipboard.',
       ctaZh: '体验捕获 →',
       ctaEn: 'Try capture →',
     },
@@ -171,6 +178,106 @@ export const WorkflowSection: React.FC = () => {
             </button>
           ))}
         </div>
+      </div>
+    </section>
+  );
+};
+
+export const WhatsNewSection: React.FC = () => {
+  const { lang, t } = useLang();
+  const items = [
+    {
+      icon: ShieldCheck,
+      titleZh: '经过校验的自更新',
+      titleEn: 'Verified self-update',
+      descZh:
+        '手动或可选自动检查更新（默认关闭），按 GitHub Release 公布的 SHA-256 摘要校验安装包，再通过 macOS 代码签名校验后才原子替换，支持回滚且从不提权。',
+      descEn:
+        'Manual or optional automatic update checks (off by default). Installers are verified against the SHA-256 digest published on GitHub and must pass macOS code-signature validation before an atomic, rollback-safe replace — with no privilege escalation.',
+    },
+    {
+      icon: SlidersHorizontal,
+      titleZh: '纵向设置与界面打磨',
+      titleEn: 'Vertical settings & UI polish',
+      descZh:
+        '四页签图标导航、各页独立滚动；每日词书进度移至独立页并统一收进「词书设置」菜单；学习档案标题栏整行可点；月度柱状图基于完整词汇历史统计。',
+      descEn:
+        'A four-tab icon rail with independently scrolling pages, daily wordbook progress on its own tab with a consolidated settings menu, a whole-row-tappable learning profile header, and a monthly chart built from full vocabulary history.',
+    },
+    {
+      icon: Gauge,
+      titleZh: '存储与捕获提速',
+      titleEn: 'Faster storage & capture',
+      descZh:
+        '有上限并按内存成本回收的图标缓存、更轻量的备份校验与清理、有界正则缓存及预计算排序键，覆盖划词过滤、词库匹配、每日词书选词与学习统计。',
+      descEn:
+        'A bounded, cost-capped icon cache, cheaper backup validation and pruning, plus a bounded regex cache and precomputed sort keys across capture filtering, lexicon matching, daily wordbook selection and analytics.',
+    },
+    {
+      icon: Sparkles,
+      titleZh: '更流畅的界面',
+      titleEn: 'Smoother UI',
+      descZh:
+        '复习评分延迟并合并到切卡动画后落盘；菜单栏弹窗复用宿主视图；统一动画签名与更轻量的合成方式，并全程遵循「减弱动态效果」。',
+      descEn:
+        'Review saves deferred and coalesced until after the card transition, a persistent menu-bar popover host, unified animation signatures with cheaper compositing, and Reduce Motion respected throughout.',
+    },
+  ];
+
+  return (
+    <section className="section whatsnew-section" id="whats-new">
+      <div className="container">
+        <div className="section-head-split">
+          <div>
+            <div className="eyebrow">{t('持续打磨', 'RECENT IMPROVEMENTS')}</div>
+            <h2>
+              {lang === 'zh' ? (
+                <>
+                  v0.2.2 之后，
+                  <br />
+                  <em>又做了这些事。</em>
+                </>
+              ) : (
+                <>
+                  Since v0.2.2,
+                  <br />
+                  <em>here's what's new.</em>
+                </>
+              )}
+            </h2>
+          </div>
+          <p className="section-lead">
+            {t(
+              '更新更安心、设置更顺手、大词库更快、动画更流畅。以下改动均已合入 master，完整列表见更新日志。',
+              'Safer updates, tidier settings, faster work on large lexicons, and smoother animations. All landed on master — see the changelog for the full list.'
+            )}
+          </p>
+        </div>
+
+        <div className="whatsnew-grid">
+          {items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <article className="whatsnew-card" key={item.titleEn}>
+                <span className="whatsnew-icon" aria-hidden="true">
+                  <Icon size={17} />
+                </span>
+                <h3>{lang === 'zh' ? item.titleZh : item.titleEn}</h3>
+                <p>{lang === 'zh' ? item.descZh : item.descEn}</p>
+              </article>
+            );
+          })}
+        </div>
+
+        <a
+          className="button button-line whatsnew-more"
+          href={REPO_CHANGELOG}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{t('查看完整更新日志', 'Read the full changelog')}</span>
+          <ExternalLink size={14} />
+        </a>
       </div>
     </section>
   );
@@ -256,6 +363,21 @@ export const PrivacySection: React.FC = () => {
               </p>
             </div>
           </div>
+
+          <div className="privacy-row">
+            <span className="privacy-icon">
+              <ShieldCheck size={16} />
+            </span>
+            <div>
+              <h3>{t('更新检查只访问 GitHub', 'Update checks only contact GitHub')}</h3>
+              <p>
+                {t(
+                  '手动或可选的自动检查（默认关闭）仅通过 HTTPS 访问 api.github.com 与 GitHub Releases；安装包须通过 SHA-256 与代码签名校验才会替换当前版本，安装目录不可写时转为手动下载，不请求管理员密码。',
+                  'Manual or optional automatic checks (off by default) contact api.github.com and GitHub Releases over HTTPS only. Installers must pass SHA-256 and code-signature verification before replacing the app; an unwritable install folder falls back to manual download with no administrator password.'
+                )}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -270,8 +392,8 @@ export const FaqSection: React.FC = () => {
     {
       qZh: '如何获取 RiC.app？',
       qEn: 'How do I get RiC.app?',
-      aZh: '两条路径：从 GitHub Releases 下载最新 .dmg / .zip 安装包（内含 RiC.app），或按 README 说明用 Xcode 从源码构建。当前 v0.2.0 的产物名为 RiC.app，旧版本（v0.1.0 及更早）安装包仍以旧名 LexiContext 发布。',
-      aEn: 'Two options: download the latest .dmg / .zip installer from GitHub Releases (it contains RiC.app), or build from source with Xcode following the README. The current v0.2.0 build is RiC.app; older installers (v0.1.0 and earlier) still use the former name LexiContext.',
+      aZh: '两条路径：从 GitHub Releases 下载最新 .dmg / .zip 安装包（内含 RiC.app），或按 README 说明用 Xcode 从源码构建。当前 v0.2.2 的产物名为 RiC.app，旧版本（v0.1.0 及更早）安装包仍以旧名 LexiContext 发布。',
+      aEn: 'Two options: download the latest .dmg / .zip installer from GitHub Releases (it contains RiC.app), or build from source with Xcode following the README. The current v0.2.2 build is RiC.app; older installers (v0.1.0 and earlier) still use the former name LexiContext.',
     },
     {
       qZh: '支持哪些 macOS 版本？',
@@ -282,8 +404,8 @@ export const FaqSection: React.FC = () => {
     {
       qZh: '默认快捷键和辅助功能权限是什么？',
       qEn: 'What are the default shortcuts and Accessibility requirement?',
-      aZh: '⌘⇧L 捕获选中文本，⌘⇧E 打开学习窗口。全局划词需要读取其他应用中的选中文本，首次使用请在「系统设置 → 隐私与安全性 → 辅助功能」中授权；未授权时仍可通过复制文本捕获。',
-      aEn: '⌘⇧L captures the selected text and ⌘⇧E opens the learning window. Global capture needs to read selections from other apps, so grant Accessibility access in System Settings → Privacy & Security → Accessibility on first launch; clipboard capture works without it.',
+      aZh: '⌘⇧L 捕获选中文本，⌘⇧E 打开学习窗口。全局划词需要读取其他应用中的选中文本，首次使用请在「系统设置 → 隐私与安全性 → 辅助功能」中授权；未授权时 ⌘⇧L 仍可走模拟复制并还原剪贴板的降级路径，但单纯复制文本不会触发收录。',
+      aEn: '⌘⇧L captures the selected text and ⌘⇧E opens the learning window. Global capture needs to read selections from other apps, so grant Accessibility access in System Settings → Privacy & Security → Accessibility on first launch. Without it, ⌘⇧L can still fall back to a transient copy-and-restore; plain copies never trigger capture.',
     },
     {
       qZh: '没有网络可以使用吗？',
@@ -294,14 +416,20 @@ export const FaqSection: React.FC = () => {
     {
       qZh: 'RiC 和 Maccy 是什么关系？',
       qEn: 'What is the relationship with Maccy?',
-      aZh: 'RiC（Recall in Context，原名 LexiContext）是当前 v0.2.0 的品牌名称，构建产物为 RiC.app。仓库包含两个独立的 macOS 菜单栏应用：RiC 用于情境词汇学习；原版 Maccy 用于剪贴板历史管理。两者可分别启动，数据和设置独立。Maccy 是独立上游项目，本网站不是 Maccy 官方网站。',
-      aEn: 'RiC (Recall in Context, formerly LexiContext) is the brand for the current v0.2.0 release, which builds as RiC.app. The repository contains two independent macOS menu bar apps: RiC for contextual vocabulary learning, and original Maccy for clipboard history. Maccy is an independent upstream project; this is not its official website.',
+      aZh: 'RiC（Recall in Context，原名 LexiContext）是当前 v0.2.2 的品牌名称，构建产物为 RiC.app。仓库包含两个独立的 macOS 菜单栏应用：RiC 用于情境词汇学习；原版 Maccy 用于剪贴板历史管理。两者可分别启动，数据和设置独立。Maccy 是独立上游项目，本网站不是 Maccy 官方网站。',
+      aEn: 'RiC (Recall in Context, formerly LexiContext) is the brand for the current v0.2.2 release, which builds as RiC.app. The repository contains two independent macOS menu bar apps: RiC for contextual vocabulary learning, and original Maccy for clipboard history. Maccy is an independent upstream project; this is not its official website.',
     },
     {
       qZh: '当前下载包是否已经通过 Apple 公证？',
       qEn: 'Is the current download notarized by Apple?',
       aZh: '安装包的签名与公证状态请以对应版本的 Release 说明为准。下载和运行时可能遇到 macOS Gatekeeper 提示；旧版本（v0.1.0 及更早）安装包仍以 LexiContext 名称发布。',
       aEn: 'Check the release notes for the signing and notarization status of each installer. Gatekeeper warnings may appear when downloading or running; older installers (v0.1.0 and earlier) were published under the former LexiContext name.',
+    },
+    {
+      qZh: '应用内更新会校验下载的安装包吗？',
+      qEn: 'How does in-app update verify downloads?',
+      aZh: '会。手动检查或开启可选的自动检查（默认关闭）后，RiC 按 GitHub Release 公布的 SHA-256 摘要校验安装包，解压后的 app 还必须通过 macOS 代码签名校验才会原子替换当前版本，并支持回滚。安装目录不可写时转为手动下载，不请求管理员密码。',
+      aEn: 'Yes. After a manual check or if you enable optional automatic checks (off by default), RiC verifies the archive against the SHA-256 digest published on the GitHub Release, then requires the extracted app to pass macOS code-signature validation before an atomic replace with rollback. If the install folder is not writable, it offers a manual download instead of asking for an administrator password.',
     },
   ];
 
@@ -454,8 +582,8 @@ export const DownloadAndFooter: React.FC = () => {
               <div className="release-status">
                 <strong>{t('安装提示：', 'Installation note:')}</strong>{' '}
                 {t(
-                  '当前 v0.2.0 产物名为 RiC.app，ZIP 同时包含独立的上游 Maccy；旧版本（v0.1.0 及更早）安装包使用旧名 LexiContext。签名与公证状态以对应版本的 Release 说明为准，安装前请阅读该说明。',
-                  'The current v0.2.0 build is RiC.app; the ZIP also contains the independent upstream Maccy. Older installers (v0.1.0 and earlier) use the former name LexiContext. Check the release notes for signing and notarization status before installing.'
+                  '当前 v0.2.2 产物名为 RiC.app，ZIP 同时包含独立的上游 Maccy；旧版本（v0.1.0 及更早）安装包使用旧名 LexiContext。Release 附带 SHA256SUMS.txt，可在下载目录运行 shasum -a 256 -c SHA256SUMS.txt 校验；签名与公证状态以对应版本的 Release 说明为准。',
+                  'The current v0.2.2 build is RiC.app; the ZIP also contains the independent upstream Maccy. Older installers (v0.1.0 and earlier) use the former name LexiContext. Releases include SHA256SUMS.txt — run shasum -a 256 -c SHA256SUMS.txt in the download folder to verify. Check the release notes for signing and notarization status.'
                 )}
               </div>
             </div>

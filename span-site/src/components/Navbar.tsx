@@ -50,6 +50,9 @@ export const Navbar: React.FC = () => {
             <a href="#statistics" onClick={() => setMenuOpen(false)}>
               {t('学习统计', 'Statistics')}
             </a>
+            <a href="#whats-new" onClick={() => setMenuOpen(false)}>
+              {t('更新亮点', "What's new")}
+            </a>
             <a href="#privacy" onClick={() => setMenuOpen(false)}>
               {t('隐私', 'Privacy')}
             </a>

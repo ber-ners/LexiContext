@@ -6,6 +6,8 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-05
+
 ### Added
 
 - Configurable automatic update checking (off by default; launch / daily / weekly) with a local cooldown that honours GitHub's `Retry-After` / `X-RateLimit-Reset` on HTTP 403, so rate-limited checks are never repeated.
@@ -49,6 +51,15 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
   `SECURITY.md` 补充说明 tag/commit 不可覆盖、签名失败即中止、可选公证，以及同通道校验和只用于发现损坏而非独立证明真实性。
 - Release notes in Settings are now rendered as clean plain text: Markdown markers and GitHub's auto-generated "Full Changelog" section are stripped.
   设置中的「更新说明」改为纯文本呈现：去除 Markdown 标记与 GitHub 自动生成的 "Full Changelog" 段落。
+
+### Performance
+
+- The application-icon cache is now bounded by both instance count (128) and an estimated pixel-memory cost (64 MB), creates a single thread-safe instance per bundle ID, and no longer leaks a file descriptor when `open` returns descriptor `0`. Backup validation checks marker filenames and batches file-attribute reads instead of re-enumerating and stat-ing the whole backup directory on every operation, and pruning no longer performs disk reads inside a sort comparator.
+  应用图标缓存现同时限制实例数量（128）与估算像素内存（64 MB），按 bundle ID 线程安全地复用单一实例，并修复 `open` 返回描述符 `0` 时文件监听句柄泄漏。备份校验改为直接校验标记文件名并批量读取文件属性，不再每次操作都枚举并 stat 整个备份目录；清理旧备份也不再在排序比较器里反复读取磁盘。
+- A bounded regex cache compiles fixed patterns once instead of on every call across the capture filter pipeline, cloze generation, release-note formatting, version-tag validation and Anki export. Capture deduplication prunes expired keys in place, `LexiconMatcher` indexes lookups by source and lowercases the query once, and daily-wordbook selection, learning analytics and backup pruning precompute sort keys (using `max(by:)` where only the best item is needed) to avoid repeated allocations in sort comparators on large lexicons.
+  新增有界正则缓存：划词过滤、完形填空生成、更新说明格式化、版本 tag 校验与 Anki 导出中的固定正则只编译一次，不再每次调用都重新编译。捕获去重改为就地清理过期键；`LexiconMatcher` 按词库建立索引并将查询词只小写化一次；每日词书选词、学习统计与备份清理预计算排序键（只需最优项处改用 `max(by:)`），避免大词库下排序比较器反复分配临时对象。
+- Review ratings and study-time crediting are now deferred and coalesced until after the card-transition animation, with an immediate flush when leaving Review or quitting, so rapid grading stays responsive. The menu-bar popover keeps its SwiftUI host view alive after closing to avoid rebuild stutter; animations use unified signatures without stacked `.animation(value:)` modifiers, heavy backdrops use `drawingGroup` and static fills instead of per-frame offscreen material sampling, and expensive derived data (dictionary entries, collocations, calendar and analytics snapshots) is prepared off the main thread. The views added in PR #3 (lexicon cards, date picker, review and settings) were tuned for smoother animation, and Reduce Motion is honoured throughout.
+  复习评分与学习时长抵扣现延迟并合并到切卡动画之后，离开复习页或退出应用时立即落盘，连续快速评分因此不再卡顿。菜单栏弹窗关闭后保留 SwiftUI 宿主视图以避免再次打开时重建卡顿；动画改用统一签名、不再叠加 `.animation(value:)`，重型背景改用 `drawingGroup` 与静态填充替代逐帧离屏材质采样，词典释义、搭配、日历与统计快照等昂贵派生数据改为在后台线程准备。PR #3 新增的视图（词库卡片、日期选择、复习与设置）也一并优化动画流畅度，并全程遵循「减弱动态效果」。
 
 ### Fixed
 

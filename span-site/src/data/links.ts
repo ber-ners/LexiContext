@@ -5,4 +5,5 @@ export const REPO_RELEASES_LATEST = `${REPO_RELEASES}/latest`;
 // README section with Xcode build instructions for "Build from source".
 export const REPO_BUILD_SOURCE = `${REPO_BASE}/blob/master/README.md#build-from-source`;
 export const REPO_ISSUES = `${REPO_BASE}/issues`;
+export const REPO_CHANGELOG = `${REPO_BASE}/blob/master/CHANGELOG.md`;
 export const REPO_LICENSE = `${REPO_BASE}/blob/master/LICENSE`;
