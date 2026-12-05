@@ -11,8 +11,8 @@ on:
         required: false
         type: string
         default: ''
-      require_signed:
-        description: '未配置稳定签名凭据时禁止 ad-hoc 回退'
+      allow_adhoc:
+        description: '仅在找不到可用签名证书时允许 ad-hoc 构建（默认关闭；tag push 永远要求已签名）'
         required: false
         type: boolean
         default: false
@@ -147,26 +147,33 @@ jobs:
           -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA"
           -only-testing:MaccyTests CODE_SIGNING_ALLOWED=NO test
 
-      - name: Import stable signing certificate (optional)
+      - name: Import signing certificate and select identity
         env:
           P12_BASE64: ${{ secrets.MACOS_SIGN_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.MACOS_SIGN_P12_PASSWORD }}
-          REQUIRE_SIGNED: ${{ inputs.require_signed }}
+          ALLOW_ADHOC: ${{ inputs.allow_adhoc }}
         run: |
           set -euo pipefail
           # 固定签名身份（同一证书 / Team ID）对保留 macOS 辅助功能权限至关重要：
           # 签名身份变化会让系统把新版本当作另一个应用，用户已授予的 TCC 授权随之失效。
+          # 优先用 Apple Developer ID；没有则用项目自签证书 'RiC Code Signing'。
+          # 两者都拿不到时默认直接失败；只有显式开启 allow_adhoc 才允许 ad-hoc。
           if [[ -n "$P12_BASE64" && -z "$P12_PASSWORD" ]] || [[ -z "$P12_BASE64" && -n "$P12_PASSWORD" ]]; then
             echo "::error::只配置了 MACOS_SIGN_P12_BASE64 / MACOS_SIGN_P12_PASSWORD 之一，拒绝使用不完整的签名凭据"
             exit 1
           fi
-          if [[ -z "$P12_BASE64" ]]; then
-            if [[ "$REQUIRE_SIGNED" == "true" ]]; then
-              echo "::error::require_signed 已开启但未配置稳定签名凭据，拒绝 ad-hoc 发布"
+
+          use_adhoc() {
+            if [[ "$ALLOW_ADHOC" != "true" ]]; then
+              echo "::error::未找到可用的代码签名证书，且未显式开启 allow_adhoc；拒绝 ad-hoc 发布"
               exit 1
             fi
-            echo "::warning::未配置 MACOS_SIGN_P12_BASE64 / MACOS_SIGN_P12_PASSWORD，本次使用 ad-hoc 签名构建。正式发布请配置稳定的 Developer ID Application 证书，避免辅助功能授权在更新后失效。"
+            echo "::warning::allow_adhoc 已开启，本次退化为 ad-hoc 签名；更新后可能需要重新授权辅助功能"
             echo "SIGNING_MODE=adhoc" >> "$GITHUB_ENV"
+          }
+
+          if [[ -z "$P12_BASE64" ]]; then
+            use_adhoc
             exit 0
           fi
 
@@ -184,37 +191,49 @@ jobs:
           security set-keychain-settings -lut 21600 "$keychain"
           security unlock-keychain -p "$keychain_password" "$keychain"
           printf '%s' "$P12_BASE64" | base64 --decode --output "$p12"
-          if ! security import "$p12" -k "$keychain" -P "$P12_PASSWORD" -f pkcs12 -T /usr/bin/codesign; then
-            echo "::error::签名证书导入失败，拒绝回退 ad-hoc"
+          # -A 让 codesign 能访问私钥：未受系统信任的自签证书即使能被
+          # security find-identity 列出，用 -T /usr/bin/codesign 导入后仍无法签名。
+          if ! security import "$p12" -k "$keychain" -P "$P12_PASSWORD" -f pkcs12 -A; then
+            echo "::error::签名证书导入失败，拒绝 ad-hoc 回退"
             exit 1
           fi
           rm -f "$p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain"
           security list-keychains -d user -s "$keychain"
 
+          # -v 只列出受信任身份；临时 keychain 里的自签证书会被它过滤掉。
           identity="$(security find-identity -v -p codesigning "$keychain" \
             | sed -n 's/.*"\(Developer ID Application:[^"]*\)".*/\1/p' | head -1)"
+          if [[ -n "$identity" ]]; then
+            signing_mode=developer_id
+          else
+            # 去掉 -v：自签证书未受系统信任，但仍能稳定签名并满足 AppUpdateInstaller 的 DR 校验。
+            identity="$(security find-identity -p codesigning "$keychain" \
+              | sed -n 's/.*"\(RiC Code Signing[^"]*\)".*/\1/p' | head -1)"
+            signing_mode=self_signed
+          fi
           if [[ -z "$identity" ]]; then
-            echo "::error::导入的证书中没有 'Developer ID Application:' 签名身份，拒绝回退 ad-hoc"
-            exit 1
+            use_adhoc
+            exit 0
           fi
           echo "SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
-          echo "SIGNING_MODE=stable" >> "$GITHUB_ENV"
-          echo "Imported signing identity: $identity"
+          echo "SIGNING_MODE=$signing_mode" >> "$GITHUB_ENV"
+          echo "Imported $signing_mode signing identity: $identity"
 
       - name: Build RiC.app
         run: |
           set -euo pipefail
-          if [[ "$SIGNING_MODE" == "stable" ]]; then
+          if [[ "$SIGNING_MODE" == "adhoc" ]]; then
             xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
               -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA" \
-              CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY="$SIGNING_IDENTITY" \
+              CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- build
+          else
+            # 显式指定身份并关闭自动签名，避免无 Team ID 的自签证书走自动配置流程。
+            xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+              -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA" \
+              CODE_SIGNING_ALLOWED=YES CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$SIGNING_IDENTITY" \
               "OTHER_CODE_SIGN_FLAGS=--keychain $RUNNER_TEMP/ric-signing.keychain-db" \
               build
-          else
-            xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
-              -destination 'platform=macOS' -derivedDataPath "$DERIVED_DATA" \
-              CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- build
           fi
 
           products="$(xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
@@ -241,9 +260,13 @@ jobs:
           mkdir -p "$STAGE"
           cp -R "$APP_PATH" "$STAGE/RiC.app"
           hdiutil create -volname "RiC $TAG" -srcfolder "$STAGE/RiC.app" -ov -format UDZO "$STAGE/RiC-${TAG}.dmg"
-          if [[ "$SIGNING_MODE" == "stable" ]]; then
+          if [[ "$SIGNING_MODE" == "developer_id" ]]; then
             # 公证 DMG 要求 DMG 自身也由 Developer ID 签名并带安全时间戳。
             codesign --force --sign "$SIGNING_IDENTITY" --timestamp \
+              --keychain "$RUNNER_TEMP/ric-signing.keychain-db" "$STAGE/RiC-${TAG}.dmg"
+          elif [[ "$SIGNING_MODE" == "self_signed" ]]; then
+            # 自签证书无法取得 Apple 安全时间戳：只做无 --timestamp 的稳定签名。
+            codesign --force --sign "$SIGNING_IDENTITY" \
               --keychain "$RUNNER_TEMP/ric-signing.keychain-db" "$STAGE/RiC-${TAG}.dmg"
           fi
 
@@ -255,12 +278,13 @@ jobs:
           NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
         run: |
           set -euo pipefail
-          if [[ "$SIGNING_MODE" != "stable" ]]; then
-            echo "ad-hoc 构建无法公证，跳过 notarization。"
+          if [[ "$SIGNING_MODE" != "developer_id" ]]; then
+            # 自签 / ad-hoc 包即使配置了 APPLE_NOTARY_* 也不能送 Apple 公证。
+            echo "$SIGNING_MODE 构建无法公证，跳过 notarization。"
             exit 0
           fi
           if [[ -z "$NOTARY_KEY_B64" && -z "$NOTARY_KEY_ID" && -z "$NOTARY_ISSUER_ID" ]]; then
-            echo "::warning::SIGNING_MODE=stable 但未配置 APPLE_NOTARY_* 公证密钥，本次发布不会公证/装订，Gatekeeper 可能拒绝运行。"
+            echo "::warning::SIGNING_MODE=developer_id 但未配置 APPLE_NOTARY_* 公证密钥，本次发布不会公证/装订，Gatekeeper 可能拒绝运行。"
             exit 0
           fi
           if [[ -z "$NOTARY_KEY_B64" || -z "$NOTARY_KEY_ID" || -z "$NOTARY_ISSUER_ID" ]]; then
