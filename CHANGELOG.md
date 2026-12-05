@@ -6,6 +6,18 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/create-macos-signing-cert.sh` generates the self-signed `RiC Code Signing` certificate once on a local Mac, verifies it can sign, and exports the `.p12`, an auto-generated password file (`openssl rand -hex 16`), its single-line base64 and the GitHub Secrets commands. It contains no embedded private key or password, refuses to write inside the repository or overwrite an existing certificate, and keeps all artifacts outside the worktree.
+  新增 `scripts/create-macos-signing-cert.sh`：在本地 Mac 一次性生成自签 `RiC Code Signing` 证书并验证其可签名，导出 `.p12`、自动生成的密码文件（`openssl rand -hex 16`）、单行 base64 与 GitHub Secrets 配置命令。脚本不内置任何私钥或密码，拒绝写入仓库或覆盖已有证书，所有产物都留在工作区之外。
+- `SIGNING_MODE` now distinguishes `developer_id`, `self_signed` and `adhoc`. Identity selection prefers `Developer ID Application:` and falls back to `RiC Code Signing`; the self-signed lookup omits `security find-identity -v`, which filters out identities not trusted by the system in the temporary keychain. `developer_id` signs the app and timestamped DMG and notarizes/staples; `self_signed` signs the app and DMG without `--timestamp` and is never submitted to notarization, even when `APPLE_NOTARY_*` are configured.
+  `SIGNING_MODE` 现区分 `developer_id`、`self_signed` 与 `adhoc`：身份选择优先 `Developer ID Application:`，再回退到 `RiC Code Signing`；查找自签身份时不加 `security find-identity -v`，以免临时钥匙串中未受系统信任的自签证书被过滤掉。`developer_id` 签 App、带时间戳签 DMG 并公证/装订；`self_signed` 不带 `--timestamp` 签 App 与 DMG，即使配置了 `APPLE_NOTARY_*` 也绝不送公证。
+
+### Changed
+
+- `workflow_dispatch` uses `allow_adhoc` (default `false`) instead of `require_signed`: tag pushes and default dispatches now fail when no valid certificate is available, and ad-hoc signing requires an explicit opt-in. `SECURITY.md` documents the three signing modes and the local certificate flow.
+  `workflow_dispatch` 以默认关闭的 `allow_adhoc` 取代 `require_signed`：tag push 与默认手动触发在找不到有效证书时直接失败，ad-hoc 签名必须显式开启。`SECURITY.md` 已补充三种签名模式与本地证书生成流程。
+
 ## [0.2.3] - 2026-12-05
 
 ### Added
