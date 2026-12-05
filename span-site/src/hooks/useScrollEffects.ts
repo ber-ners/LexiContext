@@ -1,45 +1,25 @@
 import { useEffect } from 'react';
 
 /**
- * Coordinates scroll-linked parallax/3D tilt, sticky header elevation,
- * top scroll-progress indicator, and bidirectional staggered scroll reveals.
+ * Keeps the sticky header elevation and a single, quiet one-time reveal.
+ * No scroll-progress indicator, parallax tilt, blur or staggered motion.
  */
 export function useScrollEffects(): void {
   useEffect(() => {
-    const root = document.documentElement;
-    const header = document.querySelector<HTMLElement>('.header');
+    const header = document.querySelector<HTMLElement>('.site-header');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let rafId = 0;
-    const updateScrollVars = () => {
+    const update = () => {
       rafId = 0;
       const scrollTop = window.scrollY || window.pageYOffset || 0;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-      root.style.setProperty('--scroll-progress', progress.toFixed(4));
-
-      if (header) {
-        header.classList.toggle('is-scrolled', scrollTop > 24);
-      }
-
-      if (!reduceMotion) {
-        const heroRatio = Math.min(1, Math.max(0, scrollTop / 520));
-        const shift = heroRatio * 26;
-        const tilt = (1 - heroRatio) * 1.4;
-        const scale = 1 - heroRatio * 0.025;
-        root.style.setProperty('--hero-parallax', `${shift.toFixed(1)}px`);
-        root.style.setProperty('--hero-tilt', `${tilt.toFixed(2)}deg`);
-        root.style.setProperty('--hero-scale', scale.toFixed(4));
-      }
+      header?.classList.toggle('is-scrolled', scrollTop > 12);
     };
-
     const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateScrollVars);
-      }
+      if (!rafId) rafId = window.requestAnimationFrame(update);
     };
 
-    updateScrollVars();
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
 
@@ -52,42 +32,27 @@ export function useScrollEffects(): void {
     }
 
     const targets = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        'main > section:not(:first-child), .section-head-split, .gallery-card, .step-card, .whatsnew-card, .faq-item, .privacy-card, .stats-panel, .today-hero-card, .download-panel'
-      )
+      document.querySelectorAll<HTMLElement>('.section-head, .bento-card, .principle, .download-panel, .faq-intro')
     );
-
-    targets.forEach((el, idx) => {
-      el.classList.add('scroll-reveal');
-      if (!el.matches('section')) {
-        const stagger = (idx % 4) * 70;
-        el.style.setProperty('--reveal-delay', `${stagger}ms`);
-      }
-    });
+    targets.forEach((el) => el.classList.add('reveal'));
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add('is-revealed');
-          } else {
-            entry.target.classList.remove('is-revealed');
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
           }
         }
       },
-      {
-        threshold: 0.06,
-        rootMargin: '-10px 0px -10px 0px',
-      }
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
-
     targets.forEach((el) => observer.observe(el));
 
     return () => {
       observer.disconnect();
       targets.forEach((el) => {
-        el.classList.remove('scroll-reveal', 'is-revealed');
-        el.style.removeProperty('--reveal-delay');
+        el.classList.remove('reveal', 'revealed');
       });
       header?.classList.remove('is-scrolled');
       if (rafId) window.cancelAnimationFrame(rafId);
