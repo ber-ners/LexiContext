@@ -18,6 +18,11 @@ RiC 的所有重要变更都记录于此。格式参考 [Keep a Changelog](https
 - `workflow_dispatch` uses `allow_adhoc` (default `false`) instead of `require_signed`: tag pushes and default dispatches now fail when no valid certificate is available, and ad-hoc signing requires an explicit opt-in. `SECURITY.md` documents the three signing modes and the local certificate flow.
   `workflow_dispatch` 以默认关闭的 `allow_adhoc` 取代 `require_signed`：tag push 与默认手动触发在找不到有效证书时直接失败，ad-hoc 签名必须显式开启。`SECURITY.md` 已补充三种签名模式与本地证书生成流程。
 
+### Fixed
+
+- Release builds now use the pink RiC app icon from the asset catalog, matching the Debug configuration and the official brand mark; the unused Icon Composer book icon is excluded from the build.
+  Release 构建改用 asset catalog 中的粉色 RiC 应用图标，与 Debug 配置及官方品牌标识保持一致；不再打包未使用的 Icon Composer 书本图标。
+
 ## [0.2.3] - 2026-12-05
 
 ### Added
